@@ -197,7 +197,7 @@ index d9af291e..00d88898 100644
          return;
  
 diff --git a/src/core2/gc/zoombox.c b/src/core2/gc/zoombox.c
-index cabdfb95..67f7a0b8 100644
+index cabdfb95..da695452 100644
 --- a/src/core2/gc/zoombox.c
 +++ b/src/core2/gc/zoombox.c
 @@ -1,4 +1,5 @@
@@ -206,7 +206,20 @@ index cabdfb95..67f7a0b8 100644
  #include <ultra64.h>
  #include "core1/core1.h"
  #include "core1/core1.h"
-@@ -1521,6 +1522,11 @@ GcZoombox *gczoombox_new(s32 y, GcZoomboxSprite portrait_id, s32 arg2, s32 arg3,
+@@ -583,6 +584,12 @@ static int __get_str_print_len(u8 *arg0, s32 len){
+                skip_next = true;
+           }else if(!skip_next){
+                phi_v1++;
++#ifdef LIGHTHOUSE_PS5
++               // [port] a button prompt is wider than a letter
++               if(arg0[i] >= 0xE1 && arg0[i] <= 0xEB){
++                    phi_v1++;
++               }
++#endif
+           }
+           else{ 
+                skip_next = false;
+@@ -1521,6 +1528,11 @@ GcZoombox *gczoombox_new(s32 y, GcZoomboxSprite portrait_id, s32 arg2, s32 arg3,
   *     `str_cnt <= ZOOMBOX_MAX_STRING_COUNT`. Returns 1 on success, 0 on 
   *     failure
   */
@@ -218,7 +231,7 @@ index cabdfb95..67f7a0b8 100644
  bool gczoombox_setStrings(GcZoombox *this, s32 str_cnt, char **str_ptrs) {
       // assert!(str_cnt <= ZOOMBOX_MAX_STRING_COUNT)
      s32 phi_v0;
-@@ -1531,7 +1537,11 @@ bool gczoombox_setStrings(GcZoombox *this, s32 str_cnt, char **str_ptrs) {
+@@ -1531,7 +1543,11 @@ bool gczoombox_setStrings(GcZoombox *this, s32 str_cnt, char **str_ptrs) {
      this->current_str_index = 0;
      this->str_cnt = str_cnt;
      for(phi_v0 = 0; phi_v0 < str_cnt; phi_v0++){
@@ -231,7 +244,7 @@ index cabdfb95..67f7a0b8 100644
  
      for(phi_v0 = str_cnt; phi_v0 < ZOOMBOX_MAX_STRING_COUNT; phi_v0++){
 diff --git a/src/port/Engine.cpp b/src/port/Engine.cpp
-index a9fe06b6..07285af2 100644
+index a9fe06b6..10ba15b2 100644
 --- a/src/port/Engine.cpp
 +++ b/src/port/Engine.cpp
 @@ -29,6 +29,7 @@
@@ -242,7 +255,15 @@ index a9fe06b6..07285af2 100644
  #include "Extractor/ExtractFlow.h"
  #include "Extractor/GameExtractor.h"
  #include "GameVersion/BaseGameVersion.h"
-@@ -64,7 +65,12 @@
+@@ -40,6 +41,7 @@
+ #include "port/Save/SaveManager.h"
+ #include "port/UI/cvar_prefixes.h"
+ #include "ResourceHelpers.h"
++#include "Resource/Alt/Themes.h"
+ #include "Localization/Language.h"
+ #include "Resource/Importers/AnimFactory.h"
+ #include "Resource/Importers/DemoInputFactory.h"
+@@ -64,7 +66,12 @@
  #define SAMPLES_PER_FRAME (560 * 2 * 2)
  
  const float imguiScaleOptionToValue[4] = { 0.75f, 1.0f, 1.5f, 2.0f };
@@ -255,7 +276,7 @@ index a9fe06b6..07285af2 100644
  
  // Engine globals
  
-@@ -117,6 +123,12 @@ GameEngine::GameEngine() {
+@@ -117,6 +124,12 @@ GameEngine::GameEngine() {
  
      this->context->InitControlDeck(controlDeck);
      this->context->InitResourceManager({ assets_path }, {}, 3, true);
@@ -268,7 +289,7 @@ index a9fe06b6..07285af2 100644
      this->context->InitConsole();
  
      // Register console commands for menu buttons
-@@ -140,6 +152,12 @@ GameEngine::GameEngine() {
+@@ -140,6 +153,12 @@ GameEngine::GameEngine() {
      this->context->InitWindow(lhFast3dWindow);
      this->context->InitAudio({ .SampleRate = 22000, .SampleLength = 1024, .DesiredBuffered = 2208 });
  
@@ -281,7 +302,17 @@ index a9fe06b6..07285af2 100644
      LighthouseGui::SetupMenu();
  
      if (portArchiveVersionMatch) {
-@@ -329,7 +347,9 @@ void GameEngine::FinishInit() {
+@@ -303,6 +322,9 @@ void GameEngine::FinishInit() {
+         LoadLooseModDirectories(patches_path);
+         LoadLanguagePacks();
+         ResourceHelpers_BuildOverlayRepoints();
++#ifdef LIGHTHOUSE_PS5
++        Themes::Init();
++#endif
+     }
+ 
+ #if (_DEBUG)
+@@ -329,7 +351,9 @@ void GameEngine::FinishInit() {
      // Opt-in to memoization and mipmaps
      if (auto interpreter = lhFast3dWindow->GetInterpreterWeak().lock()) {
          interpreter->SetResolvedResourceCacheEnabled(true);
@@ -291,7 +322,7 @@ index a9fe06b6..07285af2 100644
      }
  
  #ifdef USE_NETWORKING
-@@ -350,7 +370,7 @@ void GameEngine::FinishInit() {
+@@ -350,7 +374,7 @@ void GameEngine::FinishInit() {
      }
      // Instance->LoadDictionary();
      // Instance->LoadPlayerAnims();
@@ -300,7 +331,7 @@ index a9fe06b6..07285af2 100644
      CVarRegisterInteger(CVAR_IMGUI_CONTROLLER_NAV, 1); // always enable controller nav on switch/wii u
  #endif
  }
-@@ -400,6 +420,13 @@ void GameEngine::ScaleImGui() {
+@@ -400,6 +424,13 @@ void GameEngine::ScaleImGui() {
      }
  
      float scale = imguiScaleOptionToValue[imGuiScaleIndex];
@@ -345,6 +376,28 @@ index 2cb6ff82..de718bc9 100644
  #define LIGHTHOUSE_NATIVE_FILE_DIALOG 0
  #else
  #define LIGHTHOUSE_NATIVE_FILE_DIALOG 1
+diff --git a/src/port/Interpolation/FramePacing.cpp b/src/port/Interpolation/FramePacing.cpp
+index b70a9ad4..1fd38876 100644
+--- a/src/port/Interpolation/FramePacing.cpp
++++ b/src/port/Interpolation/FramePacing.cpp
+@@ -15,6 +15,7 @@
+ #include "FrameInterpolation.h"
+ #include "port/Enhancements/Events/Hooks/Events.h"
+ #include "port/Nametag/Nametag.h"
++#include "port/Resource/Alt/Themes.h"
+ #include "port/OS/OS.h"
+ #include "port/Patches/Patches.h"
+ #include "port/UI/cvar_prefixes.h"
+@@ -37,6 +38,9 @@ inline long long NsSince(Clock::time_point t0) {
+ }
+ 
+ void SyncAltAssets() {
++#ifdef LIGHTHOUSE_PS5
++    Themes::Sync();
++#endif
+     bool curAltAssets = CVarGetInteger(CVAR_SETTING("Mods.AlternateAssets"), 1);
+     if (prevAltAssets != curAltAssets) {
+         prevAltAssets = curAltAssets;
 diff --git a/src/port/Localization/Language.cpp b/src/port/Localization/Language.cpp
 index 36c525c9..995ea6f3 100644
 --- a/src/port/Localization/Language.cpp
@@ -734,6 +787,369 @@ index 00000000..7b69d4a9
 +}
 +
 +#endif
+diff --git a/src/port/Resource/Alt/AltAnimTextures.cpp b/src/port/Resource/Alt/AltAnimTextures.cpp
+index d80001c6..819bf8d4 100644
+--- a/src/port/Resource/Alt/AltAnimTextures.cpp
++++ b/src/port/Resource/Alt/AltAnimTextures.cpp
+@@ -1,3 +1,4 @@
++#include "Themes.h"
+ #include <libultraship.h>
+ #include <ship/Context.h>
+ #include <ship/resource/ResourceManager.h>
+@@ -24,6 +25,11 @@ std::unordered_map<std::string, bool> sAltPresent;
+ std::mutex sMutex;
+ 
+ bool altPresent(const std::string& path) {
++    static unsigned generation = 0;
++    if (const unsigned now = AltAssets_Generation(); now != generation) {
++        generation = now;
++        sAltPresent.clear();
++    }
+     auto it = sAltPresent.find(path);
+     if (it != sAltPresent.end()) {
+         return it->second;
+diff --git a/src/port/Resource/Alt/AltBoldFont.cpp b/src/port/Resource/Alt/AltBoldFont.cpp
+index c5ec4303..0f979c32 100644
+--- a/src/port/Resource/Alt/AltBoldFont.cpp
++++ b/src/port/Resource/Alt/AltBoldFont.cpp
+@@ -237,6 +237,13 @@ void reset() {
+ 
+ } // namespace
+ 
++// The alternate assets are others now: every letter is made again as the font is.
++void AltBoldFont_Forget() {
++    std::lock_guard<std::mutex> lock(sMutex);
++    sByOutput.clear();
++    sBuilt.clear();
++}
++
+ static void RegisterBoldFontHd() {
+     REGISTER_LISTENER(OnBoldFontLetterBuilt, EVENT_PRIORITY_NORMAL, [](IEvent* event) {
+         auto* ev = (OnBoldFontLetterBuilt*)event;
+diff --git a/src/port/Resource/Alt/AltDialogFont.cpp b/src/port/Resource/Alt/AltDialogFont.cpp
+index cb2e68db..a22f3bcd 100644
+--- a/src/port/Resource/Alt/AltDialogFont.cpp
++++ b/src/port/Resource/Alt/AltDialogFont.cpp
+@@ -180,6 +180,11 @@ extern "C" void AltDialogFont_RebuildHd(void) {
+     }
+ }
+ 
++// The alternate assets are others now: the next rebuild does every sheet again.
++void AltDialogFont_Forget() {
++    sBuiltSheets.clear();
++}
++
+ static void RegisterAltDialogFont_Init() {
+     // Alt assets can be turned on at any time, so the rebuild checks them itself.
+     COND_HOOK(OnDialogFontLoad, EVENT_PRIORITY_NORMAL, true, [](IEvent*) { AltDialogFont_RebuildHd(); });
+diff --git a/src/port/Resource/Alt/AltSprites.cpp b/src/port/Resource/Alt/AltSprites.cpp
+index 68ddb7d2..a5777642 100644
+--- a/src/port/Resource/Alt/AltSprites.cpp
++++ b/src/port/Resource/Alt/AltSprites.cpp
+@@ -22,6 +22,7 @@
+ #include <ship/resource/archive/ArchiveManager.h>
+ 
+ #include "AltSprites.h"
++#include "Themes.h"
+ #include "port/Enhancements/Events/Hooks/Events.h"
+ #include "port/Resource/Alt/AltPathPool.h"
+ #include "port/ShipInit.hpp"
+@@ -86,6 +87,12 @@ const char* resolvePath(const void* chunkAddr) {
+         return nullptr;
+     }
+     std::lock_guard<std::mutex> lock(sMutex);
++    static unsigned generation = 0;
++    if (const unsigned now = AltAssets_Generation(); now != generation) {
++        generation = now;
++        sVariantCache.clear();
++        sAltPresentCache.clear();
++    }
+     auto it = sChunkPaths.find(chunkAddr);
+     if (it == sChunkPaths.end()) {
+         return nullptr;
+diff --git a/src/port/Resource/Alt/Themes.cpp b/src/port/Resource/Alt/Themes.cpp
+new file mode 100644
+index 00000000..ea5f8ba5
+--- /dev/null
++++ b/src/port/Resource/Alt/Themes.cpp
+@@ -0,0 +1,244 @@
++#include "Themes.h"
++
++#include <atomic>
++
++static std::atomic<unsigned> sGeneration{ 0 };
++
++unsigned AltAssets_Generation() {
++    return sGeneration.load(std::memory_order_relaxed);
++}
++
++#ifdef LIGHTHOUSE_PS5
++
++#include <algorithm>
++#include <filesystem>
++#include <fstream>
++#include <memory>
++#include <unordered_map>
++
++#include <libultraship/libultraship.h>
++#include <libultraship/bridge/gfxbridge.h>
++#include <ship/Context.h>
++#include <ship/resource/ResourceManager.h>
++#include <ship/resource/archive/ArchiveManager.h>
++#include <ship/resource/archive/O2rArchive.h>
++#include <ship/utils/StrHash64.h>
++
++#include "port/FrameHost.h"
++#include "port/Localization/Language.h"
++#include "port/UI/cvar_prefixes.h"
++
++extern "C" {
++void gfx_texture_cache_clear(void);
++extern void* print_sFonts[];
++int print_getCurrentMapBoldFontTexture(void);
++void print_setBoldFontTexture(int textureId);
++void AltDialogFont_RebuildHd(void);
++}
++void AltDialogFont_Forget();
++void AltBoldFont_Forget();
++
++namespace {
++
++// Every theme's files as one archive that is always loaded, and hands out the files of the
++// theme that is on. The archives themselves never change while the game runs.
++class ThemeArchive final : public Ship::Archive {
++  public:
++    struct Theme {
++        std::string name;
++        std::vector<std::shared_ptr<Ship::O2rArchive>> packs;
++    };
++
++    explicit ThemeArchive(std::vector<Theme> themes) : Archive("themes"), mThemes(std::move(themes)) {
++    }
++
++    bool Open() override {
++        auto manager = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager();
++        for (const auto& theme : mThemes) {
++            for (const auto& pack : theme.packs) {
++                const auto files = pack->ListFiles();
++                for (const auto& [hash, path] : *files) {
++                    if (path.rfind("alt/", 0) != 0) {
++                        continue;
++                    }
++                    IndexFile(path);
++                    // what a mod already has at this path, for when the theme has nothing
++                    if (mBelow.find(hash) == mBelow.end() && manager->HasFile(hash)) {
++                        mBelow[hash] = manager->GetArchiveFromFile(path);
++                    }
++                }
++            }
++        }
++        return true;
++    }
++
++    bool Close() override {
++        return true;
++    }
++
++    bool WriteFile(const std::string&, const std::vector<uint8_t>&) override {
++        return false;
++    }
++
++    std::shared_ptr<Ship::File> LoadFile(uint64_t hash) override {
++        const std::string* path =
++            Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->HashToString(hash);
++        return path != nullptr ? LoadFile(*path) : nullptr;
++    }
++
++    std::shared_ptr<Ship::File> LoadFile(const std::string& path) override {
++        auto archive = Owner(CRC64(path.c_str()));
++        return archive != nullptr ? archive->LoadFile(path) : nullptr;
++    }
++
++    bool Provides(uint64_t hash) override {
++        return Owner(hash) != nullptr;
++    }
++
++    // -1: none of them
++    void Wear(int theme) {
++        mOn = theme;
++    }
++
++    const std::vector<Theme>& All() const {
++        return mThemes;
++    }
++
++  private:
++    std::shared_ptr<Ship::Archive> Owner(uint64_t hash) {
++        const int on = mOn;
++        if (on >= 0 && on < (int)mThemes.size()) {
++            const auto& packs = mThemes[on].packs;
++            for (auto pack = packs.rbegin(); pack != packs.rend(); ++pack) { // the last one wins
++                if ((*pack)->HasFile(hash)) {
++                    return *pack;
++                }
++            }
++        }
++        auto below = mBelow.find(hash);
++        return below != mBelow.end() ? below->second : nullptr;
++    }
++
++    std::vector<Theme> mThemes;
++    std::unordered_map<uint64_t, std::shared_ptr<Ship::Archive>> mBelow;
++    std::atomic<int> mOn{ -1 };
++};
++
++std::shared_ptr<ThemeArchive> sArchive;
++std::vector<std::pair<int32_t, std::string>> sList;
++int32_t sApplied = 0;
++
++int IndexOf(int32_t key) {
++    for (size_t i = 1; i < sList.size(); i++) {
++        if (sList[i].first == key) {
++            return (int)i - 1;
++        }
++    }
++    return -1;
++}
++
++bool IsPack(const std::filesystem::directory_entry& entry) {
++    return entry.is_regular_file() && entry.path().extension() == ".o2r";
++}
++
++} // namespace
++
++void Themes::Init() {
++    sList = { { 0, "Original" } };
++    const std::filesystem::path folder = Ship::Context::GetPathRelativeToAppDirectory("themes");
++    std::error_code ec;
++    std::filesystem::create_directories(folder, ec);
++
++    std::vector<ThemeArchive::Theme> themes;
++    auto load = [](const std::filesystem::path& path) -> std::shared_ptr<Ship::O2rArchive> {
++        auto pack = std::make_shared<Ship::O2rArchive>(path.generic_string());
++        pack->Load();
++        return pack->IsLoaded() ? pack : nullptr;
++    };
++    for (const auto& entry : std::filesystem::directory_iterator(folder, ec)) {
++        ThemeArchive::Theme theme;
++        std::vector<std::filesystem::path> paths;
++        if (IsPack(entry)) {
++            theme.name = entry.path().stem().string();
++            paths.push_back(entry.path());
++        } else if (entry.is_directory()) {
++            theme.name = entry.path().filename().string();
++            std::error_code inner;
++            for (const auto& file : std::filesystem::directory_iterator(entry.path(), inner)) {
++                if (IsPack(file)) {
++                    paths.push_back(file.path());
++                }
++            }
++            std::sort(paths.begin(), paths.end());
++        }
++        if (theme.name.empty() || theme.name[0] == '.') {
++            continue;
++        }
++        for (const auto& path : paths) {
++            if (auto pack = load(path)) {
++                theme.packs.push_back(pack);
++            }
++        }
++        if (!theme.packs.empty()) {
++            themes.push_back(std::move(theme));
++        }
++    }
++    if (themes.empty()) {
++        return;
++    }
++    std::sort(themes.begin(), themes.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
++    for (const auto& theme : themes) {
++        sList.emplace_back(Lighthouse::LanguageKey(theme.name), theme.name);
++        SPDLOG_INFO("[Themes] {} ({} packs)", theme.name, theme.packs.size());
++    }
++    sArchive = std::make_shared<ThemeArchive>(std::move(themes));
++    sArchive->Load();
++    sApplied = CVarGetInteger(CVAR_SETTING("PS5.Theme"), 0);
++    sArchive->Wear(IndexOf(sApplied));
++    Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->AddArchive(
++        std::static_pointer_cast<Ship::Archive>(sArchive));
++}
++
++const std::vector<std::pair<int32_t, std::string>>& Themes::List() {
++    return sList;
++}
++
++void Themes::Sync() {
++#ifdef LIGHTHOUSE_PS5_PREVIEW
++    // to try themes from a script: the name of one in theme-test.txt
++    if (static unsigned calls = 0; ++calls % 30 == 0) {
++        std::ifstream file(Ship::Context::GetPathRelativeToAppDirectory("theme-test.txt"));
++        if (std::string name; file && std::getline(file, name)) {
++            CVarSetInteger(CVAR_SETTING("PS5.Theme"), name == "Original" ? 0 : Lighthouse::LanguageKey(name));
++        }
++    }
++#endif
++    // the bold letters were made again, on the game's thread: what was drawn meanwhile goes
++    static std::atomic<bool> lettersMade{ false };
++    if (lettersMade.exchange(false)) {
++        gfx_texture_cache_clear();
++    }
++    const int32_t wanted = CVarGetInteger(CVAR_SETTING("PS5.Theme"), 0);
++    if (sArchive == nullptr || wanted == sApplied) {
++        return;
++    }
++    sApplied = wanted;
++    sArchive->Wear(IndexOf(wanted));
++    // What the last theme gave stays in memory until the next change: something may still hold it.
++    static std::vector<std::shared_ptr<Ship::IResource>> last;
++    last = Ship::Context::GetRawInstance()->GetResourceManager()->TakeCached("alt/");
++    sGeneration++;
++    AltDialogFont_Forget();
++    AltBoldFont_Forget();
++    AltDialogFont_RebuildHd(); // before anything is drawn with them: it sees to the letters' height
++    gfx_texture_cache_clear();
++    Lighthouse::RunOnGameThread([] {
++        if (print_sFonts[1] != nullptr) {
++            print_setBoldFontTexture(print_getCurrentMapBoldFontTexture());
++        }
++        lettersMade = true;
++    });
++    SPDLOG_INFO("[Themes] on: {} ({} resources put away)", IndexOf(wanted), last.size());
++}
++
++#endif
+diff --git a/src/port/Resource/Alt/Themes.h b/src/port/Resource/Alt/Themes.h
+new file mode 100644
+index 00000000..505fb2f3
+--- /dev/null
++++ b/src/port/Resource/Alt/Themes.h
+@@ -0,0 +1,27 @@
++#pragma once
++
++#include "port/PS5.h"
++
++#ifdef LIGHTHOUSE_PS5
++
++#include <cstdint>
++#include <string>
++#include <utility>
++#include <vector>
++
++// Themes: packs of alternate assets (HD textures, fonts, sprites) changed while the game runs.
++// One is an .o2r in the data folder's themes/, or a folder there with several, loaded in the
++// order of their names.
++namespace Themes {
++// Finds the themes and adds them to the archives. Once, after the mods.
++void Init();
++// Puts the chosen theme on, if it is not. On the window's thread, between frames.
++void Sync();
++// (key, name), the original first: for the menu, whose choice is the CVar PS5.Theme.
++const std::vector<std::pair<int32_t, std::string>>& List();
++} // namespace Themes
++
++#endif
++
++// Goes up whenever the alternate assets change: what remembers which there are starts over.
++unsigned AltAssets_Generation();
 diff --git a/src/port/Resource/AssetTrace.cpp b/src/port/Resource/AssetTrace.cpp
 index dbeed251..b250a5cd 100644
 --- a/src/port/Resource/AssetTrace.cpp
@@ -777,15 +1193,16 @@ index 552dbdfb..5079abb2 100644
      path = { "Enhancements", "Camera", SECTION_COLUMN_1 };
      AddSidebarEntry("Enhancements", path.sidebarName, 2);
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
-index 4de32152..f633fcf1 100644
+index 4de32152..fa0447e2 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp
 +++ b/src/port/UI/LighthouseMenuSettings.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +#include "port/PS5.h"
++#include "port/Resource/Alt/Themes.h"
  #include "LighthouseMenu.h"
  #include "port/build.h"
  #include "port/Engine.h"
-@@ -322,6 +323,11 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -322,6 +324,11 @@ void LighthouseMenu::AddMenuSettings() {
              for (const auto& name : Lighthouse::GetAvailableLanguageNames()) {
                  if (Lighthouse::LanguageKey(name) == key) {
                      Lighthouse::SetActiveLanguage(name);
@@ -797,7 +1214,7 @@ index 4de32152..f633fcf1 100644
                      break;
                  }
              }
-@@ -331,6 +337,21 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -331,6 +338,21 @@ void LighthouseMenu::AddMenuSettings() {
                                "\"Add Language Pack from ROM\" button.")
                       .LabelPosition(LabelPositions::Far)
                       .ComponentAlignment(ComponentAlignments::Right));
@@ -819,7 +1236,41 @@ index 4de32152..f633fcf1 100644
      AddWidget(path, "Add Language Pack from ROM", WIDGET_BUTTON)
          .RaceDisable(false)
          .Callback([](WidgetInfo& info) {
-@@ -491,7 +512,9 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -370,6 +392,33 @@ void LighthouseMenu::AddMenuSettings() {
+     // Audio Settings
+     path.sidebarName = "Audio";
+     path.column = SECTION_COLUMN_1;
++#ifdef LIGHTHOUSE_PS5
++    // Settings -> Themes
++    {
++        WidgetPath themes = { "Settings", "Themes", SECTION_COLUMN_1 };
++        AddSidebarEntry("Settings", themes.sidebarName, 1);
++        AddWidget(themes, "Theme", WIDGET_CVAR_COMBOBOX)
++            .CVar(CVAR_SETTING("PS5.Theme"))
++            .RaceDisable(false)
++            .PreFunc([](WidgetInfo& info) {
++                auto options = std::static_pointer_cast<ComboboxOptions>(info.options);
++                options->comboMap.clear();
++                for (const auto& [key, name] : Themes::List()) {
++                    options->comboMap[key] = name.c_str();
++                }
++                if (!options->comboMap.contains(CVarGetInteger(CVAR_SETTING("PS5.Theme"), 0))) {
++                    CVarSetInteger(CVAR_SETTING("PS5.Theme"), 0);
++                }
++            })
++            .Options(ComboboxOptions().Tooltip(
++                "Changes the game's textures, letters and icons at once, without leaving the game."));
++        AddWidget(themes,
++                  "Put each theme in the data folder's themes folder: an .o2r file, or a folder with several. New ones "
++                  "appear when the game is next opened.",
++                  WIDGET_TEXT);
++    }
++#endif
++
+     AddSidebarEntry("Settings", "Audio", 3);
+ 
+     AddWidget(path, "Master Volume", WIDGET_CVAR_SLIDER_INT)
+@@ -491,7 +540,9 @@ void LighthouseMenu::AddMenuSettings() {
          .Callback([](WidgetInfo& info) {
              auto fastWnd = dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
              if (auto interpreter = fastWnd ? fastWnd->GetInterpreterWeak().lock() : nullptr) {
@@ -829,7 +1280,7 @@ index 4de32152..f633fcf1 100644
              }
          })
          .Options(CheckboxOptions()
-@@ -542,6 +565,15 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -542,6 +593,15 @@ void LighthouseMenu::AddMenuSettings() {
  
      path.column = SECTION_COLUMN_2;
      AddWidget(path, "Additional Control Settings", WIDGET_SEPARATOR_TEXT);

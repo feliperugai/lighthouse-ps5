@@ -2168,6 +2168,40 @@ index bd11553a..0573e4c2 100644
 +API_EXPORT u32 osAiGetLength(void);
  
  #endif
+diff --git a/include/ship/resource/ResourceManager.h b/include/ship/resource/ResourceManager.h
+index de921d6d..89674725 100644
+--- a/include/ship/resource/ResourceManager.h
++++ b/include/ship/resource/ResourceManager.h
+@@ -232,6 +232,13 @@ class ResourceManager {
+      */
+     void CacheExternalResource(const std::string& filePath, std::shared_ptr<IResource> resource);
+ 
++    /**
++     * @brief Takes every resource out of the cache whose path begins with @p prefix, and the
++     *        failures to find one, so that the next load of each starts over.
++     * @return The resources.
++     */
++    std::vector<std::shared_ptr<IResource>> TakeCached(const std::string& prefix);
++
+     /**
+      * @brief Writes raw data into an archive and optionally evicts the stale cache entry.
+      * @param identifier Identifier of the resource to write.
+diff --git a/include/ship/resource/archive/Archive.h b/include/ship/resource/archive/Archive.h
+index 87718203..986b06ec 100644
+--- a/include/ship/resource/archive/Archive.h
++++ b/include/ship/resource/archive/Archive.h
+@@ -125,6 +125,11 @@ class Archive : public std::enable_shared_from_this<Archive> {
+      */
+     bool HasFile(uint64_t hash);
+ 
++    // Whether this archive can hand out, at this moment, a file it lists.
++    virtual bool Provides(uint64_t) {
++        return true;
++    }
++
+     /**
+      * @brief Returns true if a game version value was found in the manifest.
+      */
 diff --git a/include/ship/scripting/ScriptLoader.h b/include/ship/scripting/ScriptLoader.h
 index 0bbdc59b..f6ef4459 100644
 --- a/include/ship/scripting/ScriptLoader.h
@@ -11466,6 +11500,48 @@ index 907764ef..cb8e7e5a 100644
      switch (mControllerButton) {
          case SDL_CONTROLLER_BUTTON_A:
              return "A";
+diff --git a/src/ship/resource/ResourceManager.cpp b/src/ship/resource/ResourceManager.cpp
+index c62ee726..5631fc8b 100644
+--- a/src/ship/resource/ResourceManager.cpp
++++ b/src/ship/resource/ResourceManager.cpp
+@@ -434,6 +434,22 @@ void ResourceManager::CacheExternalResource(const std::string& filePath, std::sh
+     mResourceCache[{ filePath, mDefaultCacheOwner, mDefaultCacheArchive }] = resource;
+ }
+ 
++std::vector<std::shared_ptr<IResource>> ResourceManager::TakeCached(const std::string& prefix) {
++    std::vector<std::shared_ptr<IResource>> taken;
++    const std::lock_guard<std::mutex> lock(mMutex);
++    for (auto it = mResourceCache.begin(); it != mResourceCache.end();) {
++        if (!it->first.Path.starts_with(prefix)) {
++            ++it;
++            continue;
++        }
++        if (auto* resource = std::get_if<std::shared_ptr<IResource>>(&it->second)) {
++            taken.push_back(std::move(*resource));
++        }
++        it = mResourceCache.erase(it);
++    }
++    return taken;
++}
++
+ bool ResourceManager::WriteResource(const ResourceIdentifier& identifier, const std::vector<uint8_t>& data,
+                                     bool unloadFile) {
+     std::shared_ptr<Archive> archive = identifier.Parent;
+diff --git a/src/ship/resource/archive/ArchiveManager.cpp b/src/ship/resource/archive/ArchiveManager.cpp
+index 934e562b..59518cfc 100644
+--- a/src/ship/resource/archive/ArchiveManager.cpp
++++ b/src/ship/resource/archive/ArchiveManager.cpp
+@@ -61,7 +61,9 @@ bool ArchiveManager::HasFile(const std::string& filePath) {
+ }
+ 
+ bool ArchiveManager::HasFile(uint64_t hash) {
+-    return mFileToArchive.count(hash) > 0;
++    // (looking for a file that no archive has leaves an empty entry behind)
++    auto it = mFileToArchive.find(hash);
++    return it != mFileToArchive.end() && it->second != nullptr && it->second->Provides(hash);
+ }
+ 
+ std::shared_ptr<Archive> ArchiveManager::GetArchiveFromFile(const std::string& filePath) {
 diff --git a/src/ship/scripting/ScriptLoader.cpp b/src/ship/scripting/ScriptLoader.cpp
 index 8235c8ad..9eb40462 100644
 --- a/src/ship/scripting/ScriptLoader.cpp

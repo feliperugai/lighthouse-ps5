@@ -26,7 +26,7 @@ PC port of *Banjo-Kazooie* (Nintendo 64), that runs natively on a jailbroken PS5
 | Start on the console | To do |
 | Convert the ROM on the console | To do |
 | Controller, sound and saves | To do |
-| PlayStation buttons in the game's text | To do |
+| PlayStation buttons in the game's text, themes, field of view | Done, seen on a PC only |
 
 ## How the upstream is used
 
@@ -53,8 +53,11 @@ Lighthouse's mods, custom dialog and language packs work as they do upstream
 `/data/lighthouse/mods/` on the console, language packs in `/data/lighthouse/mods/~lang/`.
 
 The game's language follows the console's when a pack for it is installed, until one is chosen in
-the menu (Settings > General > Languages). Lighthouse's own menu is in English only. Not yet tried
+the menu (Settings > General > Languages). Lighthouse's own menu is also in Brazilian Portuguese (`ps5/lang/`). Not yet tried
 on a console.
+
+**Themes** (Settings > Themes) change the game's textures, letters and icons without leaving it: put
+an `.o2r` of alternate assets, or a folder with several, in `/data/lighthouse/themes/`.
 
 Lighthouse refuses packs of the older format (langinfo version 1). `ps5/tools/convert-langpack.py`
 brings one up to date; the pack's licence is its author's, so none is included here.

@@ -28,7 +28,7 @@ Nintendo 64.
 | Abrir no console | A fazer |
 | Converter a ROM no console | A fazer |
 | Controle, som e saves | A fazer |
-| Botões do PlayStation nos textos do jogo | A fazer |
+| Botões do PlayStation nos textos, temas, campo de visão | Prontos, vistos só no PC |
 
 ## Como o upstream é usado
 
@@ -55,8 +55,11 @@ Os mods, os diálogos personalizados e os pacotes de idioma do Lighthouse funcio
 vão em `/data/lighthouse/mods/` no console, e os pacotes de idioma em `/data/lighthouse/mods/~lang/`.
 
 O idioma do jogo acompanha o do console quando há um pacote instalado para ele, até que um seja
-escolhido no menu (Settings > General > Languages). O menu do Lighthouse existe só em inglês. Ainda
+escolhido no menu (Settings > General > Languages). O menu do Lighthouse também está em português (`ps5/lang/`). Ainda
 não testado em um console.
+
+Os **temas** (Configurações > Temas) trocam as texturas, as letras e os ícones sem sair do jogo: coloque
+um `.o2r` de recursos alternativos, ou uma pasta com vários, em `/data/lighthouse/themes/`.
 
 O Lighthouse recusa pacotes do formato antigo (langinfo versão 1). O `ps5/tools/convert-langpack.py`
 atualiza um deles; a licença do pacote é do autor, então nenhum está incluído aqui.
