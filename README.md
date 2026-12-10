@@ -1,78 +1,78 @@
-# Lighthouse para PlayStation 5
+# Lighthouse for PlayStation 5
 
-Port não oficial do **[Lighthouse](https://github.com/HarbourMasters/Lighthouse)**, o port de
-*Banjo-Kazooie* (Nintendo 64) para PC feito pelo HarbourMasters, para rodar de forma nativa em um
-PS5 desbloqueado.
+**English** | [Português (Brasil)](README.ptbr.md)
+
+An unofficial port of **[Lighthouse](https://github.com/HarbourMasters/Lighthouse)**, HarbourMasters'
+PC port of *Banjo-Kazooie* (Nintendo 64), that runs natively on a jailbroken PS5.
 
 > **Upstream: [HarbourMasters/Lighthouse](https://github.com/HarbourMasters/Lighthouse)**
 >
-> O jogo é o Lighthouse. Todo o trabalho de levar Banjo-Kazooie para plataformas modernas
-> (widescreen, taxa de quadros, melhorias, randomizer, mods) é da equipe dele: Malkierian, JeodC,
-> Caladius, aMannus e demais contribuidores. Este repositório só acrescenta o que falta para ele
-> rodar no PS5. Não é um projeto do HarbourMasters: problemas daqui não devem ser levados a eles.
+> The game is Lighthouse. All the work of bringing Banjo-Kazooie to modern platforms (widescreen,
+> frame rate, enhancements, randomizer, mods) is by its team: Malkierian, JeodC, Caladius, aMannus
+> and the other contributors. This repository only adds what it needs to run on the PS5. It is not
+> a HarbourMasters project: please don't report problems found here to them.
 
-**Nenhum dado do jogo está incluído.** É preciso ter a sua própria cópia de Banjo-Kazooie de
-Nintendo 64.
+**No game data is included.** You need your own copy of Banjo-Kazooie for the Nintendo 64.
 
-## Situação
+## Status
 
-**Em desenvolvimento. Ainda não roda no console.**
+**In development. It does not run on the console yet.**
 
-| Etapa | Estado |
+| Step | State |
 | --- | --- |
-| Estrutura do repositório e ambiente de compilação | Pronta |
-| Renderizador Vulkan no motor do Lighthouse | Em andamento |
-| Compilar e empacotar o título | A fazer |
-| Abrir no console | A fazer |
-| Converter a ROM no console | A fazer |
-| Controle, som e saves | A fazer |
-| Botões do PlayStation nos textos do jogo | A fazer |
+| Repository layout and build environment | Done |
+| Vulkan renderer in Lighthouse's engine | In progress |
+| Build and package the title | To do |
+| Start on the console | To do |
+| Convert the ROM on the console | To do |
+| Controller, sound and saves | To do |
+| PlayStation buttons in the game's text | To do |
 
-## Como o upstream é usado
+## How the upstream is used
 
-O código do Lighthouse não é copiado para cá. Ele entra como submódulo em `vendor/lighthouse`,
-preso a uma revisão, com os submódulos dele (o motor, libultraship, e o conversor da ROM, Torch).
-As mudanças para o PS5 ficam separadas, como patches:
+Lighthouse's code is not copied here. It is a submodule in `vendor/lighthouse`, pinned to a
+revision, with its own submodules (the engine, libultraship, and the ROM converter, Torch). The
+changes for the PS5 are kept apart, as patches:
 
-| Caminho | O que é |
+| Path | What it is |
 | --- | --- |
-| `vendor/lighthouse` | O Lighthouse original (upstream), sem alterações gravadas |
-| `ps5/patches/lighthouse.patch` | O que muda no Lighthouse |
-| `ps5/patches/libultraship.patch` | O que muda no motor, principalmente o renderizador Vulkan |
-| `ps5/patches/torch.patch` | O que muda no conversor da ROM |
-| `ps5/src`, `ps5/sdl` | A camada do console: vídeo, controle, som e arquivos |
-| `ps5/tools` | Os scripts de compilação e empacotamento |
+| `vendor/lighthouse` | The original Lighthouse (upstream), with no changes committed |
+| `ps5/patches/lighthouse.patch` | What changes in Lighthouse |
+| `ps5/patches/libultraship.patch` | What changes in the engine, mostly the Vulkan renderer |
+| `ps5/patches/torch.patch` | What changes in the ROM converter |
+| `ps5/src`, `ps5/sdl` | The console layer: video, controller, sound and files |
+| `ps5/tools` | The build and packaging scripts |
 
-Para atualizar o upstream: mover `vendor/lighthouse` para a nova revisão, reaplicar os patches com
-`ps5/tools/setup-source.sh` e corrigir o que não encaixar.
+To update the upstream: move `vendor/lighthouse` to the new revision, apply the patches again with
+`ps5/tools/setup-source.sh`, and fix what no longer fits.
 
-## ROMs aceitas
+## Supported ROMs
 
-As mesmas do Lighthouse, em formato `.z64`:
+The same as Lighthouse, in `.z64` format:
 
-| Versão | SHA-1 |
+| Version | SHA-1 |
 | --- | --- |
-| Americana 1.0 | `1fe1632098865f639e22c11b9a81ee8f29c75d7a` |
-| Americana 1.1 | `ded6ee166e740ad1bc810fd678a84b48e245ab80` |
-| Japonesa | `90726d7e7cd5bf6cdfd38f45c9acbf4d45bd9fd8` |
-| Europeia | `bb359a75941df74bf7290212c89fbc6e2c5601fe` |
+| US 1.0 | `1fe1632098865f639e22c11b9a81ee8f29c75d7a` |
+| US 1.1 | `ded6ee166e740ad1bc810fd678a84b48e245ab80` |
+| Japan | `90726d7e7cd5bf6cdfd38f45c9acbf4d45bd9fd8` |
+| PAL | `bb359a75941df74bf7290212c89fbc6e2c5601fe` |
 
-## Créditos
+## Credits
 
-- **[HarbourMasters/Lighthouse](https://github.com/HarbourMasters/Lighthouse)**: o jogo (upstream),
-  sobre a descompilação de Banjo-Kazooie.
-- [libultraship](https://github.com/Kenix3/libultraship) (Kenix3 e contribuidores) e
-  [Torch](https://github.com/HarbourMasters/Torch): o motor e o conversor da ROM.
-- [damiantw/PS5_Shipwright](https://github.com/damiantw/PS5_Shipwright): a camada do PS5 e o Vulkan
-  no motor, que este port adapta.
-- [griches/PS5_Ghostship](https://github.com/griches/PS5_Ghostship) (Gary Riches): a origem dessa camada.
-- [mihawk-99](https://github.com/mihawk-99) (Mihawk): PS5_Vulkan, PS5_Mesa e PS5_PayloadSDK.
+- **[HarbourMasters/Lighthouse](https://github.com/HarbourMasters/Lighthouse)**: the game (upstream),
+  built on the Banjo-Kazooie decompilation.
+- [libultraship](https://github.com/Kenix3/libultraship) (Kenix3 and contributors) and
+  [Torch](https://github.com/HarbourMasters/Torch): the engine and the ROM converter.
+- [damiantw/PS5_Shipwright](https://github.com/damiantw/PS5_Shipwright): the PS5 layer and the
+  engine's Vulkan renderer, which this port adapts.
+- [griches/PS5_Ghostship](https://github.com/griches/PS5_Ghostship) (Gary Riches): where that layer began.
+- [mihawk-99](https://github.com/mihawk-99) (Mihawk): PS5_Vulkan, PS5_Mesa and PS5_PayloadSDK.
 - [ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk) (John Törnblom).
 
-## Licença
+## License
 
-GPL-3.0 para o conjunto e para o título compilado; cada arquivo mantém a licença de origem. Ver
-[`LICENSING.md`](LICENSING.md). O código próprio do Lighthouse é CC0 1.0.
+GPL-3.0 for the whole and for a built title; each file keeps the license it came with. See
+[`LICENSING.md`](LICENSING.md). Lighthouse's own code is CC0 1.0.
 
-Banjo-Kazooie é marca da Microsoft/Rare. Este projeto não tem ligação com Microsoft, Rare,
-Nintendo, Sony ou HarbourMasters.
+Banjo-Kazooie is a trademark of Microsoft/Rare. This project is not affiliated with Microsoft,
+Rare, Nintendo, Sony or HarbourMasters.
