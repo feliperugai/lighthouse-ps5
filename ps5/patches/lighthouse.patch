@@ -424,10 +424,15 @@ index 7e7089c1..0c50be51 100644
      ImFont* fontMonoLarger;
      ImFont* fontMonoLargest;
 diff --git a/src/port/Extractor/ExtractFlow.cpp b/src/port/Extractor/ExtractFlow.cpp
-index 58f46790..84af490b 100644
+index 58f46790..11982ed1 100644
 --- a/src/port/Extractor/ExtractFlow.cpp
 +++ b/src/port/Extractor/ExtractFlow.cpp
-@@ -462,6 +462,13 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
+@@ -1,3 +1,4 @@
++#include "port/UI/MenuSkin.h"
+ #include "port/Engine.h"
+ 
+ #include <filesystem>
+@@ -462,6 +463,13 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
                      case PS_FILE_CHECK: {
                          const bool romO2RExists = AnyRomArchiveExists();
  
@@ -441,6 +446,72 @@ index 58f46790..84af490b 100644
                          if (!romO2RExists) {
                              LighthouseGui::RegisterPopup(
                                  "No O2R Files", "No O2R files found. Generate one now?", "Yes", "No",
+@@ -620,14 +628,18 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
+         wnd->HandleEvents();
+         UIWidgets::Colors themeColor =
+             static_cast<UIWidgets::Colors>(CVarGetInteger(CVAR_SETTING("Menu.Theme"), UIWidgets::Colors::LightBlue));
++        MenuSkin::Apply();
+         ImGui::PushStyleColor(ImGuiCol_TitleBgActive, UIWidgets::ColorValues.at(themeColor));
+-        ImGui::PushStyleColor(ImGuiCol_ModalWindowDimBg, UIWidgets::ColorValues.at(UIWidgets::Colors::DarkGray));
++        ImGui::PushStyleColor(ImGuiCol_ModalWindowDimBg, MenuSkin::On()
++                                                             ? ImVec4(0, 0, 0, 0.12f)
++                                                             : UIWidgets::ColorValues.at(UIWidgets::Colors::DarkGray));
+         if (!wnd->IsFrameReady()) {
+             continue;
+         }
+         gui->StartDraw();
+         lhFast3dWindow->StartFrame();
+         lhFast3dWindow->RunGuiOnly();
++        MenuSkin::Backdrop();
+         const bool showExtractPopup = extracting && !GameExtractor::sCustomCodePromptActive.load();
+         if (showExtractPopup && !ImGui::IsPopupOpen("ROM Extraction")) {
+             ImGui::OpenPopup("ROM Extraction");
+@@ -639,7 +651,7 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
+             ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 0.6f));
+             ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImVec4(color.x, color.y, color.z, 1.0f));
+             ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
+-            if (ImGui::BeginPopupModal("ROM Extraction", NULL,
++            if (MenuSkin::BeginModal("ROM Extraction",
+                                        ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize |
+                                            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
+                                            ImGuiWindowFlags_NoSavedSettings)) {
+@@ -657,9 +669,12 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
+                 auto filename = std::filesystem::path(file).filename().string();
+                 if (phase == 3) {
+                     ImGui::Text("Done!");
++                } else if (phase >= 1 && MenuSkin::On()) {
++                    ImGui::TextUnformatted(phase == 1 ? "Step 1 of 2: reading the game" : "Step 2 of 2: saving its data");
+                 } else if (phase >= 1) {
+                     ImGui::Text("Processing %s... (Step %d/2)", filename.c_str(), phase);
+-                    if (Companion::Instance != nullptr && !Companion::Instance->GetCurrentAssetName().empty()) {
++                    if (!MenuSkin::On() && Companion::Instance != nullptr &&
++                        !Companion::Instance->GetCurrentAssetName().empty()) {
+                         auto assetName = Companion::Instance->GetCurrentAssetName();
+                         float maxWidth = 600.0f - ImGui::GetStyle().WindowPadding.x * 2;
+                         ImVec2 textSize = ImGui::CalcTextSize(assetName.c_str());
+@@ -679,6 +694,9 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
+                     ImGui::Text("Starting up...");
+                 }
+ 
++                if (MenuSkin::On()) {
++                    ImGui::Dummy(ImVec2(0, ImGui::GetFontSize() * 0.3f));
++                }
+                 // Progress bar
+                 std::string overlay;
+                 if (totalExtract > 0 && extractCount > 0) {
+@@ -688,7 +706,11 @@ void GameEngine::RunExtract(int argc, char* argv[]) {
+                 } else {
+                     overlay = "Starting up...";
+                 }
+-                ImGui::ProgressBar(progress / 100.0f, ImVec2(600.0f, 50.0f), overlay.c_str());
++                if (MenuSkin::On()) {
++                    MenuSkin::Progress(progress / 100.0f, overlay.c_str());
++                } else {
++                    ImGui::ProgressBar(progress / 100.0f, ImVec2(600.0f, 50.0f), overlay.c_str());
++                }
+                 ImGui::EndPopup();
+             }
+             ImGui::PopStyleColor(3);
 diff --git a/src/port/FilePicker.h b/src/port/FilePicker.h
 index 2cb6ff82..de718bc9 100644
 --- a/src/port/FilePicker.h
@@ -1265,6 +1336,43 @@ index ee4fcbca..90716833 100644
  extern int32_t gSelectedFileNum;
  
  using nlohmann::json;
+diff --git a/src/port/UI/LighthouseInputEditorWindow.cpp b/src/port/UI/LighthouseInputEditorWindow.cpp
+index f16feb33..2520abd4 100644
+--- a/src/port/UI/LighthouseInputEditorWindow.cpp
++++ b/src/port/UI/LighthouseInputEditorWindow.cpp
+@@ -1,4 +1,5 @@
+ #include "LighthouseInputEditorWindow.h"
++#include "MenuSkin.h"
+ #include <ship/Context.h>
+ #include <libultraship/bridge/consolevariablebridge.h>
+ #include <ship/controller/controldevice/controller/mapping/ControllerRumbleMapping.h>
+@@ -1254,7 +1255,7 @@ void LighthouseInputEditorWindow::DrawClearAllButton(uint8_t portIndex) {
+     if (ImGui::Button("Clear All", ImGui::CalcTextSize("Clear All") * 2)) {
+         ImGui::OpenPopup("Clear All##clearAllPopup");
+     }
+-    if (ImGui::BeginPopupModal("Clear All##clearAllPopup", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
++    if (MenuSkin::BeginModal("Clear All##clearAllPopup", ImGuiWindowFlags_AlwaysAutoResize)) {
+         ImGui::Text("This will clear all mappings for port %d.\n\nContinue?", portIndex + 1);
+         if (ImGui::Button("Cancel")) {
+             ImGui::CloseCurrentPopup();
+@@ -1359,7 +1360,7 @@ void LighthouseInputEditorWindow::DrawSetDefaultsButton(uint8_t portIndex) {
+         }
+         ImGui::PopStyleColor();
+         ImGui::PopStyleColor();
+-        if (ImGui::BeginPopupModal("Set Defaults for Keyboard", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
++        if (MenuSkin::BeginModal("Set Defaults for Keyboard", ImGuiWindowFlags_AlwaysAutoResize)) {
+             ImGui::Text("This will clear all existing mappings for\nKeyboard on port %d.\n\nContinue?", portIndex + 1);
+             if (ImGui::Button("Cancel")) {
+                 shouldClose = true;
+@@ -1389,7 +1390,7 @@ void LighthouseInputEditorWindow::DrawSetDefaultsButton(uint8_t portIndex) {
+         }
+         ImGui::PopStyleColor();
+         ImGui::PopStyleColor();
+-        if (ImGui::BeginPopupModal("Set Defaults for Gamepad (SDL)", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
++        if (MenuSkin::BeginModal("Set Defaults for Gamepad (SDL)", ImGuiWindowFlags_AlwaysAutoResize)) {
+             ImGui::Text("This will clear all existing mappings for\nGamepad (SDL) on port %d.\n\nContinue?",
+                         portIndex + 1);
+             if (ImGui::Button("Cancel")) {
 diff --git a/src/port/UI/LighthouseMenuEnhancements.cpp b/src/port/UI/LighthouseMenuEnhancements.cpp
 index 552dbdfb..5079abb2 100644
 --- a/src/port/UI/LighthouseMenuEnhancements.cpp
@@ -1429,11 +1537,32 @@ index 4de32152..c5f2ab0c 100644
      AddWidget(path, "Control Scheme", WIDGET_CVAR_COMBOBOX)
          .CVar(CVAR_SETTING("Controls.Scheme"))
          .RaceDisable(false)
+diff --git a/src/port/UI/LighthouseModMenuWindow.cpp b/src/port/UI/LighthouseModMenuWindow.cpp
+index cb31bb49..9443ff20 100644
+--- a/src/port/UI/LighthouseModMenuWindow.cpp
++++ b/src/port/UI/LighthouseModMenuWindow.cpp
+@@ -19,6 +19,7 @@
+ #include <zip.h>
+ 
+ #include "LighthouseModMenuWindow.h"
++#include "MenuSkin.h"
+ #include "LighthouseGui.hpp"
+ #include "LighthouseMenu.h"
+ #include "Menu.h"
+@@ -1025,7 +1026,7 @@ void DrawInlineModExtraction() {
+     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 0.6f));
+     ImGui::PushStyleColor(ImGuiCol_PlotHistogram, ImVec4(color.x, color.y, color.z, 1.0f));
+     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
+-    if (ImGui::BeginPopupModal("ROM Extraction", NULL,
++    if (MenuSkin::BeginModal("ROM Extraction",
+                                ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+                                    ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings)) {
+         if (!wantProgress) {
 diff --git a/src/port/UI/LighthouseModals.cpp b/src/port/UI/LighthouseModals.cpp
-index 2f6d0263..d79a6ef0 100644
+index 2f6d0263..0a2cf34d 100644
 --- a/src/port/UI/LighthouseModals.cpp
 +++ b/src/port/UI/LighthouseModals.cpp
-@@ -1,3 +1,7 @@
+@@ -1,8 +1,13 @@
 +#ifdef __PROSPERO__
 +#include <SDL2/SDL.h>
 +#include <imgui_impl_sdl2.h>
@@ -1441,10 +1570,30 @@ index 2f6d0263..d79a6ef0 100644
  #include "LighthouseModals.h"
  #include <imgui.h>
  #include <vector>
-@@ -53,7 +57,35 @@ void LighthouseModalWindow::DrawElement() {
+ #include <string>
+ #include "UIWidgets.hpp"
++#include "MenuSkin.h"
+ #include "LighthouseGui.hpp"
+ #include "LighthouseModMenuWindow.h"
+ 
+@@ -42,7 +47,7 @@ void LighthouseModalWindow::DrawElement() {
+             modals.erase(modals.begin());
+             closePopup = false;
+         }
+-        if (ImGui::BeginPopupModal(curModal.title_.c_str(), NULL,
++        if (MenuSkin::BeginModal(curModal.title_.c_str(),
+                                    ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize |
+                                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
+                                        ImGuiWindowFlags_NoSavedSettings)) {
+@@ -52,8 +57,42 @@ void LighthouseModalWindow::DrawElement() {
+                 ImGui::SetNavCursorVisible(true);
              }
              ImGui::Text("%s", curModal.message_.c_str());
++            if (MenuSkin::On()) {
++                ImGui::Dummy(ImVec2(0, ImGui::GetFontSize() * 0.5f));
++            }
              UIWidgets::PushStyleButton(THEME_COLOR);
+-            if (ImGui::Button(curModal.button1_.c_str())) {
 +#ifdef __PROSPERO__
 +            // PlayStation 5: a prompt is answered with the pad, whether or not the menu's
 +            // controller navigation is on: Cross for the first answer, Circle for the second
@@ -1470,21 +1619,28 @@ index 2f6d0263..d79a6ef0 100644
 +            const bool pad2 = curModal.button2_ != "" && down2 && !held2;
 +            held1 = down1;
 +            held2 = down2;
-+            if (ImGui::Button(button1.c_str()) || pad1) {
++            if ((MenuSkin::On() ? MenuSkin::PromptButton(curModal.button1_.c_str(), "cross")
++                                : ImGui::Button(button1.c_str())) ||
++                pad1) {
 +#else
-             if (ImGui::Button(curModal.button1_.c_str())) {
++            if (MenuSkin::On() ? MenuSkin::PromptButton(curModal.button1_.c_str(), "cross")
++                               : ImGui::Button(curModal.button1_.c_str())) {
 +#endif
                  if (curModal.button1callback_ != nullptr) {
                      curModal.button1callback_();
                  }
-@@ -65,7 +97,11 @@ void LighthouseModalWindow::DrawElement() {
+@@ -65,7 +104,14 @@ void LighthouseModalWindow::DrawElement() {
              if (curModal.button2_ != "") {
                  ImGui::SameLine();
                  UIWidgets::PushStyleButton(THEME_COLOR);
+-                if (ImGui::Button(curModal.button2_.c_str())) {
 +#ifdef __PROSPERO__
-+                if (ImGui::Button(button2.c_str()) || (pad2 && !pad1)) {
++                if ((MenuSkin::On() ? MenuSkin::PromptButton(curModal.button2_.c_str(), "circle")
++                                    : ImGui::Button(button2.c_str())) ||
++                    (pad2 && !pad1)) {
 +#else
-                 if (ImGui::Button(curModal.button2_.c_str())) {
++                if (MenuSkin::On() ? MenuSkin::PromptButton(curModal.button2_.c_str(), "circle")
++                                   : ImGui::Button(curModal.button2_.c_str())) {
 +#endif
                      if (curModal.button2callback_ != nullptr) {
                          curModal.button2callback_();
@@ -1923,10 +2079,10 @@ index 00000000..eb1694b5
 +#endif
 diff --git a/src/port/UI/MenuSkin.cpp b/src/port/UI/MenuSkin.cpp
 new file mode 100644
-index 00000000..8522a526
+index 00000000..20975d5e
 --- /dev/null
 +++ b/src/port/UI/MenuSkin.cpp
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,367 @@
 +#include "MenuSkin.h"
 +
 +#ifdef LIGHTHOUSE_PS5
@@ -1978,6 +2134,7 @@ index 00000000..8522a526
 +    { ImGuiCol_FrameBg, ImVec4(0.13f, 0.06f, 0.02f, 1.0f) },
 +    { ImGuiCol_FrameBgHovered, ImVec4(0.22f, 0.11f, 0.04f, 1.0f) },
 +    { ImGuiCol_FrameBgActive, ImVec4(0.28f, 0.15f, 0.05f, 1.0f) },
++    { ImGuiCol_ModalWindowDimBg, ImVec4(0.0f, 0.0f, 0.0f, 0.45f) },
 +    { ImGuiCol_TitleBg, kBoard },
 +    { ImGuiCol_TitleBgActive, ImVec4(0.56f, 0.31f, 0.05f, 1.0f) },
 +    { ImGuiCol_TitleBgCollapsed, kBoard },
@@ -2107,6 +2264,10 @@ index 00000000..8522a526
 +    if (ImTextureID honey = Picture("honey")) {
 +        list->AddImageRounded(honey, min, ImVec2(max.x, headerBottom), ImVec2(0, 0), ImVec2(1, kBand), IM_COL32_WHITE,
 +                              rounding, ImDrawFlags_RoundCornersTop);
++        // (over the band's soft lower edge)
++        const float over = 2 * unit, from = kBand * (1 - over / (headerBottom - min.y));
++        list->AddImage(honey, ImVec2(min.x, headerBottom - over), ImVec2(max.x, headerBottom), ImVec2(0, from),
++                       ImVec2(1, kBand));
 +        list->AddImage(honey, ImVec2(min.x, headerBottom), ImVec2(max.x, headerBottom + drip), ImVec2(0, kBand),
 +                       ImVec2(1, 1));
 +    } else {
@@ -2186,13 +2347,115 @@ index 00000000..8522a526
 +    return pressed;
 +}
 +
++bool MenuSkin::BeginModal(const char* title, ImGuiWindowFlags flags) {
++    if (!On()) {
++        return ImGui::BeginPopupModal(title, nullptr, flags);
++    }
++    const float unit = ImGui::GetFontSize() / 21.0f, rounding = 14 * unit;
++    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, rounding);
++    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(26 * unit, 20 * unit));
++    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(14 * unit, 9 * unit)); // (the title's height)
++    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 4 * unit);
++    ImGui::PushStyleVar(ImGuiStyleVar_WindowTitleAlign, ImVec2(0.5f, 0.5f));
++    ImGui::PushStyleColor(ImGuiCol_TitleBg, kHoney);
++    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, kHoney);
++    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.55f, 0.32f, 0.12f, 1.0f));
++    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.25f, 0.11f, 0.02f, 1.0f));
++    const bool open = ImGui::BeginPopupModal(title, nullptr, flags);
++    ImGui::PopStyleColor(4);
++    ImGui::PopStyleVar(5);
++    if (!open) {
++        return false;
++    }
++    ImGuiWindow* window = ImGui::GetCurrentWindow();
++    ImDrawList* list = window->DrawList;
++    const ImVec2 min(window->Pos.x + 4 * unit, window->Pos.y + window->TitleBarHeight);
++    const ImVec2 max = window->Pos + window->Size - ImVec2(4 * unit, 4 * unit);
++    const ImVec2 span = (max - min) / (ImVec2(1500, 840) * unit);
++    list->PushClipRect(window->Pos, window->Pos + window->Size, false);
++    if (ImTextureID wood = Picture("wood")) {
++        list->AddImageRounded(wood, min, max, ImVec2(0.2f, 0.112f), ImVec2(0.2f, 0.112f) + ImVec2(ImMin(span.x, 0.8f), ImMin(span.y, 0.88f)),
++                              IM_COL32_WHITE, rounding, ImDrawFlags_RoundCornersBottom);
++    }
++    if (ImTextureID honey = Picture("honey")) {
++        list->AddImage(honey, ImVec2(window->Pos.x, min.y), ImVec2(window->Pos.x + window->Size.x, min.y + 26 * unit),
++                       ImVec2(0.12f, kBand), ImVec2(0.12f + ImMin(span.x, 0.88f), 1));
++    }
++    list->PopClipRect();
++    ImGui::SetWindowFontScale(1.2f);
++    ImGui::Dummy(ImVec2(0, 16 * unit)); // below the honey
++    return true;
++}
++
++void MenuSkin::Backdrop() {
++    if (!On()) {
++        return;
++    }
++    const ImGuiViewport* view = ImGui::GetMainViewport();
++    if (ImGui::FindWindowByName("Main Game") == nullptr) {
++        return;
++    }
++    ImGui::Begin("Main Game"); // where the game's picture is: behind every prompt
++    ImDrawList* list = ImGui::GetWindowDrawList();
++    list->PushClipRect(view->Pos, view->Pos + view->Size, false);
++    list->AddRectFilled(view->Pos, view->Pos + view->Size, Paint(kDark));
++    Panel(list, view->Pos, view->Pos + view->Size, view->Pos.y + view->Size.y * 0.07f);
++    list->PopClipRect();
++    ImGui::End();
++}
++
++void MenuSkin::Progress(float fraction, const char* label) {
++    ImGuiWindow* window = ImGui::GetCurrentWindow();
++    const float font = ImGui::GetFontSize(), line = std::max(2.0f, font / 10.0f);
++    const ImVec2 pos = window->DC.CursorPos, size(font * 26, font * 2.2f);
++    const ImRect box(pos, pos + size);
++    ImGui::ItemSize(box);
++    if (!ImGui::ItemAdd(box, 0)) {
++        return;
++    }
++    const float rounding = size.y * 0.4f;
++    window->DrawList->AddRectFilled(box.Min, box.Max, Paint(kDark), rounding);
++    const float full = size.x * std::clamp(fraction, 0.0f, 1.0f);
++    if (full > rounding * 2) {
++        HoneyPlate(window->DrawList, box.Min, ImVec2(box.Min.x + full, box.Max.y), rounding);
++    }
++    window->DrawList->AddRect(box.Min, box.Max, Paint(ImVec4(0.55f, 0.32f, 0.12f, 1.0f)), rounding, 0, line);
++    // over the honey in brown, over the wood in cream
++    const ImVec2 at = box.Min + (size - ImGui::CalcTextSize(label)) * 0.5f;
++    const ImVec4 brown(0.25f, 0.11f, 0.02f, 1.0f);
++    window->DrawList->PushClipRect(box.Min, ImVec2(box.Min.x + full, box.Max.y), true);
++    window->DrawList->AddText(at, Paint(brown), label);
++    window->DrawList->PopClipRect();
++    window->DrawList->PushClipRect(ImVec2(box.Min.x + full, box.Min.y), box.Max, true);
++    window->DrawList->AddText(at, Paint(kCream), label);
++    window->DrawList->PopClipRect();
++}
++
++bool MenuSkin::PromptButton(const char* label, const char* prompt) {
++    ImTextureID symbol = Picture(prompt);
++    if (symbol == nullptr) {
++        return ImGui::Button(label);
++    }
++    const ImVec2 pad = ImGui::GetStyle().FramePadding;
++    const float font = ImGui::GetFontSize(), height = font * 1.25f, width = height, gap = font * 0.3f;
++    const ImVec2 text = ImGui::CalcTextSize(label, nullptr, true);
++    const bool pressed = ImGui::Button((std::string("##") + label).c_str(),
++                                       ImVec2(width + gap + text.x + pad.x * 2, ImMax(height, text.y) + pad.y * 2));
++    const ImVec2 at = ImGui::GetItemRectMin() + pad;
++    const float middle = (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) / 2;
++    ImDrawList* list = ImGui::GetWindowDrawList();
++    list->AddImage(symbol, ImVec2(at.x, middle - height / 2), ImVec2(at.x + width, middle + height / 2));
++    list->AddText(ImVec2(at.x + width + gap, middle - text.y / 2), Paint(kCream), label);
++    return pressed;
++}
++
 +#endif
 diff --git a/src/port/UI/MenuSkin.h b/src/port/UI/MenuSkin.h
 new file mode 100644
-index 00000000..8acd8956
+index 00000000..dc49c28c
 --- /dev/null
 +++ b/src/port/UI/MenuSkin.h
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,72 @@
 +#pragma once
 +
 +#include <imgui.h>
@@ -2218,6 +2481,13 @@ index 00000000..8acd8956
 +void CheckBox(ImDrawList* list, const ImVec2& min, const ImVec2& max, bool on, bool mixed, bool hovered);
 +bool HeaderEntry(const char* label, bool selected);
 +bool SidebarEntry(const char* label, bool selected);
++// ImGui::BeginPopupModal, in wood and honey. EndPopup as always.
++bool BeginModal(const char* title, ImGuiWindowFlags flags);
++// Boards over the whole picture, for when there is no game yet.
++void Backdrop();
++void Progress(float fraction, const char* label);
++// A button with a PlayStation symbol ("cross", "circle": ps5/menu) before its words.
++bool PromptButton(const char* label, const char* prompt);
 +#else
 +inline bool On() {
 +    return false;
@@ -2245,6 +2515,16 @@ index 00000000..8acd8956
 +}
 +inline bool SidebarEntry(const char*, bool) {
 +    return false;
++}
++inline bool BeginModal(const char* title, ImGuiWindowFlags flags) {
++    return ImGui::BeginPopupModal(title, nullptr, flags);
++}
++inline void Backdrop() {
++}
++inline void Progress(float, const char*) {
++}
++inline bool PromptButton(const char* label, const char*) {
++    return ImGui::Button(label);
 +}
 +#endif
 +} // namespace MenuSkin

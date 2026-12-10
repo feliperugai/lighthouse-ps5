@@ -389,6 +389,8 @@
 "This ROM is a byte-swapped (.v64) or little-endian (.n64) dump. Convert it to .z64 and try again.": "Esta ROM está em .v64 ou .n64. Converta para .z64 e tente de novo.",
 "ROM Extraction": "Preparando o jogo",
 "Done!": "Pronto!",
+"Step 1 of 2: reading the game": "Etapa 1 de 2: lendo o jogo",
+"Step 2 of 2: saving its data": "Etapa 2 de 2: salvando os dados",
 "Starting up...": "Começando...",
 "Reading ROM, please wait...": "Lendo a ROM, aguarde...",
 "Select a N64 ROM": "Escolha a ROM de N64",

@@ -11,6 +11,7 @@ tanuki-billie/kenney-input-prompts), one texture each, 8 times a 16x13 letter of
 font. No game data. The texture layout is from damiantw/PS5_Shipwright's tool of this name,
 itself after mshivam019/oot64-ps5's make-playstation-prompts.py. GPL-3.0-or-later.
 """
+import io
 import struct
 import sys
 import zipfile
@@ -66,6 +67,12 @@ with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as out:
     for picture in sorted((ART.parent / "menu").glob("*.png")):
         info = zipfile.ZipInfo(f"ps5/menu/{picture.name}", (1980, 1, 1, 0, 0, 0))
         out.writestr(info, picture.read_bytes(), zipfile.ZIP_STORED)
+    for name in ("cross", "circle"):    # and as plain pictures, for the menu's buttons
+        image = Image.open(ART / f"{PROMPTS[name]}.png").convert("RGBA")
+        image = image.crop(image.getbbox()).resize((96, 96), Image.Resampling.LANCZOS)
+        png = io.BytesIO()
+        image.save(png, "PNG")
+        out.writestr(zipfile.ZipInfo(f"ps5/menu/{name}.png", (1980, 1, 1, 0, 0, 0)), png.getvalue())
     for font in sorted((ART.parent / "font").iterdir()):   # Grandstander, SIL OFL 1.1
         info = zipfile.ZipInfo(f"ps5/fonts/{font.name}", (1980, 1, 1, 0, 0, 0))
         out.writestr(info, font.read_bytes(), zipfile.ZIP_DEFLATED)
