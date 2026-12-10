@@ -1,0 +1,3 @@
+[submodule "vendor/lighthouse"]
+	path = vendor/lighthouse
+	url = https://github.com/HarbourMasters/Lighthouse

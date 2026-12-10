@@ -1,0 +1,22 @@
+.DS_Store
+build/
+dist/
+klog/
+.deps/
+*.log
+# never: the game and anything made from it
+rom/
+*.z64
+*.n64
+*.v64
+bk*.o2r
+userdata/
+game/
+*.o2r
+
+# local ps5ctl / Remote Play config and credentials
+.config/ps5ctl/
+ps5ctl.json
+.profile.json
+mkprofile.py
+tools/ps5ctl/__pycache__/
