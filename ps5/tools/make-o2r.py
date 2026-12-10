@@ -66,5 +66,8 @@ with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as out:
     for picture in sorted((ART.parent / "menu").glob("*.png")):
         info = zipfile.ZipInfo(f"ps5/menu/{picture.name}", (1980, 1, 1, 0, 0, 0))
         out.writestr(info, picture.read_bytes(), zipfile.ZIP_STORED)
+    for font in sorted((ART.parent / "font").iterdir()):   # Grandstander, SIL OFL 1.1
+        info = zipfile.ZipInfo(f"ps5/fonts/{font.name}", (1980, 1, 1, 0, 0, 0))
+        out.writestr(info, font.read_bytes(), zipfile.ZIP_DEFLATED)
     out.writestr(zipfile.ZipInfo("ps5/prompts/LICENSE.txt", (1980, 1, 1, 0, 0, 0)), (ART / "LICENSE.txt").read_bytes())
 print(f"==> {sys.argv[1]} ({len(PROMPTS)} prompts)")

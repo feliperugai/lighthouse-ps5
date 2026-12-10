@@ -294,7 +294,7 @@ index 00000000..30fe1b91
 +
 +#endif
 diff --git a/src/port/Engine.cpp b/src/port/Engine.cpp
-index a9fe06b6..10ba15b2 100644
+index a9fe06b6..d38c8f00 100644
 --- a/src/port/Engine.cpp
 +++ b/src/port/Engine.cpp
 @@ -29,6 +29,7 @@
@@ -352,7 +352,22 @@ index a9fe06b6..10ba15b2 100644
      LighthouseGui::SetupMenu();
  
      if (portArchiveVersionMatch) {
-@@ -303,6 +322,9 @@ void GameEngine::FinishInit() {
+@@ -150,6 +169,14 @@ GameEngine::GameEngine() {
+         fontStandardLarger = CreateFontWithSize(20.0f, "fonts/Montserrat-Regular.ttf");
+         fontStandardLargest = CreateFontWithSize(24.0f, "fonts/Montserrat-Regular.ttf");
+         ImGui::GetIO().FontDefault = fontStandardLarger;
++#ifdef LIGHTHOUSE_PS5
++        // the menu's own, with its Banjo-Kazooie look (MenuSkin.cpp puts it on)
++        const std::string skinFont = "ps5/fonts/Grandstander-SemiBold.ttf";
++        if (this->context->GetResourceManager()->GetArchiveManager()->HasFile(skinFont)) {
++            fontSkinLarger = CreateFontWithSize(21.0f, skinFont);
++            fontSkinLargest = CreateFontWithSize(25.0f, skinFont);
++        }
++#endif
+     }
+ 
+     previousImGuiScaleIndex = -1;
+@@ -303,6 +330,9 @@ void GameEngine::FinishInit() {
          LoadLooseModDirectories(patches_path);
          LoadLanguagePacks();
          ResourceHelpers_BuildOverlayRepoints();
@@ -362,7 +377,7 @@ index a9fe06b6..10ba15b2 100644
      }
  
  #if (_DEBUG)
-@@ -329,7 +351,9 @@ void GameEngine::FinishInit() {
+@@ -329,7 +359,9 @@ void GameEngine::FinishInit() {
      // Opt-in to memoization and mipmaps
      if (auto interpreter = lhFast3dWindow->GetInterpreterWeak().lock()) {
          interpreter->SetResolvedResourceCacheEnabled(true);
@@ -372,7 +387,7 @@ index a9fe06b6..10ba15b2 100644
      }
  
  #ifdef USE_NETWORKING
-@@ -350,7 +374,7 @@ void GameEngine::FinishInit() {
+@@ -350,7 +382,7 @@ void GameEngine::FinishInit() {
      }
      // Instance->LoadDictionary();
      // Instance->LoadPlayerAnims();
@@ -381,7 +396,7 @@ index a9fe06b6..10ba15b2 100644
      CVarRegisterInteger(CVAR_IMGUI_CONTROLLER_NAV, 1); // always enable controller nav on switch/wii u
  #endif
  }
-@@ -400,6 +424,13 @@ void GameEngine::ScaleImGui() {
+@@ -400,6 +432,13 @@ void GameEngine::ScaleImGui() {
      }
  
      float scale = imguiScaleOptionToValue[imGuiScaleIndex];
@@ -395,6 +410,19 @@ index a9fe06b6..10ba15b2 100644
      float newScale = scale / previousImGuiScale;
      ImGui::GetStyle().ScaleAllSizes(newScale);
      ImGui::GetIO().FontGlobalScale = scale;
+diff --git a/src/port/Engine.h b/src/port/Engine.h
+index 7e7089c1..0c50be51 100644
+--- a/src/port/Engine.h
++++ b/src/port/Engine.h
+@@ -28,6 +28,8 @@ public:
+     ImFont* fontStandard;
+     ImFont* fontStandardLarger;
+     ImFont* fontStandardLargest;
++    ImFont* fontSkinLarger = nullptr;
++    ImFont* fontSkinLargest = nullptr;
+     ImFont* fontMono;
+     ImFont* fontMonoLarger;
+     ImFont* fontMonoLargest;
 diff --git a/src/port/Extractor/ExtractFlow.cpp b/src/port/Extractor/ExtractFlow.cpp
 index 58f46790..84af490b 100644
 --- a/src/port/Extractor/ExtractFlow.cpp
@@ -1462,7 +1490,7 @@ index 2f6d0263..d79a6ef0 100644
                          curModal.button2callback_();
                      }
 diff --git a/src/port/UI/Menu.cpp b/src/port/UI/Menu.cpp
-index 83bade58..bc138e96 100644
+index 83bade58..80c58e42 100644
 --- a/src/port/UI/Menu.cpp
 +++ b/src/port/UI/Menu.cpp
 @@ -1,4 +1,5 @@
@@ -1498,7 +1526,18 @@ index 83bade58..bc138e96 100644
      ImGuiContext& g = *GImGui;
      ImGuiWindow* window = g.CurrentWindow;
      ImGuiStyle& style = ImGui::GetStyle();
-@@ -745,6 +756,9 @@ void Menu::DrawElement() {
+@@ -648,7 +659,9 @@ void Menu::DrawElement() {
+     windowHeight = window->WorkRect.GetHeight();
+     windowWidth = window->WorkRect.GetWidth();
+ 
+-    ImGui::PushFont(GameEngine::Instance->fontStandardLargest);
++    ImGui::PushFont(MenuSkin::On() && GameEngine::Instance->fontSkinLargest != nullptr
++                        ? GameEngine::Instance->fontSkinLargest
++                        : GameEngine::Instance->fontStandardLargest);
+     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 8.0f));
+     std::string headerIndex = CVarGetString(headerCvar, "Settings");
+     if (!menuEntries.contains(headerIndex)) {
+@@ -745,6 +758,9 @@ void Menu::DrawElement() {
          }
          auto color = UIWidgets::ColorValues.at(menuThemeIndex);
          color.w = 0.6f;
@@ -1508,7 +1547,7 @@ index 83bade58..bc138e96 100644
          ImGui::PushStyleColor(ImGuiCol_FrameBg, color);
          ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
          menuSearch.Draw("##search", 200.0f);
-@@ -826,10 +840,18 @@ void Menu::DrawElement() {
+@@ -826,10 +842,18 @@ void Menu::DrawElement() {
  
      pos.y += headerHeight + style.ItemSpacing.y;
      pos.x = centerX - menuSize.x / 2 + (style.ItemSpacing.x * (menuEntries.size() + 1));
@@ -1530,18 +1569,18 @@ index 83bade58..bc138e96 100644
      float columnHeight = sectionHeight - style.ItemSpacing.y * 4;
      ImGui::SetNextWindowPos(pos + style.ItemSpacing * 2);
  
-@@ -839,6 +861,10 @@ void Menu::DrawElement() {
+@@ -839,6 +863,10 @@ void Menu::DrawElement() {
          sidebarWidth = menuSize.x * 0.15f;
      }
  
 +    if (MenuSkin::On()) {
-+        sidebarWidth = std::fmaxf(sidebarWidth, ImGui::GetFontSize() * 11.5f);
++        sidebarWidth = std::fmaxf(sidebarWidth, ImGui::GetFontSize() * 12.5f);
 +    }
 +
      const char* sidebarCvar = menuEntries.at(headerIndex).sidebarCvar;
  
      std::string sectionIndex = CVarGetString(sidebarCvar, "");
-@@ -876,11 +902,18 @@ void Menu::DrawElement() {
+@@ -876,11 +904,18 @@ void Menu::DrawElement() {
      ImGui::PopFont();
  
      pos = ImVec2{ sectionCenterX + (sidebarWidth / 2), topY } + style.ItemSpacing * 2;
@@ -1884,10 +1923,10 @@ index 00000000..eb1694b5
 +#endif
 diff --git a/src/port/UI/MenuSkin.cpp b/src/port/UI/MenuSkin.cpp
 new file mode 100644
-index 00000000..5dc4ca8c
+index 00000000..8522a526
 --- /dev/null
 +++ b/src/port/UI/MenuSkin.cpp
-@@ -0,0 +1,257 @@
+@@ -0,0 +1,260 @@
 +#include "MenuSkin.h"
 +
 +#ifdef LIGHTHOUSE_PS5
@@ -1907,6 +1946,7 @@ index 00000000..5dc4ca8c
 +#include <ship/resource/archive/ArchiveManager.h>
 +
 +#include "UIWidgets.hpp"
++#include "port/Engine.h"
 +#include "cvar_prefixes.h"
 +
 +namespace {
@@ -1989,7 +2029,6 @@ index 00000000..5dc4ca8c
 +    const float by = std::max(1.0f, ImGui::GetFontSize() / 16.0f);
 +    list->AddText(pos + ImVec2(0, by), Paint(shadow), label, end);
 +    list->AddText(pos, Paint(color), label, end);
-+    list->AddText(pos + ImVec2(by * 0.5f, 0), Paint(color), label, end); // a little bolder
 +}
 +
 +// A piece of honey to write on.
@@ -2027,6 +2066,9 @@ index 00000000..5dc4ca8c
 +        return;
 +    }
 +    on = !on;
++    auto* engine = GameEngine::Instance;
++    ImGui::GetIO().FontDefault =
++        on && engine->fontSkinLarger != nullptr ? engine->fontSkinLarger : engine->fontStandardLarger;
 +    auto& colors = ImGui::GetStyle().Colors;
 +    if (!on) {
 +        std::copy(std::begin(before), std::end(before), colors);
