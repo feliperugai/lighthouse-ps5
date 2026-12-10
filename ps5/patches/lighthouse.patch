@@ -101,6 +101,101 @@ index 4ff088ba..55a41aa5 100644
  
          if (font_type == SPRITE_TYPE_RGBA32) {
              gDPLoadTextureTile((*gfx)++, sp210, G_IM_FMT_RGBA, G_IM_SIZ_32b, letter_sprite->w, letter_sprite->h, 0, 0, letter_sprite->x-1, letter_sprite->y - 1, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+diff --git a/src/core2/gameloop.c b/src/core2/gameloop.c
+index df3898c8..c7564de0 100644
+--- a/src/core2/gameloop.c
++++ b/src/core2/gameloop.c
+@@ -1,4 +1,5 @@
+ // BanjoDecomp: core2/code_5C870.c
++#include "port/PS5.h" // [port]
+ #include <ultra64.h>
+ #include "core1/core1.h"
+ #include "functions.h"
+@@ -120,12 +121,21 @@ void func_802E398C(s32 arg0) {
+     }
+ }
+ 
++#ifdef LIGHTHOUSE_PS5
++// [port] src/port/Patches/PS5Enhancements.cpp
++void FieldOfView_World(void);
++void FieldOfView_Original(void);
++#endif
++
+ void func_802E39D0(Gfx **gfx, Mtx **mtx, Vtx **vtx, s32 framebuffer_idx, bool arg4) {
+     Mtx* mtx_start = *mtx;
+     Vtx* vtx_start = *vtx;
+ 
+     setupFramebufferForGamemode(gfx, framebuffer_idx);
+     sGameState.unkC = false;
++#ifdef LIGHTHOUSE_PS5
++    FieldOfView_World();
++#endif
+     CALL_EVENT(OnWorldDrawBegin); // [port]
+     gsworld_draw(gfx, mtx, vtx);
+     CALL_EVENT(OnWorldDraw, gfx, mtx, vtx);
+@@ -163,6 +173,9 @@ void func_802E39D0(Gfx **gfx, Mtx **mtx, Vtx **vtx, s32 framebuffer_idx, bool ar
+         core2_A5BC0_drawScreenOverlayMarkers(gfx, mtx, vtx);
+     }
+ 
++#ifdef LIGHTHOUSE_PS5
++    FieldOfView_Original();
++#endif
+     gcpausemenu_draw(gfx, mtx, vtx);
+     if(!game_is_frozen() && !capturing){
+         // core1_1D590_func_8025AFC0(gfx, mtx, vtx);
+@@ -195,6 +208,9 @@ void func_802E39D0(Gfx **gfx, Mtx **mtx, Vtx **vtx, s32 framebuffer_idx, bool ar
+         gDPReadFB((*gfx)++, 0, (u16 *)gFramebuffers[getActiveFramebuffer()],
+                   0, 0, gFramebufferWidth, gFramebufferHeight, 1);
+     }
++#ifdef LIGHTHOUSE_PS5
++    FieldOfView_World(); // (what the camera sees is worked out between one drawing and the next)
++#endif
+     core1_15B30_finishDList(gfx);
+     osWritebackDCache(mtx_start, sizeof(Mtx)*( *mtx - mtx_start));
+     osWritebackDCache(vtx_start, sizeof(Vtx)*( *vtx - vtx_start));
+diff --git a/src/core2/gc/transition.c b/src/core2/gc/transition.c
+index d9af291e..00d88898 100644
+--- a/src/core2/gc/transition.c
++++ b/src/core2/gc/transition.c
+@@ -1,4 +1,5 @@
+ // BanjoDecomp: core2/gc/transition.c
++#include "port/PS5.h" // [port]
+ #include <ultra64.h>
+ #include "core1/core1.h"
+ #include "functions.h"
+@@ -149,6 +150,10 @@ struct{
+ } s_current_transition;
+ 
+ /* .code */
++#ifdef LIGHTHOUSE_PS5
++f32 Transition_Speed(void); // [port] src/port/Patches/PS5Enhancements.cpp
++#endif
++
+ TransitionInfo *_gctranstion_8030B400(s32 arg0){
+     TransitionInfo * i;
+     for(i = D_8036C150; i->uid != 0; i++){
+@@ -196,7 +201,11 @@ void _gctranstion_changeState(s32 state, TransitionInfo *desc){
+         s_current_transition.anctrl = anctrl_new(0);
+         anctrl_reset(s_current_transition.anctrl);
+         anctrl_setIndex(s_current_transition.anctrl, desc->anim_index);
++#ifdef LIGHTHOUSE_PS5
++        anctrl_setDuration(s_current_transition.anctrl, desc->duration / Transition_Speed());
++#else
+         anctrl_setDuration(s_current_transition.anctrl, desc->duration);
++#endif
+         anctrl_setPlaybackType(s_current_transition.anctrl,  ANIMCTRL_ONCE);
+         if(state == TRANSITION_STATE_5_FADE_OUT){
+             anctrl_setDirection(s_current_transition.anctrl, 0);
+@@ -449,6 +458,9 @@ void gctransition_update(void){
+     f32 tmp;
+ 
+     dt = time_getDelta();
++#ifdef LIGHTHOUSE_PS5
++    dt *= Transition_Speed();
++#endif
+     if(s_current_transition.transistion_info == NULL)
+         return;
+ 
 diff --git a/src/core2/gc/zoombox.c b/src/core2/gc/zoombox.c
 index cabdfb95..67f7a0b8 100644
 --- a/src/core2/gc/zoombox.c
@@ -595,6 +690,50 @@ index 00000000..7ef8e018
 +}
 +
 +#endif
+diff --git a/src/port/Patches/PS5Enhancements.cpp b/src/port/Patches/PS5Enhancements.cpp
+new file mode 100644
+index 00000000..7b69d4a9
+--- /dev/null
++++ b/src/port/Patches/PS5Enhancements.cpp
+@@ -0,0 +1,38 @@
++// The PlayStation 5 port's own enhancements: the field of view and the faster transitions.
++
++#include "port/PS5.h"
++
++#ifdef LIGHTHOUSE_PS5
++
++#include <algorithm>
++
++#include <libultraship/libultraship.h>
++
++#include "port/UI/cvar_prefixes.h"
++
++extern "C" {
++extern float sViewportFOVy;
++void viewport_setFOVy(float fovy);
++int getGameMode(void);
++
++// The world's field of view, as the menu has it; the original's outside of play. What is
++// drawn over the world (the pause menu, the transitions) is placed for the original's.
++void FieldOfView_World(void) {
++    const int mode = getGameMode(); // GAME_MODE_3_NORMAL, GAME_MODE_4_PAUSED
++    const int percent =
++        mode == 3 || mode == 4 ? std::clamp(CVarGetInteger(CVAR_ENHANCEMENT("Graphics.FieldOfView"), 100), 80, 150)
++                                  : 100;
++    viewport_setFOVy(40.0f * percent / 100.0f);
++}
++
++void FieldOfView_Original(void) {
++    viewport_setFOVy(40.0f);
++}
++
++// How many times faster the fades between maps run.
++float Transition_Speed(void) {
++    return CVarGetInteger(CVAR_ENHANCEMENT("Graphics.FastTransitions"), 0) ? 2.5f : 1.0f;
++}
++}
++
++#endif
 diff --git a/src/port/Resource/AssetTrace.cpp b/src/port/Resource/AssetTrace.cpp
 index dbeed251..b250a5cd 100644
 --- a/src/port/Resource/AssetTrace.cpp
@@ -608,6 +747,35 @@ index dbeed251..b250a5cd 100644
  #define LH_HAVE_EXECINFO 1
  #include <execinfo.h>
  #include <csignal>
+diff --git a/src/port/UI/LighthouseMenuEnhancements.cpp b/src/port/UI/LighthouseMenuEnhancements.cpp
+index 552dbdfb..5079abb2 100644
+--- a/src/port/UI/LighthouseMenuEnhancements.cpp
++++ b/src/port/UI/LighthouseMenuEnhancements.cpp
+@@ -1,3 +1,4 @@
++#include "port/PS5.h" // [port]
+ #include "LighthouseMenu.h"
+ #include "port/Enhancements/Trackers/DisplayOverlay.h"
+ #include "port/Network/Anchor/Anchor.h"
+@@ -158,6 +159,19 @@ void LighthouseMenu::AddMenuEnhancements() {
+             "Multiplies the draw distance for objects.\n"
+             "Higher values render more but cost performance."));
+ 
++#ifdef LIGHTHOUSE_PS5
++    AddWidget(path, "Field of View", WIDGET_CVAR_SLIDER_INT)
++        .CVar(CVAR_ENHANCEMENT("Graphics.FieldOfView"))
++        .RaceDisable(false)
++        .Options(IntSliderOptions().Min(80).Max(150).DefaultValue(100).Step(5).ShowButtons(true).Format("%d%%").Tooltip(
++            "How much of the world the camera takes in. 100% is the original's."));
++
++    AddWidget(path, "Fast Transitions", WIDGET_CVAR_CHECKBOX)
++        .CVar(CVAR_ENHANCEMENT("Graphics.FastTransitions"))
++        .RaceDisable(false)
++        .Options(CheckboxOptions().Tooltip("Shortens the fades between one place and another."));
++#endif
++
+     // Enhancements -> Camera
+     path = { "Enhancements", "Camera", SECTION_COLUMN_1 };
+     AddSidebarEntry("Enhancements", path.sidebarName, 2);
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
 index 4de32152..f633fcf1 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp

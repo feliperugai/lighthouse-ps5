@@ -38,5 +38,8 @@ if [[ ! -f $build/build.ninja ]]; then
         -DPS5_VULKAN_INCLUDE_DIR="$stack/vulkan-headers/include" -DPS5_ZLIB_INCLUDE_DIR="$stack/zlib/include" \
         -DCMAKE_BUILD_TYPE=Release -DCMAKE_VERBOSE_MAKEFILE=OFF > "$build/configure.log" 2>&1 \
         || { tail -60 "$build/configure.log" >&2; exit 1; }
+else
+    # (a patch may have brought new files, which CMake finds only when it runs)
+    cmake "$build" > "$build/configure.log" 2>&1 || { tail -60 "$build/configure.log" >&2; exit 1; }
 fi
 ninja -C "$build" "${@:-Lighthouse}"

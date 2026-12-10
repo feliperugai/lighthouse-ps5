@@ -418,6 +418,8 @@
 "Multiplies the draw distance for objects. Higher values render more but cost performance.": "Mostra os objetos de mais longe.\nQuanto maior, mais pesa.",
 "Field of View": "Campo de visão",
 "Field of View: # %": "Campo de visão: # %",
+"How much of the world the camera takes in. #% is the original's.": "O quanto do cenário a câmera mostra. #% é o original.",
+"Shortens the fades between one place and another.": "Encurta as transições entre um lugar e outro.",
 "Fast Transitions": "Transições rápidas",
 "Bottles' Bonuses": "Bônus do Bottles",
 "Big Head": "Cabeção",
