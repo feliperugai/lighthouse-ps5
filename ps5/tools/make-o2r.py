@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What the port shows of its own, as a small archive (ps5.o2r): the PlayStation button
-prompts and the menu's languages (ps5/lang).
+prompts, the menu's languages (ps5/lang) and its pictures (ps5/art/make-menu-art.py).
 
     ps5/tools/make-o2r.py OUT.o2r
 
@@ -63,5 +63,8 @@ with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as out:
     for language in sorted((ART.parents[1] / "lang").glob("*.json")):
         info = zipfile.ZipInfo(f"ps5/lang/{language.name}", (1980, 1, 1, 0, 0, 0))
         out.writestr(info, language.read_bytes(), zipfile.ZIP_DEFLATED)
+    for picture in sorted((ART.parent / "menu").glob("*.png")):
+        info = zipfile.ZipInfo(f"ps5/menu/{picture.name}", (1980, 1, 1, 0, 0, 0))
+        out.writestr(info, picture.read_bytes(), zipfile.ZIP_STORED)
     out.writestr(zipfile.ZipInfo("ps5/prompts/LICENSE.txt", (1980, 1, 1, 0, 0, 0)), (ART / "LICENSE.txt").read_bytes())
 print(f"==> {sys.argv[1]} ({len(PROMPTS)} prompts)")

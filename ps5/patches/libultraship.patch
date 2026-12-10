@@ -2363,7 +2363,7 @@ index 45989b66..4541aba3 100644
          $<$<NOT:$<CONFIG:Debug>>:NDEBUG>
          SPDLOG_ACTIVE_LEVEL=${SPDLOG_MIN_CUTOFF}
 diff --git a/src/fast/Fast3dGui.cpp b/src/fast/Fast3dGui.cpp
-index 237a502a..c8604cef 100644
+index 237a502a..049a4001 100644
 --- a/src/fast/Fast3dGui.cpp
 +++ b/src/fast/Fast3dGui.cpp
 @@ -4,6 +4,9 @@
@@ -2487,6 +2487,15 @@ index 237a502a..c8604cef 100644
  #ifdef ENABLE_DX11
          case WindowBackend::FAST3D_DXGI_DX11:
              ImGui_ImplDX11_RenderDrawData(data);
+@@ -569,7 +620,7 @@ void Fast3dGui::LoadTextureFromResource(const std::string& name, std::shared_ptr
+     // TODO: Nothing ever unloads the texture from Fast3D here.
+     texture->Metadata.RendererTextureId = api->NewTexture();
+     api->SelectTexture(0, texture->Metadata.RendererTextureId);
+-    api->SetSamplerParameters(0, false, 0, 0);
++    api->SetSamplerParameters(0, true, 0, 0);
+     api->UploadTexture(texture->Data, texture->Metadata.Width, texture->Metadata.Height);
+ 
+     mGuiTextures[name] = texture->Metadata;
 diff --git a/src/fast/Fast3dWindow.cpp b/src/fast/Fast3dWindow.cpp
 index 766b9e7d..4b20869f 100644
 --- a/src/fast/Fast3dWindow.cpp

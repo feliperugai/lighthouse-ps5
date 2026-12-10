@@ -1213,6 +1213,30 @@ index dbeed251..b250a5cd 100644
  #define LH_HAVE_EXECINFO 1
  #include <execinfo.h>
  #include <csignal>
+diff --git a/src/port/ShipUtils.h b/src/port/ShipUtils.h
+index ee4fcbca..90716833 100644
+--- a/src/port/ShipUtils.h
++++ b/src/port/ShipUtils.h
+@@ -1,5 +1,7 @@
+ #pragma once
+ 
++#include "port/PS5.h"
++
+ #include "libultraship/libultra/types.h"
+ #include "port/UI/cvar_prefixes.h"
+ #include "enums.h"
+@@ -8,7 +10,11 @@ void LoadGuiTextures();
+ 
+ #ifdef __cplusplus
+ #include <nlohmann/json.hpp>
++#ifdef LIGHTHOUSE_PS5
++#define WIDGET_COLOR UIWidgets::Colors(CVarGetInteger(CVAR_SETTING("Menu.Theme"), UIWidgets::Colors::Honey))
++#else
+ #define WIDGET_COLOR UIWidgets::Colors(CVarGetInteger(CVAR_SETTING("Menu.Theme"), 5))
++#endif
+ extern int32_t gSelectedFileNum;
+ 
+ using nlohmann::json;
 diff --git a/src/port/UI/LighthouseMenuEnhancements.cpp b/src/port/UI/LighthouseMenuEnhancements.cpp
 index 552dbdfb..5079abb2 100644
 --- a/src/port/UI/LighthouseMenuEnhancements.cpp
@@ -1243,7 +1267,7 @@ index 552dbdfb..5079abb2 100644
      path = { "Enhancements", "Camera", SECTION_COLUMN_1 };
      AddSidebarEntry("Enhancements", path.sidebarName, 2);
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
-index 4de32152..fa0447e2 100644
+index 4de32152..c5f2ab0c 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp
 +++ b/src/port/UI/LighthouseMenuSettings.cpp
 @@ -1,3 +1,5 @@
@@ -1252,7 +1276,38 @@ index 4de32152..fa0447e2 100644
  #include "LighthouseMenu.h"
  #include "port/build.h"
  #include "port/Engine.h"
-@@ -322,6 +324,11 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -33,6 +35,9 @@ static std::unordered_map<int32_t, const char*> imguiScaleOptions = {
+ };
+ 
+ static const std::unordered_map<int32_t, const char*> menuThemeOptions = {
++#ifdef LIGHTHOUSE_PS5
++    { UIWidgets::Colors::Honey, "Banjo-Kazooie" },
++#endif
+     { UIWidgets::Colors::Red, "Red" },
+     { UIWidgets::Colors::DarkRed, "Dark Red" },
+     { UIWidgets::Colors::Orange, "Orange" },
+@@ -119,7 +124,7 @@ static void DrawResetAll(WidgetInfo& info) {
+ }
+ 
+ static void DrawAbout(WidgetInfo& info) {
+-    ImGui::PushStyleColor(ImGuiCol_Text, ColorValues.at(Colors::Gray));
++    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+     if (gGitCommitTag[0] == 0) {
+         ImGui::Text("%s | %s | %s", (char*)gBuildVersion, (char*)gGitBranch, (char*)gGitCommitHash);
+     } else {
+@@ -176,7 +181,11 @@ void LighthouseMenu::AddMenuSettings() {
+         .Options(ComboboxOptions()
+                      .Tooltip("Changes the Theme of the Menu Widgets.")
+                      .ComboMap(menuThemeOptions)
++#ifdef LIGHTHOUSE_PS5
++                     .DefaultIndex(Colors::Honey));
++#else
+                      .DefaultIndex(Colors::LightBlue));
++#endif
+ #if not defined(__SWITCH__) and not defined(__WIIU__)
+     AddWidget(path, "Menu Controller Navigation", WIDGET_CVAR_CHECKBOX)
+         .CVar(CVAR_IMGUI_CONTROLLER_NAV)
+@@ -322,6 +331,11 @@ void LighthouseMenu::AddMenuSettings() {
              for (const auto& name : Lighthouse::GetAvailableLanguageNames()) {
                  if (Lighthouse::LanguageKey(name) == key) {
                      Lighthouse::SetActiveLanguage(name);
@@ -1264,7 +1319,7 @@ index 4de32152..fa0447e2 100644
                      break;
                  }
              }
-@@ -331,6 +338,21 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -331,6 +345,21 @@ void LighthouseMenu::AddMenuSettings() {
                                "\"Add Language Pack from ROM\" button.")
                       .LabelPosition(LabelPositions::Far)
                       .ComponentAlignment(ComponentAlignments::Right));
@@ -1286,7 +1341,7 @@ index 4de32152..fa0447e2 100644
      AddWidget(path, "Add Language Pack from ROM", WIDGET_BUTTON)
          .RaceDisable(false)
          .Callback([](WidgetInfo& info) {
-@@ -370,6 +392,33 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -370,6 +399,33 @@ void LighthouseMenu::AddMenuSettings() {
      // Audio Settings
      path.sidebarName = "Audio";
      path.column = SECTION_COLUMN_1;
@@ -1320,7 +1375,7 @@ index 4de32152..fa0447e2 100644
      AddSidebarEntry("Settings", "Audio", 3);
  
      AddWidget(path, "Master Volume", WIDGET_CVAR_SLIDER_INT)
-@@ -491,7 +540,9 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -491,7 +547,9 @@ void LighthouseMenu::AddMenuSettings() {
          .Callback([](WidgetInfo& info) {
              auto fastWnd = dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
              if (auto interpreter = fastWnd ? fastWnd->GetInterpreterWeak().lock() : nullptr) {
@@ -1330,7 +1385,7 @@ index 4de32152..fa0447e2 100644
              }
          })
          .Options(CheckboxOptions()
-@@ -542,6 +593,15 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -542,6 +600,15 @@ void LighthouseMenu::AddMenuSettings() {
  
      path.column = SECTION_COLUMN_2;
      AddWidget(path, "Additional Control Settings", WIDGET_SEPARATOR_TEXT);
@@ -1406,6 +1461,131 @@ index 2f6d0263..d79a6ef0 100644
                      if (curModal.button2callback_ != nullptr) {
                          curModal.button2callback_();
                      }
+diff --git a/src/port/UI/Menu.cpp b/src/port/UI/Menu.cpp
+index 83bade58..bc138e96 100644
+--- a/src/port/UI/Menu.cpp
++++ b/src/port/UI/Menu.cpp
+@@ -1,4 +1,5 @@
+ #include "Menu.h"
++#include "MenuSkin.h"
+ #include "port/build.h"
+ #include "UIWidgets.hpp"
+ #include "port/Engine.h"
+@@ -145,9 +146,16 @@ void Menu::InitElement() {
+ 
+ void Menu::UpdateElement() {
+     menuThemeIndex = static_cast<UIWidgets::Colors>(CVarGetInteger(CVAR_SETTING("Menu.Theme"), defaultThemeIndex));
++    MenuSkin::Apply();
++    if (MenuSkin::On()) {
++        menuThemeIndex = UIWidgets::Colors::Honey;
++    }
+ }
+ 
+ bool ModernMenuSidebarEntry(std::string label) {
++    if (MenuSkin::On()) { // (the entry that is open is the one with a button's color)
++        return MenuSkin::SidebarEntry(label.c_str(), ImGui::GetStyle().Colors[ImGuiCol_Button].w > 0);
++    }
+     ImGuiContext& g = *GImGui;
+     ImGuiWindow* window = g.CurrentWindow;
+     ImGuiStyle& style = ImGui::GetStyle();
+@@ -174,6 +182,9 @@ bool ModernMenuSidebarEntry(std::string label) {
+ }
+ 
+ bool ModernMenuHeaderEntry(std::string label) {
++    if (MenuSkin::On()) {
++        return MenuSkin::HeaderEntry(label.c_str(), ImGui::GetStyle().Colors[ImGuiCol_Button].w > 0);
++    }
+     ImGuiContext& g = *GImGui;
+     ImGuiWindow* window = g.CurrentWindow;
+     ImGuiStyle& style = ImGui::GetStyle();
+@@ -745,6 +756,9 @@ void Menu::DrawElement() {
+         }
+         auto color = UIWidgets::ColorValues.at(menuThemeIndex);
+         color.w = 0.6f;
++        if (MenuSkin::On()) {
++            color = ImVec4(0.25f, 0.12f, 0.03f, 0.9f);
++        }
+         ImGui::PushStyleColor(ImGuiCol_FrameBg, color);
+         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+         menuSearch.Draw("##search", 200.0f);
+@@ -826,10 +840,18 @@ void Menu::DrawElement() {
+ 
+     pos.y += headerHeight + style.ItemSpacing.y;
+     pos.x = centerX - menuSize.x / 2 + (style.ItemSpacing.x * (menuEntries.size() + 1));
+-    window->DrawList->AddRectFilled(pos, pos + ImVec2{ menuSize.x, 4 }, ImGui::GetColorU32({ 255, 255, 255, 255 }),
+-                                    style.WindowRounding);
++    float honey = 0;
++    if (MenuSkin::On()) {
++        const ImVec2 margin = { style.WindowPadding.x, style.WindowPadding.y };
++        const ImVec2 panel = { pos.x, pos.y - headerHeight - style.ItemSpacing.y };
++        honey = MenuSkin::Panel(window->DrawList, panel - margin, panel + menuSize + margin, pos.y);
++        pos.y += honey;
++    } else {
++        window->DrawList->AddRectFilled(pos, pos + ImVec2{ menuSize.x, 4 }, ImGui::GetColorU32({ 255, 255, 255, 255 }),
++                                        style.WindowRounding);
++    }
+     pos.y += style.ItemSpacing.y;
+-    float sectionHeight = menuSize.y - headerHeight - 4 - style.ItemSpacing.y * 2;
++    float sectionHeight = menuSize.y - headerHeight - 4 - style.ItemSpacing.y * 2 - honey;
+     float columnHeight = sectionHeight - style.ItemSpacing.y * 4;
+     ImGui::SetNextWindowPos(pos + style.ItemSpacing * 2);
+ 
+@@ -839,6 +861,10 @@ void Menu::DrawElement() {
+         sidebarWidth = menuSize.x * 0.15f;
+     }
+ 
++    if (MenuSkin::On()) {
++        sidebarWidth = std::fmaxf(sidebarWidth, ImGui::GetFontSize() * 11.5f);
++    }
++
+     const char* sidebarCvar = menuEntries.at(headerIndex).sidebarCvar;
+ 
+     std::string sectionIndex = CVarGetString(sidebarCvar, "");
+@@ -876,11 +902,18 @@ void Menu::DrawElement() {
+     ImGui::PopFont();
+ 
+     pos = ImVec2{ sectionCenterX + (sidebarWidth / 2), topY } + style.ItemSpacing * 2;
+-    window->DrawList->AddRectFilled(pos, pos + ImVec2{ 4, sectionHeight - style.FramePadding.y * 2 },
+-                                    ImGui::GetColorU32({ 255, 255, 255, 255 }), style.WindowRounding);
++    if (MenuSkin::On()) {
++        MenuSkin::Divider(window->DrawList, pos, pos + ImVec2{ 4, sectionHeight - style.ItemSpacing.y * 4 });
++    } else {
++        window->DrawList->AddRectFilled(pos, pos + ImVec2{ 4, sectionHeight - style.FramePadding.y * 2 },
++                                        ImGui::GetColorU32({ 255, 255, 255, 255 }), style.WindowRounding);
++    }
+     pos.x += 4 + style.ItemSpacing.x;
+     ImGui::SetNextWindowPos(pos + style.ItemSpacing);
+     float sectionWidth = menuSize.x - sidebarWidth - 4 - style.ItemSpacing.x * 4;
++    if (MenuSkin::On()) {
++        sectionWidth -= style.ItemSpacing.x * 3; // clear of the frame
++    }
+     std::string sectionMenuId = sectionIndex + " Settings";
+     int columns = sidebar->at(sectionIndex).columnCount;
+     size_t columnFuncs = sidebar->at(sectionIndex).columnWidgets.size();
+diff --git a/src/port/UI/Menu.h b/src/port/UI/Menu.h
+index b1b8378e..5be3ec3e 100644
+--- a/src/port/UI/Menu.h
++++ b/src/port/UI/Menu.h
+@@ -1,5 +1,7 @@
+ #pragma once
+ 
++#include "port/PS5.h"
++
+ #include <libultraship/libultraship.h>
+ #include <fast/backends/gfx_rendering_api.h>
+ #include "MenuTypes.h"
+@@ -11,7 +13,11 @@ public:
+     using GuiWindow::GuiWindow;
+ 
+     Menu(const std::string& cVar, const std::string& name, uint8_t searchSidebarIndex_ = 0,
++#ifdef LIGHTHOUSE_PS5
++         UIWidgets::Colors menuThemeIndex_ = UIWidgets::Colors::Honey);
++#else
+          UIWidgets::Colors menuThemeIndex_ = UIWidgets::Colors::LightBlue);
++#endif
+ 
+     void InitElement() override;
+     void DrawElement() override;
 diff --git a/src/port/UI/MenuLanguage.cpp b/src/port/UI/MenuLanguage.cpp
 new file mode 100644
 index 00000000..eb1694b5
@@ -1702,6 +1882,330 @@ index 00000000..eb1694b5
 +} // namespace
 +
 +#endif
+diff --git a/src/port/UI/MenuSkin.cpp b/src/port/UI/MenuSkin.cpp
+new file mode 100644
+index 00000000..5dc4ca8c
+--- /dev/null
++++ b/src/port/UI/MenuSkin.cpp
+@@ -0,0 +1,257 @@
++#include "MenuSkin.h"
++
++#ifdef LIGHTHOUSE_PS5
++
++#define IMGUI_DEFINE_MATH_OPERATORS
++#include <imgui_internal.h>
++
++#include <algorithm>
++#include <memory>
++#include <string>
++#include <utility>
++
++#include <fast/Fast3dGui.h>
++#include <libultraship/libultraship.h>
++#include <ship/Context.h>
++#include <ship/resource/ResourceManager.h>
++#include <ship/resource/archive/ArchiveManager.h>
++
++#include "UIWidgets.hpp"
++#include "cvar_prefixes.h"
++
++namespace {
++
++constexpr ImVec4 kCream(1.00f, 0.95f, 0.82f, 1.0f);
++constexpr ImVec4 kHoney(0.98f, 0.72f, 0.16f, 1.0f);
++constexpr ImVec4 kAmber(0.80f, 0.47f, 0.07f, 1.0f);
++constexpr ImVec4 kBoard(0.36f, 0.19f, 0.07f, 1.0f);
++constexpr ImVec4 kDark(0.15f, 0.07f, 0.02f, 1.0f);
++
++// ps5/art/make-menu-art.py: the honey's picture is a band and what runs down from it
++constexpr float kBand = 160.0f / 256.0f;
++
++ImVec4 Fade(ImVec4 color, float alpha) {
++    color.w = alpha;
++    return color;
++}
++
++ImU32 Paint(const ImVec4& color) {
++    return ImGui::GetColorU32(color);
++}
++
++const std::pair<ImGuiCol, ImVec4> kColors[] = {
++    { ImGuiCol_Text, kCream },
++    { ImGuiCol_TextDisabled, ImVec4(0.74f, 0.62f, 0.46f, 1.0f) },
++    { ImGuiCol_WindowBg, ImVec4(0.17f, 0.09f, 0.04f, 0.97f) },
++    { ImGuiCol_PopupBg, ImVec4(0.20f, 0.11f, 0.05f, 0.98f) },
++    { ImGuiCol_Border, Fade(kAmber, 0.55f) },
++    { ImGuiCol_FrameBg, ImVec4(0.13f, 0.06f, 0.02f, 1.0f) },
++    { ImGuiCol_FrameBgHovered, ImVec4(0.22f, 0.11f, 0.04f, 1.0f) },
++    { ImGuiCol_FrameBgActive, ImVec4(0.28f, 0.15f, 0.05f, 1.0f) },
++    { ImGuiCol_TitleBg, kBoard },
++    { ImGuiCol_TitleBgActive, ImVec4(0.56f, 0.31f, 0.05f, 1.0f) },
++    { ImGuiCol_TitleBgCollapsed, kBoard },
++    { ImGuiCol_ScrollbarBg, Fade(kDark, 0.5f) },
++    { ImGuiCol_ScrollbarGrab, kAmber },
++    { ImGuiCol_ScrollbarGrabHovered, kHoney },
++    { ImGuiCol_ScrollbarGrabActive, kHoney },
++    { ImGuiCol_CheckMark, kHoney },
++    { ImGuiCol_SliderGrab, kHoney },
++    { ImGuiCol_SliderGrabActive, kHoney },
++    { ImGuiCol_Button, ImVec4(0.56f, 0.31f, 0.05f, 1.0f) },
++    { ImGuiCol_ButtonHovered, ImVec4(0.68f, 0.39f, 0.07f, 1.0f) },
++    { ImGuiCol_ButtonActive, kAmber },
++    { ImGuiCol_Header, Fade(kAmber, 0.5f) },
++    { ImGuiCol_HeaderHovered, Fade(kAmber, 0.7f) },
++    { ImGuiCol_HeaderActive, Fade(kAmber, 0.9f) },
++    { ImGuiCol_Separator, Fade(kHoney, 0.55f) },
++    { ImGuiCol_SeparatorHovered, kHoney },
++    { ImGuiCol_SeparatorActive, kHoney },
++    { ImGuiCol_Tab, kBoard },
++    { ImGuiCol_TabHovered, kAmber },
++    { ImGuiCol_TabActive, ImVec4(0.56f, 0.31f, 0.05f, 1.0f) },
++    { ImGuiCol_TableHeaderBg, kBoard },
++    { ImGuiCol_TableBorderStrong, Fade(kAmber, 0.6f) },
++    { ImGuiCol_TableBorderLight, Fade(kAmber, 0.3f) },
++    { ImGuiCol_TableRowBgAlt, Fade(kHoney, 0.05f) },
++    { ImGuiCol_TextSelectedBg, Fade(kAmber, 0.6f) },
++    { ImGuiCol_NavHighlight, ImVec4(1.0f, 0.92f, 0.45f, 1.0f) }, // where the controller is
++};
++
++std::shared_ptr<Fast::Fast3dGui> Gui() {
++    return std::dynamic_pointer_cast<Fast::Fast3dGui>(Ship::Context::GetRawInstance()->GetWindow()->GetGui());
++}
++
++// One of the skin's pictures, from ps5.o2r; none if it is not there.
++ImTextureID Picture(const char* name) {
++    const std::string path = std::string("ps5/menu/") + name + ".png";
++    if (!Gui()->HasTextureByName(path)) {
++        if (!Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->HasFile(path)) {
++            return nullptr;
++        }
++        Gui()->LoadTextureFromRawImage(path, path);
++    }
++    return Gui()->GetTextureByName(path);
++}
++
++void DrawLabel(ImDrawList* list, const ImVec2& pos, const char* label, const ImVec4& color, const ImVec4& shadow) {
++    const char* end = ImGui::FindRenderedTextEnd(label);
++    const float by = std::max(1.0f, ImGui::GetFontSize() / 16.0f);
++    list->AddText(pos + ImVec2(0, by), Paint(shadow), label, end);
++    list->AddText(pos, Paint(color), label, end);
++    list->AddText(pos + ImVec2(by * 0.5f, 0), Paint(color), label, end); // a little bolder
++}
++
++// A piece of honey to write on.
++void HoneyPlate(ImDrawList* list, const ImVec2& min, const ImVec2& max, float rounding) {
++    const float line = std::max(2.0f, ImGui::GetFontSize() / 10.0f);
++    list->AddRectFilled(min, max, Paint(ImVec4(0.91f, 0.57f, 0.08f, 1.0f)), rounding);
++    list->AddRectFilled(min + ImVec2(line, line), ImVec2(max.x - line, (min.y + max.y) / 2 + line), Paint(kHoney),
++                        rounding * 0.8f);
++    list->AddLine(min + ImVec2(rounding, line * 1.6f), ImVec2(max.x - rounding, min.y + line * 1.6f),
++                  Paint(ImVec4(1.0f, 0.93f, 0.65f, 0.9f)), line * 0.7f);
++    list->AddRect(min, max, Paint(ImVec4(0.33f, 0.14f, 0.01f, 1.0f)), rounding, 0, line);
++}
++
++bool Entry(const ImRect& box, ImGuiID id, bool* hovered) {
++    ImGui::ItemSize(box);
++    if (!ImGui::ItemAdd(box, id)) {
++        return false;
++    }
++    bool held;
++    const bool pressed = ImGui::ButtonBehavior(box, id, hovered, &held);
++    ImGui::RenderNavHighlight(box, id);
++    return pressed;
++}
++
++} // namespace
++
++bool MenuSkin::On() {
++    return CVarGetInteger(CVAR_SETTING("Menu.Theme"), UIWidgets::Colors::Honey) == UIWidgets::Colors::Honey;
++}
++
++void MenuSkin::Apply() {
++    static bool on = false;
++    static ImVec4 before[ImGuiCol_COUNT];
++    if (On() == on) {
++        return;
++    }
++    on = !on;
++    auto& colors = ImGui::GetStyle().Colors;
++    if (!on) {
++        std::copy(std::begin(before), std::end(before), colors);
++        return;
++    }
++    std::copy(colors, colors + ImGuiCol_COUNT, before);
++    for (const auto& [index, color] : kColors) {
++        colors[index] = color;
++    }
++}
++
++float MenuSkin::Rounding(float otherwise) {
++    return On() ? ImGui::GetFontSize() * 0.4f : otherwise;
++}
++
++float MenuSkin::Border(float otherwise) {
++    return On() ? std::max(2.0f, ImGui::GetFontSize() / 10.0f) : otherwise;
++}
++
++ImVec4 MenuSkin::BorderColor(const ImVec4& otherwise) {
++    return On() ? Fade(kDark, 0.9f) : otherwise;
++}
++
++float MenuSkin::Panel(ImDrawList* list, const ImVec2& min, const ImVec2& max, float headerBottom) {
++    const float unit = ImGui::GetFontSize() / 24.0f;
++    const float rounding = 14 * unit, frame = 9 * unit, drip = 40 * unit;
++    if (ImTextureID wood = Picture("wood")) {
++        list->AddImageRounded(wood, min, max, ImVec2(0, 0), ImVec2(1, 1), IM_COL32_WHITE, rounding);
++    } else {
++        list->AddRectFilled(min, max, Paint(ImVec4(0.20f, 0.11f, 0.05f, 1.0f)), rounding);
++    }
++    const ImVec2 half(frame / 2, frame / 2);
++    list->AddRect(min + half, max - half, Paint(kDark), rounding, 0, frame * 1.6f);
++    list->AddRect(min + half, max - half, Paint(ImVec4(0.55f, 0.32f, 0.12f, 1.0f)), rounding, 0, frame);
++    list->AddRect(min + half * 0.6f, max - half * 0.6f, Paint(ImVec4(0.72f, 0.45f, 0.18f, 1.0f)), rounding, 0, unit * 2);
++    if (ImTextureID honey = Picture("honey")) {
++        list->AddImageRounded(honey, min, ImVec2(max.x, headerBottom), ImVec2(0, 0), ImVec2(1, kBand), IM_COL32_WHITE,
++                              rounding, ImDrawFlags_RoundCornersTop);
++        list->AddImage(honey, ImVec2(min.x, headerBottom), ImVec2(max.x, headerBottom + drip), ImVec2(0, kBand),
++                       ImVec2(1, 1));
++    } else {
++        list->AddRectFilled(min, ImVec2(max.x, headerBottom), Paint(kHoney), rounding, ImDrawFlags_RoundCornersTop);
++    }
++    return drip * 0.5f;
++}
++
++void MenuSkin::Divider(ImDrawList* list, const ImVec2& min, const ImVec2& max) {
++    const float middle = (min.x + max.x) / 2;
++    list->AddRectFilled(min, ImVec2(middle, max.y), Paint(Fade(kDark, 0.8f)), 2);
++    list->AddRectFilled(ImVec2(middle, min.y), max, Paint(Fade(kAmber, 0.45f)), 2);
++}
++
++// A honeycomb: full of honey, or empty.
++void MenuSkin::CheckBox(ImDrawList* list, const ImVec2& min, const ImVec2& max, bool on, bool mixed, bool hovered) {
++    const ImVec2 center = (min + max) * 0.5f;
++    const float r = (max.y - min.y) * 0.56f;
++    list->AddNgonFilled(center, r, Paint(kDark), 6);
++    list->AddNgonFilled(center, r * 0.90f, Paint(hovered ? kHoney : kAmber), 6);
++    list->AddNgonFilled(center, r * 0.68f, Paint(kDark), 6);
++    if (!on && !mixed) {
++        return;
++    }
++    list->AddNgonFilled(center, r * (mixed ? 0.45f : 0.74f), Paint(kHoney), 6);
++    list->AddNgonFilled(center - ImVec2(r, r) * 0.10f, r * (mixed ? 0.25f : 0.48f), Paint(ImVec4(1.0f, 0.85f, 0.40f, 1.0f)),
++                        6);
++    if (on && !mixed) {
++        const float size = r * 0.92f;
++        ImGui::RenderCheckMark(list, center - ImVec2(size, size) * 0.5f, Paint(ImVec4(0.36f, 0.15f, 0.01f, 1.0f)), size);
++    }
++}
++
++bool MenuSkin::HeaderEntry(const char* label, bool selected) {
++    ImGuiWindow* window = ImGui::GetCurrentWindow();
++    const ImGuiStyle& style = ImGui::GetStyle();
++    const ImVec2 size = ImGui::CalcTextSize(label, nullptr, true) + style.FramePadding * 2;
++    const ImVec2 pos = window->DC.CursorPos;
++    const ImRect box(pos, pos + size);
++    bool hovered = false;
++    const bool pressed = Entry(box, window->GetID((std::string(label) + "##Header").c_str()), &hovered);
++    const float rounding = ImGui::GetFontSize() * 0.4f;
++    if (selected) {
++        window->DrawList->AddRectFilled(box.Min, box.Max, Paint(kBoard), rounding);
++        window->DrawList->AddRect(box.Min, box.Max, Paint(kDark), rounding, 0, 2);
++    } else if (hovered) {
++        window->DrawList->AddRectFilled(box.Min, box.Max, Paint(Fade(kBoard, 0.35f)), rounding);
++    }
++    DrawLabel(window->DrawList, pos + style.FramePadding, label, selected ? kCream : ImVec4(0.25f, 0.11f, 0.02f, 1.0f),
++          selected ? kDark : ImVec4(1.0f, 0.90f, 0.55f, 0.8f));
++    return pressed;
++}
++
++bool MenuSkin::SidebarEntry(const char* label, bool selected) {
++    ImGuiWindow* window = ImGui::GetCurrentWindow();
++    const ImGuiStyle& style = ImGui::GetStyle();
++    const float font = ImGui::GetFontSize(), icon = font * 1.25f;
++    const ImVec2 pos = window->DC.CursorPos;
++    const ImRect box(pos, ImVec2(window->WorkRect.Max.x, pos.y + font + style.FramePadding.y * 2));
++    bool hovered = false;
++    const bool pressed = Entry(box, window->GetID((std::string(label) + "##Sidebar").c_str()), &hovered);
++    const float rounding = font * 0.45f;
++    if (selected) {
++        HoneyPlate(window->DrawList, box.Min, box.Max, rounding);
++    } else {
++        window->DrawList->AddRectFilled(box.Min, box.Max, Paint(hovered ? Fade(kAmber, 0.45f) : Fade(kDark, 0.45f)),
++                                        rounding);
++    }
++    // the Jiggy is the game's own, from the player's copy
++    const ImVec2 at(box.Min.x + style.FramePadding.x * 0.6f, (box.Min.y + box.Max.y - icon) / 2);
++    if (selected && Gui()->HasTextureByName("Jiggy")) {
++        window->DrawList->AddImage(Gui()->GetTextureByName("Jiggy"), at, at + ImVec2(icon, icon));
++    }
++    DrawLabel(window->DrawList, ImVec2(at.x + icon + font * 0.25f, box.Min.y + style.FramePadding.y), label,
++          selected ? ImVec4(0.25f, 0.11f, 0.02f, 1.0f) : kCream,
++          selected ? ImVec4(1.0f, 0.90f, 0.55f, 0.8f) : kDark);
++    return pressed;
++}
++
++#endif
+diff --git a/src/port/UI/MenuSkin.h b/src/port/UI/MenuSkin.h
+new file mode 100644
+index 00000000..8acd8956
+--- /dev/null
++++ b/src/port/UI/MenuSkin.h
+@@ -0,0 +1,55 @@
++#pragma once
++
++#include <imgui.h>
++
++#include "port/PS5.h"
++
++// The menu dressed for Banjo-Kazooie: wooden boards, honey, honeycombs for check boxes. It is
++// the menu theme "Banjo-Kazooie" (UIWidgets::Colors::Honey), and the console build's default;
++// with any other theme the menu is Lighthouse's own.
++namespace MenuSkin {
++#ifdef LIGHTHOUSE_PS5
++bool On();
++// Puts the skin's colors on, or Lighthouse's back. Once a frame.
++void Apply();
++// What UIWidgets has of its own, unless the skin is on.
++float Rounding(float otherwise);
++float Border(float otherwise);
++ImVec4 BorderColor(const ImVec4& otherwise);
++// The boards and the honey, behind everything in the menu. Returns how far below the header
++// the honey runs.
++float Panel(ImDrawList* list, const ImVec2& min, const ImVec2& max, float headerBottom);
++void Divider(ImDrawList* list, const ImVec2& min, const ImVec2& max);
++void CheckBox(ImDrawList* list, const ImVec2& min, const ImVec2& max, bool on, bool mixed, bool hovered);
++bool HeaderEntry(const char* label, bool selected);
++bool SidebarEntry(const char* label, bool selected);
++#else
++inline bool On() {
++    return false;
++}
++inline void Apply() {
++}
++inline float Rounding(float otherwise) {
++    return otherwise;
++}
++inline float Border(float otherwise) {
++    return otherwise;
++}
++inline ImVec4 BorderColor(const ImVec4& otherwise) {
++    return otherwise;
++}
++inline float Panel(ImDrawList*, const ImVec2&, const ImVec2&, float) {
++    return 0;
++}
++inline void Divider(ImDrawList*, const ImVec2&, const ImVec2&) {
++}
++inline void CheckBox(ImDrawList*, const ImVec2&, const ImVec2&, bool, bool, bool) {
++}
++inline bool HeaderEntry(const char*, bool) {
++    return false;
++}
++inline bool SidebarEntry(const char*, bool) {
++    return false;
++}
++#endif
++} // namespace MenuSkin
 diff --git a/src/port/UI/MenuTypes.h b/src/port/UI/MenuTypes.h
 index a5334194..46b997a9 100644
 --- a/src/port/UI/MenuTypes.h
@@ -1714,3 +2218,216 @@ index a5334194..46b997a9 100644
  };
  
  struct MenuInit {
+diff --git a/src/port/UI/UIWidgets.cpp b/src/port/UI/UIWidgets.cpp
+index 0ffe9c3e..921353fd 100644
+--- a/src/port/UI/UIWidgets.cpp
++++ b/src/port/UI/UIWidgets.cpp
+@@ -11,6 +11,7 @@
+ #include <spdlog/fmt/fmt.h>
+ 
+ #include "port/FrameHost.h"
++#include "MenuSkin.h"
+ 
+ namespace UIWidgets {
+ 
+@@ -78,6 +79,11 @@ void Tooltip(const char* text) {
+     }
+ }
+ 
++// A widget that was given no color has Lighthouse's blue: the skin has its own.
++static const ImVec4& ColorOf(Colors color) {
++    return ColorValues.at(color == Colors::LightBlue && MenuSkin::On() ? Colors::Honey : color);
++}
++
+ void PushStyleMenu(const ImVec4& color) {
+     ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(color.x, color.y, color.z, 0.5f));
+     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(color.x, color.y, color.z, 1.0f));
+@@ -88,7 +94,7 @@ void PushStyleMenu(const ImVec4& color) {
+ }
+ 
+ void PushStyleMenu(Colors color) {
+-    PushStyleMenu(ColorValues.at(color));
++    PushStyleMenu(ColorOf(color));
+ }
+ 
+ void PopStyleMenu() {
+@@ -113,7 +119,7 @@ void PushStyleMenuItem(const ImVec4& color) {
+ }
+ 
+ void PushStyleMenuItem(Colors color) {
+-    PushStyleMenuItem(ColorValues.at(color));
++    PushStyleMenuItem(ColorOf(color));
+ }
+ 
+ void PopStyleMenuItem() {
+@@ -135,14 +141,14 @@ void PushStyleButton(const ImVec4& color, const ImVec2 padding) {
+     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(color.x, color.y, color.z, 1.0f));
+     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(color.x, color.y, color.z, 0.8f));
+     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(color.x, color.y, color.z, 0.6f));
+-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
++    ImGui::PushStyleColor(ImGuiCol_Border, MenuSkin::BorderColor(ImVec4(0.0f, 0.0f, 0.0f, 0.3f)));
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, MenuSkin::Rounding(3.0f));
+     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, padding);
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 5.0f);
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, MenuSkin::Border(5.0f));
+ }
+ 
+ void PushStyleButton(Colors color, ImVec2 padding) {
+-    PushStyleButton(ColorValues.at(color), padding);
++    PushStyleButton(ColorOf(color), padding);
+ }
+ 
+ void PopStyleButton() {
+@@ -157,14 +163,14 @@ void PushStyleInput(const ImVec4& color) {
+     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 1.0f));
+     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(color.x, color.y, color.z, 0.8f));
+     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(color.x, color.y, color.z, 0.6f));
+-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
++    ImGui::PushStyleColor(ImGuiCol_Border, MenuSkin::BorderColor(ImVec4(0.0f, 0.0f, 0.0f, 0.3f)));
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, MenuSkin::Rounding(3.0f));
+     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 6.0f));
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 5.0f);
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, MenuSkin::Border(5.0f));
+ }
+ 
+ void PushStyleInput(Colors color) {
+-    PushStyleInput(ColorValues.at(color));
++    PushStyleInput(ColorOf(color));
+ }
+ 
+ void PopStyleInput() {
+@@ -179,7 +185,7 @@ void PushStyleHeader(const ImVec4& color) {
+ }
+ 
+ void PushStyleHeader(Colors color) {
+-    PushStyleHeader(ColorValues.at(color));
++    PushStyleHeader(ColorOf(color));
+ }
+ 
+ void PopStyleHeader() {
+@@ -221,15 +227,15 @@ void PushStyleCheckbox(const ImVec4& color, ImVec2 padding) {
+     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 1.0f));
+     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(color.x, color.y, color.z, 0.8f));
+     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(color.x, color.y, color.z, 0.6f));
+-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 0.3f));
++    ImGui::PushStyleColor(ImGuiCol_Border, MenuSkin::BorderColor(ImVec4(0.0f, 0.0f, 0.0f, 0.3f)));
+     ImGui::PushStyleColor(ImGuiCol_CheckMark, ImVec4(1.0f, 1.0f, 1.0f, 0.7f));
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, MenuSkin::Rounding(3.0f));
+     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, padding);
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 5.0f);
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, MenuSkin::Border(5.0f));
+ }
+ 
+ void PushStyleCheckbox(Colors color, ImVec2 padding) {
+-    PushStyleCheckbox(ColorValues.at(color), padding);
++    PushStyleCheckbox(ColorOf(color), padding);
+ }
+ 
+ void PopStyleCheckbox() {
+@@ -337,13 +343,21 @@ bool Checkbox(const char* _label, bool* value, const CheckboxOptions& options) {
+     }
+     const ImRect check_bb(checkPos, checkPos + ImVec2(square_sz, square_sz));
+     ImGui::RenderNavHighlight(total_bb, id);
++    bool mixed_value = (g.LastItemData.ItemFlags & ImGuiItemFlags_MixedValue) != 0;
++    if (MenuSkin::On()) {
++        MenuSkin::CheckBox(window->DrawList, check_bb.Min, check_bb.Max, *value, mixed_value, hovered);
++        RenderText(labelPos, label, ImGui::FindRenderedTextEnd(label), true);
++        PopStyleCheckbox();
++        ImGui::EndDisabled();
++        WidgetTooltip(options.tooltip, options.disabled, options.disabledTooltip);
++        return pressed;
++    }
+     ImGui::RenderFrame(check_bb.Min, check_bb.Max,
+                        ImGui::GetColorU32((held && hovered) ? ImGuiCol_FrameBgActive
+                                           : hovered         ? ImGuiCol_FrameBgHovered
+                                                             : ImGuiCol_FrameBg),
+                        true, style.FrameRounding);
+     ImU32 check_col = ImGui::GetColorU32(ImGuiCol_CheckMark);
+-    bool mixed_value = (g.LastItemData.ItemFlags & ImGuiItemFlags_MixedValue) != 0;
+     if (mixed_value) {
+         // Undocumented tristate/mixed/indeterminate checkbox (#2644)
+         // This may seem awkwardly designed because the aim is to make ImGuiItemFlags_MixedValue supported by all
+@@ -445,14 +459,14 @@ void PushStyleCombobox(const ImVec4& color) {
+     ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(color.x, color.y, color.z, 0.5f));
+     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(color.x, color.y, color.z, 0.6f));
+     ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(color.x, color.y, color.z, 0.6f));
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+-    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 3.0f);
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, MenuSkin::Rounding(3.0f));
++    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, MenuSkin::Rounding(3.0f));
+     ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 0.0f);
+     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 6.0f));
+ }
+ 
+ void PushStyleCombobox(Colors color) {
+-    PushStyleCombobox(ColorValues.at(color));
++    PushStyleCombobox(ColorOf(color));
+ }
+ 
+ void PopStyleCombobox() {
+@@ -467,14 +481,14 @@ void PushStyleTabs(const ImVec4& color) {
+     ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(color.x, color.y, color.z, 0.5f));
+     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(color.x, color.y, color.z, 0.6f));
+     ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(color.x, color.y, color.z, 0.6f));
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+-    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 3.0f);
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, MenuSkin::Rounding(3.0f));
++    ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, MenuSkin::Rounding(3.0f));
+     ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 0.0f);
+     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 6.0f));
+ }
+ 
+ void PushStyleTabs(Colors color) {
+-    PushStyleTabs(ColorValues.at(color));
++    PushStyleTabs(ColorOf(color));
+ }
+ 
+ void PopStyleTabs() {
+@@ -483,15 +497,17 @@ void PopStyleTabs() {
+ }
+ 
+ void PushStyleSlider(Colors color_) {
+-    const ImVec4& color = ColorValues.at(color_);
++    const bool skin = MenuSkin::On() && (color_ == Colors::Honey || color_ == Colors::LightBlue);
++    const ImVec4 color = skin ? ImGui::GetStyle().Colors[ImGuiCol_FrameBg] : ColorValues.at(color_);
++    const ImVec4 grab = ImGui::GetStyle().Colors[ImGuiCol_SliderGrab];
+     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(color.x, color.y, color.z, 1.0f));
+     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(color.x, color.y, color.z, 1.0f));
+     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(color.x, color.y, color.z, 1.0f));
+     ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(color.x, color.y, color.z, 1.0f));
+-    ImGui::PushStyleColor(ImGuiCol_SliderGrab, ImVec4(1.0, 1.0, 1.0, 0.4f));
+-    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, ImVec4(1.0, 1.0, 1.0, 0.5f));
+-    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 3.0f);
+-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
++    ImGui::PushStyleColor(ImGuiCol_SliderGrab, skin ? grab : ImVec4(1.0, 1.0, 1.0, 0.4f));
++    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, skin ? grab : ImVec4(1.0, 1.0, 1.0, 0.5f));
++    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, MenuSkin::Rounding(3.0f));
++    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, MenuSkin::Rounding(3.0f));
+     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 8.0f));
+     ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+ }
+diff --git a/src/port/UI/UIWidgets.hpp b/src/port/UI/UIWidgets.hpp
+index 6da25425..c8e53328 100644
+--- a/src/port/UI/UIWidgets.hpp
++++ b/src/port/UI/UIWidgets.hpp
+@@ -68,7 +68,8 @@ enum Colors {
+     Black,
+     LightGray,
+     White,
+-    NoColor
++    NoColor,
++    Honey // MenuSkin.h
+ };
+ 
+ enum InputTypes { String, Scalar };
+@@ -85,6 +86,7 @@ const std::unordered_map<Colors, ImVec4> ColorValues = {
+     { Colors::Gray, ImVec4(0.45f, 0.45f, 0.45f, 1.0f) },    { Colors::DarkGray, ImVec4(0.15f, 0.15f, 0.15f, 1.0f) },
+     { Colors::Black, ImVec4(0.0f, 0.0f, 0.0f, 1.0f) },      { Colors::White, ImVec4(1.0f, 1.0f, 1.0f, 1.0f) },
+     { Colors::NoColor, ImVec4(0.0f, 0.0f, 0.0f, 0.0f) },    { Colors::SkyBlue, ImVec4(0.00f, 0.75f, 1.00f, 1.00f) },
++    { Colors::Honey, ImVec4(0.62f, 0.34f, 0.05f, 1.0f) },
+ };
+ 
+ namespace Sizes {
