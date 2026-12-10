@@ -136,7 +136,7 @@ index cabdfb95..67f7a0b8 100644
  
      for(phi_v0 = str_cnt; phi_v0 < ZOOMBOX_MAX_STRING_COUNT; phi_v0++){
 diff --git a/src/port/Engine.cpp b/src/port/Engine.cpp
-index a9fe06b6..dba48743 100644
+index a9fe06b6..07285af2 100644
 --- a/src/port/Engine.cpp
 +++ b/src/port/Engine.cpp
 @@ -29,6 +29,7 @@
@@ -160,7 +160,20 @@ index a9fe06b6..dba48743 100644
  
  // Engine globals
  
-@@ -140,6 +146,12 @@ GameEngine::GameEngine() {
+@@ -117,6 +123,12 @@ GameEngine::GameEngine() {
+ 
+     this->context->InitControlDeck(controlDeck);
+     this->context->InitResourceManager({ assets_path }, {}, 3, true);
++#ifdef LIGHTHOUSE_PS5
++    // the port's own: button prompts and the menu's languages (ps5/tools/make-o2r.py)
++    if (const std::string own = Ship::Context::LocateFileAcrossAppDirs("ps5.o2r"); std::filesystem::exists(own)) {
++        this->context->GetResourceManager()->GetArchiveManager()->AddArchive(own);
++    }
++#endif
+     this->context->InitConsole();
+ 
+     // Register console commands for menu buttons
+@@ -140,6 +152,12 @@ GameEngine::GameEngine() {
      this->context->InitWindow(lhFast3dWindow);
      this->context->InitAudio({ .SampleRate = 22000, .SampleLength = 1024, .DesiredBuffered = 2208 });
  
@@ -173,22 +186,7 @@ index a9fe06b6..dba48743 100644
      LighthouseGui::SetupMenu();
  
      if (portArchiveVersionMatch) {
-@@ -292,6 +304,14 @@ void GameEngine::FinishInit() {
-     }
-     romArchive = nullptr;
- 
-+#ifdef LIGHTHOUSE_PS5
-+    // PlayStation button prompts (ps5/tools/make-prompts.py)
-+    if (const std::string prompts = Ship::Context::LocateFileAcrossAppDirs("ps5_prompts.o2r");
-+        std::filesystem::exists(prompts)) {
-+        context->GetResourceManager()->GetArchiveManager()->AddArchive(prompts);
-+    }
-+#endif
-+
-     const std::string patches_path = Ship::Context::GetPathRelativeToAppDirectory("mods");
-     if (!patches_path.empty() && !std::filesystem::exists(patches_path)) {
-         std::filesystem::create_directories(patches_path);
-@@ -329,7 +349,9 @@ void GameEngine::FinishInit() {
+@@ -329,7 +347,9 @@ void GameEngine::FinishInit() {
      // Opt-in to memoization and mipmaps
      if (auto interpreter = lhFast3dWindow->GetInterpreterWeak().lock()) {
          interpreter->SetResolvedResourceCacheEnabled(true);
@@ -198,7 +196,7 @@ index a9fe06b6..dba48743 100644
      }
  
  #ifdef USE_NETWORKING
-@@ -350,7 +372,7 @@ void GameEngine::FinishInit() {
+@@ -350,7 +370,7 @@ void GameEngine::FinishInit() {
      }
      // Instance->LoadDictionary();
      // Instance->LoadPlayerAnims();
@@ -207,7 +205,7 @@ index a9fe06b6..dba48743 100644
      CVarRegisterInteger(CVAR_IMGUI_CONTROLLER_NAV, 1); // always enable controller nav on switch/wii u
  #endif
  }
-@@ -400,6 +422,13 @@ void GameEngine::ScaleImGui() {
+@@ -400,6 +420,13 @@ void GameEngine::ScaleImGui() {
      }
  
      float scale = imguiScaleOptionToValue[imGuiScaleIndex];
@@ -349,7 +347,7 @@ index 00000000..a3357227
 +#endif
 diff --git a/src/port/Patches/ButtonPrompts.cpp b/src/port/Patches/ButtonPrompts.cpp
 new file mode 100644
-index 00000000..486ec2ea
+index 00000000..7ef8e018
 --- /dev/null
 +++ b/src/port/Patches/ButtonPrompts.cpp
 @@ -0,0 +1,244 @@
@@ -590,7 +588,7 @@ index 00000000..486ec2ea
 +        *letter = prompt.letter;
 +        return nullptr;
 +    }
-+    // a BKSpriteTextureBlock: what is drawn of the cell, and the cell (ps5/tools/make-prompts.py)
++    // a BKSpriteTextureBlock: what is drawn of the cell, and the cell (ps5/tools/make-o2r.py)
 +    static int16_t cell[4] = { 14, 13, 16, 13 };
 +    *texture = path;
 +    return cell;
@@ -611,7 +609,7 @@ index dbeed251..b250a5cd 100644
  #include <execinfo.h>
  #include <csignal>
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
-index 4de32152..88a32ee3 100644
+index 4de32152..f633fcf1 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp
 +++ b/src/port/UI/LighthouseMenuSettings.cpp
 @@ -1,3 +1,4 @@
@@ -631,7 +629,29 @@ index 4de32152..88a32ee3 100644
                      break;
                  }
              }
-@@ -491,7 +497,9 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -331,6 +337,21 @@ void LighthouseMenu::AddMenuSettings() {
+                               "\"Add Language Pack from ROM\" button.")
+                      .LabelPosition(LabelPositions::Far)
+                      .ComponentAlignment(ComponentAlignments::Right));
++#ifdef LIGHTHOUSE_PS5
++    static std::unordered_map<int32_t, const char*> menuLanguages = {
++        { 0, "Automatic" },
++        { 1, "English" },
++        { 2, "Português (Brasil)" },
++    };
++    AddWidget(path, "Menu Language", WIDGET_CVAR_COMBOBOX)
++        .CVar(CVAR_SETTING("PS5.MenuLanguage"))
++        .RaceDisable(false)
++        .Options(ComboboxOptions()
++                     .Tooltip("The language of this menu. Automatic follows the game's language, or the console's.")
++                     .ComboMap(menuLanguages)
++                     .LabelPosition(LabelPositions::Far)
++                     .ComponentAlignment(ComponentAlignments::Right));
++#endif
+     AddWidget(path, "Add Language Pack from ROM", WIDGET_BUTTON)
+         .RaceDisable(false)
+         .Callback([](WidgetInfo& info) {
+@@ -491,7 +512,9 @@ void LighthouseMenu::AddMenuSettings() {
          .Callback([](WidgetInfo& info) {
              auto fastWnd = dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
              if (auto interpreter = fastWnd ? fastWnd->GetInterpreterWeak().lock() : nullptr) {
@@ -641,7 +661,7 @@ index 4de32152..88a32ee3 100644
              }
          })
          .Options(CheckboxOptions()
-@@ -542,6 +550,15 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -542,6 +565,15 @@ void LighthouseMenu::AddMenuSettings() {
  
      path.column = SECTION_COLUMN_2;
      AddWidget(path, "Additional Control Settings", WIDGET_SEPARATOR_TEXT);
@@ -717,6 +737,302 @@ index 2f6d0263..d79a6ef0 100644
                      if (curModal.button2callback_ != nullptr) {
                          curModal.button2callback_();
                      }
+diff --git a/src/port/UI/MenuLanguage.cpp b/src/port/UI/MenuLanguage.cpp
+new file mode 100644
+index 00000000..eb1694b5
+--- /dev/null
++++ b/src/port/UI/MenuLanguage.cpp
+@@ -0,0 +1,290 @@
++// The port menu in the player's language.
++//
++// Every text ImGui measures or draws passes through a filter (ImGuiTextFilter, added to it by
++// libultraship/cmake/dependencies/patches/imgui-fixes-and-config.patch), and this is it: a text
++// found in the table for the language (ps5/lang/*.json, in ps5.o2r) is shown as that says; any
++// other, as it is. The menu's own code, and ImGui's ids, know only the English.
++
++#include "port/PS5.h"
++
++#ifdef LIGHTHOUSE_PS5
++
++#include <algorithm>
++#include <cstdint>
++#include <cstdlib>
++#include <string>
++#include <string_view>
++#include <unordered_map>
++#include <vector>
++
++#include <imgui.h>
++#include <libultraship/libultraship.h>
++#include <nlohmann/json.hpp>
++#include <ship/Context.h>
++#include <ship/resource/File.h>
++#include <ship/resource/ResourceManager.h>
++#include <ship/resource/archive/ArchiveManager.h>
++#include <spdlog/spdlog.h>
++
++#include "port/Localization/Language.h"
++#include "port/UI/cvar_prefixes.h"
++
++#ifdef __PROSPERO__
++extern "C" int ps5_system_language(void);
++#endif
++extern const char* (*ImGuiTextFilter)(const char* text, const char** text_end);
++
++namespace {
++
++using Table = std::unordered_map<std::string, std::string>;
++
++Table sTable;                                        // empty: English
++std::unordered_map<std::string, std::string> sShown; // what has been asked for: "" is "as it is"
++std::string sLoaded;                                 // the language in sTable
++
++// One line, its words one space apart: how the table has its keys, and how a text that was
++// broken into lines finds them.
++std::string OneLine(std::string_view text) {
++    std::string out;
++    for (char c : text) {
++        if (c == ' ' || c == '\n' || c == '\t') {
++            if (!out.empty() && out.back() != ' ') {
++                out += ' ';
++            }
++        } else {
++            out += c;
++        }
++    }
++    while (!out.empty() && out.back() == ' ') {
++        out.pop_back();
++    }
++    return out;
++}
++
++const std::string* Find(const std::string& key) {
++    auto it = sTable.find(key);
++    return it != sTable.end() ? &it->second : nullptr;
++}
++
++// A text whose numbers change: the table has # for each.
++bool FindNumbered(const std::string& key, std::string& out) {
++    std::string pattern;
++    std::vector<std::string> numbers;
++    for (size_t i = 0; i < key.size();) {
++        if (key[i] >= '0' && key[i] <= '9') {
++            size_t j = i;
++            while (j < key.size() && ((key[j] >= '0' && key[j] <= '9') ||
++                                      (key[j] == '.' && j + 1 < key.size() && key[j + 1] >= '0' && key[j + 1] <= '9'))) {
++                j++;
++            }
++            numbers.push_back(key.substr(i, j - i));
++            pattern += '#';
++            i = j;
++        } else {
++            pattern += key[i++];
++        }
++    }
++    const std::string* found = numbers.empty() ? nullptr : Find(pattern);
++    if (found == nullptr) {
++        return false;
++    }
++    size_t n = 0;
++    for (char c : *found) {
++        out += c == '#' && n < numbers.size() ? numbers[n++] : std::string(1, c);
++    }
++    return true;
++}
++
++bool Lookup(const std::string& key, std::string& out) {
++    if (const std::string* found = Find(key)) {
++        out = *found;
++        return true;
++    }
++    return FindNumbered(key, out);
++}
++
++size_t Letters(std::string_view text) {
++    size_t n = 0;
++    for (char c : text) {
++        n += ((unsigned char)c & 0xC0) != 0x80;
++    }
++    return n;
++}
++
++// The translation in lines no longer than the text's own were.
++std::string Wrap(const std::string& text, size_t width) {
++    std::string out;
++    size_t column = 0;
++    for (size_t i = 0; i < text.size();) {
++        if (text[i] == '\n') {
++            out += text[i++];
++            column = 0;
++            continue;
++        }
++        const size_t space = std::min(text.find_first_of(" \n", i), text.size());
++        const std::string word = text.substr(i, space - i);
++        const size_t length = Letters(word);
++        if (column > 0 && column + 1 + length > width) {
++            out += '\n';
++            column = 0;
++        }
++        if (column > 0) {
++            out += ' ';
++            column++;
++        }
++        out += word;
++        column += length;
++        i = space < text.size() && text[space] == ' ' ? space + 1 : space;
++    }
++    return out;
++}
++
++// What to show for a text, or "" for the text itself.
++std::string Translate(const std::string& text) {
++    // an icon, and the space around the words, stay where they are
++    size_t from = 0, to = text.size();
++    while (from < to) {
++        const unsigned char c = text[from];
++        if (c == ' ' || c == '\n') {
++            from++;
++        } else if (c == 0xEF && from + 2 < to && (unsigned char)text[from + 1] <= 0x8B) { // Font Awesome
++            from += 3;
++        } else {
++            break;
++        }
++    }
++    while (to > from && (text[to - 1] == ' ' || text[to - 1] == '\n')) {
++        to--;
++    }
++    const std::string body = text.substr(from, to - from);
++    const bool lines = body.find('\n') != std::string::npos;
++    std::string out;
++    if (Lookup(OneLine(body), out)) {
++        if (lines) {
++            size_t width = 30;
++            for (size_t at = 0; at <= body.size();) {
++                size_t stop = body.find('\n', at);
++                stop = stop == std::string::npos ? body.size() : stop;
++                width = std::max(width, Letters(std::string_view(body).substr(at, stop - at)));
++                at = stop + 1;
++            }
++            out = Wrap(out, width);
++        }
++        return text.substr(0, from) + out + text.substr(to);
++    }
++    if (!lines) {
++        return "";
++    }
++    // a text put together from lines that are each in the table
++    bool any = false;
++    for (size_t at = 0; at <= body.size();) {
++        size_t stop = body.find('\n', at);
++        stop = stop == std::string::npos ? body.size() : stop;
++        std::string line = body.substr(at, stop - at), found;
++        const std::string bullet = line.rfind("- ", 0) == 0 ? "- " : "";
++        if (Lookup(OneLine(line.substr(bullet.size())), found)) {
++            line = bullet + found;
++            any = true;
++        }
++        out += line + (stop < body.size() ? "\n" : "");
++        at = stop + 1;
++    }
++    return any ? text.substr(0, from) + out + text.substr(to) : "";
++}
++
++// The language to show: "" for English.
++std::string Wanted() {
++    switch (CVarGetInteger(CVAR_SETTING("PS5.MenuLanguage"), 0)) {
++        case 1:
++            return "";
++        case 2:
++            return "pt-BR";
++        default:
++            break;
++    }
++    const int32_t game = CVarGetInteger(CVAR_SETTING("DialogLanguage"), 0);
++    static const int32_t kGameNames[] = { Lighthouse::LanguageKey("Portuguese (BR)"),
++                                          Lighthouse::LanguageKey("Portuguese") };
++    for (int32_t key : kGameNames) {
++        if (game == key) {
++            return "pt-BR";
++        }
++    }
++    if (!CVarGetInteger(CVAR_SETTING("PS5.LanguageChosen"), 0)) {
++#ifdef __PROSPERO__
++        static const int console = ps5_system_language();
++#else
++        static const int console = std::getenv("PS5_LANGUAGE") ? std::atoi(std::getenv("PS5_LANGUAGE")) : -1;
++#endif
++        if (console == 17 || console == 7) {
++            return "pt-BR";
++        }
++    }
++    return "";
++}
++
++void Load(const std::string& language) {
++    sTable.clear();
++    sShown.clear();
++    sLoaded = language;
++    if (language.empty()) {
++        return;
++    }
++    auto file = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->LoadFile(
++        "ps5/lang/" + language + ".json");
++    if (file == nullptr || !file->IsLoaded || file->Buffer == nullptr) {
++        SPDLOG_WARN("Menu language {}: not found", language);
++        return;
++    }
++    const auto json = nlohmann::json::parse(file->Buffer->begin() + file->BufferOffset, file->Buffer->end(), nullptr,
++                                            false);
++    if (!json.is_object()) {
++        SPDLOG_ERROR("Menu language {}: not readable", language);
++        return;
++    }
++    for (const auto& [key, value] : json.items()) {
++        if (value.is_string()) {
++            sTable[OneLine(key)] = value.get<std::string>();
++        }
++    }
++    SPDLOG_INFO("Menu language {}: {} texts", language, sTable.size());
++}
++
++const char* Filter(const char* text, const char** end) {
++    auto context = Ship::Context::GetRawInstance();
++    if (context == nullptr || context->GetConsoleVariables() == nullptr || context->GetResourceManager() == nullptr) {
++        return text;
++    }
++    static int checked = -1;
++    if (const int frame = ImGui::GetFrameCount(); frame != checked) {
++        checked = frame;
++        const std::string wanted = Wanted();
++        if (wanted != sLoaded) {
++            Load(wanted);
++        }
++    }
++    if (sTable.empty() || *end <= text || *end - text > 1200) {
++        return text;
++    }
++    if (sShown.size() > 4096) { // (numbers that change all the time)
++        sShown.clear();
++    }
++    auto [it, isNew] = sShown.try_emplace(std::string(text, *end));
++    if (isNew) {
++        it->second = Translate(it->first);
++    }
++    if (it->second.empty()) {
++        return text;
++    }
++    *end = it->second.data() + it->second.size();
++    return it->second.data();
++}
++
++const bool sInstalled = [] {
++    ImGuiTextFilter = Filter;
++    return true;
++}();
++
++} // namespace
++
++#endif
 diff --git a/src/port/UI/MenuTypes.h b/src/port/UI/MenuTypes.h
 index a5334194..46b997a9 100644
 --- a/src/port/UI/MenuTypes.h

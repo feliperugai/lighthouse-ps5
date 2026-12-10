@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""PlayStation button prompts as a small archive (ps5_prompts.o2r).
+"""What the port shows of its own, as a small archive (ps5.o2r): the PlayStation button
+prompts and the menu's languages (ps5/lang).
 
-    ps5/tools/make-prompts.py OUT.o2r
+    ps5/tools/make-o2r.py OUT.o2r
 
 Banjo-Kazooie names its buttons in words ("PRESS A TO JUMP"); the console build puts a
 symbol there (src/port/Patches/ButtonPrompts.cpp in ps5/patches/lighthouse.patch), and this
@@ -59,5 +60,8 @@ with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as out:
     for name, art in PROMPTS.items():
         info = zipfile.ZipInfo(f"ps5/prompts/{name}", (1980, 1, 1, 0, 0, 0))
         out.writestr(info, resource(glyph(art)), zipfile.ZIP_DEFLATED)
+    for language in sorted((ART.parents[1] / "lang").glob("*.json")):
+        info = zipfile.ZipInfo(f"ps5/lang/{language.name}", (1980, 1, 1, 0, 0, 0))
+        out.writestr(info, language.read_bytes(), zipfile.ZIP_DEFLATED)
     out.writestr(zipfile.ZipInfo("ps5/prompts/LICENSE.txt", (1980, 1, 1, 0, 0, 0)), (ART / "LICENSE.txt").read_bytes())
 print(f"==> {sys.argv[1]} ({len(PROMPTS)} prompts)")

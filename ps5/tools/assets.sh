@@ -3,7 +3,7 @@
 #
 #   ps5/tools/assets.sh      lighthouse.o2r (Lighthouse's own fonts, models and shaders),
 #                            config.yml and assets/ (the ROM converter's recipes),
-#                            and ps5_prompts.o2r (the PlayStation buttons), into dist/<TITLE_ID>/
+#                            and ps5.o2r (the PlayStation buttons), into dist/<TITLE_ID>/
 #
 # Torch is built with this machine's compiler to make the archive. No game data.
 #
@@ -28,7 +28,7 @@ cp -r "$game/port" "$staging/port"
 cp -r "$game/libultraship/src/fast/shaders" "$staging/port/shaders"
 (cd "$staging" && "$tools/torch" pack port lighthouse.o2r o2r)
 mkdir -p "$app/assets"
-python3 "$ps5/tools/make-prompts.py" "$app/ps5_prompts.o2r"
+python3 "$ps5/tools/make-o2r.py" "$app/ps5.o2r"
 cp "$staging/lighthouse.o2r" "$app/lighthouse.o2r"
 cp "$game/config.yml" "$app/config.yml"
 cp -r "$game/assets/." "$app/assets/"
