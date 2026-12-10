@@ -124,6 +124,87 @@ index 2cb6ff82..de718bc9 100644
  #define LIGHTHOUSE_NATIVE_FILE_DIALOG 0
  #else
  #define LIGHTHOUSE_NATIVE_FILE_DIALOG 1
+diff --git a/src/port/Localization/Language.cpp b/src/port/Localization/Language.cpp
+index 36c525c9..995ea6f3 100644
+--- a/src/port/Localization/Language.cpp
++++ b/src/port/Localization/Language.cpp
+@@ -23,6 +23,10 @@
+ #include "port/Romhack/RomhackConfig.h"
+ #include "port/UI/cvar_prefixes.h"
+ 
++#ifdef __PROSPERO__
++extern "C" int ps5_system_language(void);
++#endif
++
+ namespace Lighthouse {
+ namespace {
+ 
+@@ -292,6 +296,40 @@ bool IsHackScopedPack(const std::string& archivePath) {
+ 
+ } // namespace
+ 
++#ifdef __PROSPERO__
++// PlayStation 5: the available language that matches the console's own, or "". Packs
++// name themselves as they like, so a name that only begins the same way will do.
++static std::string ConsoleLanguage() {
++    static const std::unordered_map<int, std::vector<std::string>> kNames = {
++        { 0, { "Japanese" } },
++        { 1, { "English (US)", "English" } },
++        { 2, { "French", "Fran\u00e7ais" } },
++        { 3, { "Spanish", "Espa\u00f1ol" } },
++        { 4, { "German", "Deutsch" } },
++        { 5, { "Italian" } },
++        { 6, { "Dutch", "Nederlands" } },
++        { 7, { "Portuguese (PT)", "Portuguese", "Portugu\u00eas" } },
++        { 8, { "Russian" } },
++        { 16, { "Polish", "Polski" } },
++        { 17, { "Portuguese (BR)", "Portuguese (Brazil", "Portuguese", "Portugu\u00eas" } },
++        { 18, { "English (UK)", "English" } },
++        { 20, { "Spanish (LA", "Spanish", "Espa\u00f1ol" } },
++        { 22, { "French (CA", "French", "Fran\u00e7ais" } },
++    };
++    static const int console = ps5_system_language();
++    if (auto it = kNames.find(console); it != kNames.end()) {
++        for (const auto& wanted : it->second) {
++            for (const auto& e : sLanguages) {
++                if (e.name.rfind(wanted, 0) == 0) {
++                    return e.name;
++                }
++            }
++        }
++    }
++    return "";
++}
++#endif
++
+ bool AssetHexFromPath(const std::string& path, uint32_t& out) {
+     auto a = path.rfind("ASSET_");
+     if (a == std::string::npos) {
+@@ -469,12 +507,23 @@ void RescanLanguages() {
+     // the base game's native (first) language.
+     const int32_t savedKey = CVarGetInteger(CVAR_SETTING("DialogLanguage"), 0);
+     std::string target;
++#ifdef __PROSPERO__
++    // PlayStation 5: the console's language, until one is chosen in the menu
++    const bool follow = !CVarGetInteger(CVAR_SETTING("PS5.LanguageChosen"), 0);
++#else
++    const bool follow = false;
++#endif
+     for (const auto& e : sLanguages) {
+-        if (LanguageKey(e.name) == savedKey) {
++        if (!follow && LanguageKey(e.name) == savedKey) {
+             target = e.name;
+             break;
+         }
+     }
++#ifdef __PROSPERO__
++    if (target.empty()) {
++        target = ConsoleLanguage();
++    }
++#endif
+     if (target.empty() && !sLanguages.empty()) {
+         target = sLanguages.front().name;
+     }
 diff --git a/src/port/Resource/AssetTrace.cpp b/src/port/Resource/AssetTrace.cpp
 index dbeed251..b250a5cd 100644
 --- a/src/port/Resource/AssetTrace.cpp
@@ -138,10 +219,22 @@ index dbeed251..b250a5cd 100644
  #include <execinfo.h>
  #include <csignal>
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
-index 4de32152..b8f14d71 100644
+index 4de32152..ac7cdcf4 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp
 +++ b/src/port/UI/LighthouseMenuSettings.cpp
-@@ -491,7 +491,9 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -322,6 +322,11 @@ void LighthouseMenu::AddMenuSettings() {
+             for (const auto& name : Lighthouse::GetAvailableLanguageNames()) {
+                 if (Lighthouse::LanguageKey(name) == key) {
+                     Lighthouse::SetActiveLanguage(name);
++#ifdef __PROSPERO__
++                    // (the console's language is no longer followed)
++                    CVarSetInteger(CVAR_SETTING("PS5.LanguageChosen"), 1);
++                    CVarSave();
++#endif
+                     break;
+                 }
+             }
+@@ -491,7 +496,9 @@ void LighthouseMenu::AddMenuSettings() {
          .Callback([](WidgetInfo& info) {
              auto fastWnd = dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
              if (auto interpreter = fastWnd ? fastWnd->GetInterpreterWeak().lock() : nullptr) {

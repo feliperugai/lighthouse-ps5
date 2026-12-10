@@ -167,6 +167,12 @@ choose_data_dir(void)
    char path[300];
    snprintf(path, sizeof path, "%s/mods", data_dir);
    mkdir(path, 0777);
+   /* (the game only makes these when it makes mods/ itself) */
+   static const char *const kinds[] = { "~lang", "~romhacks", "~shared" };
+   for (size_t i = 0; i < sizeof kinds / sizeof *kinds; i++) {
+      snprintf(path, sizeof path, "%s/mods/%s", data_dir, kinds[i]);
+      mkdir(path, 0777);
+   }
    /* the console has no /tmp: the ROM extractor's scratch files go here */
    snprintf(path, sizeof path, "%s/.tmp", data_dir);
    mkdir(path, 0777);

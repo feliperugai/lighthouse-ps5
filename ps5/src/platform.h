@@ -27,6 +27,10 @@ double now_seconds(void);
  * /app0/userdata when that cannot be written). Set before main. */
 const char *ps5_data_dir(void);
 
+/* The language chosen in the console's settings, as its own number (17 is
+ * Brazilian Portuguese), or -1. PS5_LANGUAGE in env.txt stands in for it. */
+int ps5_system_language(void);
+
 /* The pad, in the console's button numbering. */
 enum {
    PAD_L3 = 0x000002,

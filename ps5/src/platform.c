@@ -17,10 +17,12 @@
 #include <stdatomic.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
 int sceSystemServiceHideSplashScreen(void);
+int sceSystemServiceParamGetInt(int id, int *value);
 int sceSystemServiceLoadExec(const char *path, const char *const *argv);
 int sceUserServiceInitialize(const void *params);
 int sceUserServiceGetInitialUser(int32_t *user_id);
@@ -632,4 +634,18 @@ audio_stop(void)
    pthread_join(audio_thread, NULL);
    (void)sceAudioOutClose(audio_port);
    audio_port = -1;
+}
+
+int
+ps5_system_language(void)
+{
+   enum { PARAM_ID_LANG = 1 };
+   const char *instead = getenv("PS5_LANGUAGE");
+   int language = -1;
+
+   if (instead && *instead)
+      return atoi(instead);
+   int result = sceSystemServiceParamGetInt(PARAM_ID_LANG, &language);
+   say("console language: %d (%#x)", language, (unsigned)result);
+   return result == 0 ? language : -1;
 }

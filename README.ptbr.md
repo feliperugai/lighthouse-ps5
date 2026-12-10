@@ -48,6 +48,19 @@ As mudanças para o PS5 ficam separadas, como patches:
 Para atualizar o upstream: mover `vendor/lighthouse` para a nova revisão, reaplicar os patches com
 `ps5/tools/setup-source.sh` e corrigir o que não encaixar.
 
+## Idiomas e mods
+
+Os mods, os diálogos personalizados e os pacotes de idioma do Lighthouse funcionam como no original
+([guias em inglês](https://github.com/HarbourMasters/Lighthouse/tree/main/docs/modding)): os mods
+vão em `/data/lighthouse/mods/` no console, e os pacotes de idioma em `/data/lighthouse/mods/~lang/`.
+
+O idioma do jogo acompanha o do console quando há um pacote instalado para ele, até que um seja
+escolhido no menu (Settings > General > Languages). O menu do Lighthouse existe só em inglês. Ainda
+não testado em um console.
+
+O Lighthouse recusa pacotes do formato antigo (langinfo versão 1). O `ps5/tools/convert-langpack.py`
+atualiza um deles; a licença do pacote é do autor, então nenhum está incluído aqui.
+
 ## Compilar
 
 Em Linux x86-64 (um contêiner serve), com `cmake`, `ninja`, `git`, `g++`, `python3` (com Pillow e
