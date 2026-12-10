@@ -1,120 +1,3 @@
-diff --git a/.github/workflows/build-validation.yml b/.github/workflows/build-validation.yml
-index 36271050..116a26c8 100644
---- a/.github/workflows/build-validation.yml
-+++ b/.github/workflows/build-validation.yml
-@@ -20,8 +20,6 @@ jobs:
-         restore-keys: |
-           ${{ runner.os }}-mac-ccache-${{ github.ref }}
-           ${{ runner.os }}-mac-ccache-
--    - name: Install Python dependencies
--      run: python3 -m pip install -r requirements.txt --break-system-packages || python3 -m pip install -r requirements.txt
-     - name: Build libultraship
-       run: |
-         export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
-@@ -47,8 +45,6 @@ jobs:
-           ${{ runner.os }}-14-ios-build-
-         path: |
-           build-cmake
--    - name: Install Python dependencies
--      run: python3 -m pip install -r requirements.txt --break-system-packages || python3 -m pip install -r requirements.txt
-     - name: Build libultraship
-       run: |
-         cmake --no-warn-unused-cli -H. -Bbuild-cmake -GXcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_BUILD_TYPE:STRING=Release
-@@ -94,8 +90,6 @@ jobs:
-         cmake ..
-         make
-         sudo make install
--    - name: Install Python dependencies
--      run: python3 -m pip install -r requirements.txt
-     - name: Build libultraship
-       run: |
-         export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
-@@ -133,8 +127,6 @@ jobs:
-         unzip -q android-ndk.zip
-         mkdir -p android-ndk
-         mv android-ndk-r29 android-ndk/
--    - name: Install Python dependencies
--      run: python3 -m pip install -r requirements.txt
-     - name: Configure libultraship for Android
-       run: |
-         cmake --no-warn-unused-cli -S . -Bbuild-cmake-android -GNinja \
-@@ -183,15 +175,12 @@ jobs:
-           D:/a/vcpkg
-     - name: Setup MSVC
-       uses: ilammy/msvc-dev-cmd@v1
--    - name: Install Python dependencies
--      run: python -m pip install -r requirements.txt
-     - name: Build libultraship
-       env:
-         VCPKG_ROOT: D:/a/vcpkg
-       run: |
-         $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
--        $PY_EXE = (Get-Command python).Definition
--        cmake --no-warn-unused-cli -S. -Bbuild-cmake-x64 -GNinja -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DUSE_AUTO_VCPKG=ON -DCMAKE_VS_PLATFORM_NAME=x64 "-DPython3_EXECUTABLE=$PY_EXE" -DPython3_FIND_REGISTRY=NEVER
-+        cmake --no-warn-unused-cli -S. -Bbuild-cmake-x64 -GNinja -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DUSE_AUTO_VCPKG=ON -DCMAKE_VS_PLATFORM_NAME=x64
-         cmake --build build-cmake-x64 --config Release --parallel 10
-     - name: Upload build
-       uses: actions/upload-artifact@v4
-@@ -228,15 +217,12 @@ jobs:
-             D:/a/vcpkg
-       - name: Setup MSVC
-         uses: ilammy/msvc-dev-cmd@v1
--      - name: Install Python dependencies
--        run: python -m pip install -r requirements.txt
-       - name: Build libultraship
-         env:
-           VCPKG_ROOT: D:/a/vcpkg
-         run: |
-           $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
--          $PY_EXE = (Get-Command python).Definition
--          cmake --no-warn-unused-cli -S. -Bbuild-cmake-arm64 -G "Visual Studio 17 2022" -T v143 -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DUSE_AUTO_VCPKG=ON -DCMAKE_VS_PLATFORM_NAME=arm64 "-DPython3_EXECUTABLE=$PY_EXE" -DPython3_FIND_REGISTRY=NEVER
-+          cmake --no-warn-unused-cli -S. -Bbuild-cmake-arm64 -G "Visual Studio 17 2022" -T v143 -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DUSE_AUTO_VCPKG=ON -DCMAKE_VS_PLATFORM_NAME=arm64
-           cmake --build build-cmake-arm64 --config Release --parallel 10
-       - name: Upload build
-         uses: actions/upload-artifact@v4
-diff --git a/.github/workflows/test-validation.yml b/.github/workflows/test-validation.yml
-index 2330be7f..b5d2a365 100644
---- a/.github/workflows/test-validation.yml
-+++ b/.github/workflows/test-validation.yml
-@@ -41,8 +41,6 @@ jobs:
-         cmake ..
-         make
-         sudo make install
--    - name: Install Python dependencies
--      run: python3 -m pip install -r requirements.txt
-     - name: Configure
-       run: |
-         export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
-@@ -88,15 +86,12 @@ jobs:
-         path: D:/a/vcpkg
-     - name: Setup MSVC
-       uses: ilammy/msvc-dev-cmd@v1
--    - name: Install Python dependencies
--      run: python -m pip install -r requirements.txt
-     - name: Configure
-       env:
-         VCPKG_ROOT: D:/a/vcpkg
-       run: |
-         $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
--        $PY_EXE = (Get-Command python).Definition
--        cmake --no-warn-unused-cli -S. -Bbuild-test -GNinja -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_BUILD_TYPE:STRING=Debug -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DUSE_AUTO_VCPKG=ON -DCMAKE_VS_PLATFORM_NAME=x64 "-DPython3_EXECUTABLE=$PY_EXE" -DPython3_FIND_REGISTRY=NEVER -DLUS_BUILD_TESTS=ON
-+        cmake --no-warn-unused-cli -S. -Bbuild-test -GNinja -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_BUILD_TYPE:STRING=Debug -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DUSE_AUTO_VCPKG=ON -DCMAKE_VS_PLATFORM_NAME=x64 -DLUS_BUILD_TESTS=ON
-     - name: Build
-       run: cmake --build build-test --config Debug --parallel 10
-     - name: Run tests
-diff --git a/.github/workflows/tidy-format-validation.yml b/.github/workflows/tidy-format-validation.yml
-index a607d34c..bd934b23 100644
---- a/.github/workflows/tidy-format-validation.yml
-+++ b/.github/workflows/tidy-format-validation.yml
-@@ -42,8 +42,6 @@ jobs:
-           cmake ..
-           make
-           sudo make install
--      - name: Install Python dependencies
--        run: python3 -m pip install -r requirements.txt
-       - name: Prepare compile_commands.json
-         run: |
-           cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DENABLE_SCRIPTING=ON
 diff --git a/cmake/SetupTccRuntime.cmake b/cmake/SetupTccRuntime.cmake
 new file mode 100644
 index 00000000..40e43038
@@ -594,10 +477,10 @@ index 7c16ca1f..780e9c34 100644
      std::weak_ptr<Interpreter> GetInterpreterWeak() const;
  
 diff --git a/include/fast/backends/gfx_direct3d_common.h b/include/fast/backends/gfx_direct3d_common.h
-index d5215c2a..3d575425 100644
+index 49b98e27..631fd963 100644
 --- a/include/fast/backends/gfx_direct3d_common.h
 +++ b/include/fast/backends/gfx_direct3d_common.h
-@@ -25,11 +25,21 @@ struct PerDrawCB {
+@@ -26,13 +26,21 @@ struct PerDrawCB {
          uint32_t linear_filtering;
          uint32_t padding;
      } mTextures[SHADER_MAX_TEXTURES];
@@ -614,27 +497,31 @@ index d5215c2a..3d575425 100644
  
  struct PerPrimDepthCB {
      float prim_depth;
--    float _pad[3]; // 16-byte CB alignment
-+    float lod_max;
+     float lod_max;
+-    float _pad[2];       // 16-byte CB alignment
+-    float lod_params[4]; // SetCurrentLod's params
 +    float _pad[2]; // 16-byte CB alignment
  };
  
  struct Coord {
-@@ -42,6 +52,8 @@ struct TextureData {
+@@ -45,8 +53,9 @@ struct TextureData {
      Microsoft::WRL::ComPtr<ID3D11SamplerState> sampler_state;
      uint32_t width;
      uint32_t height;
+-    bool linear_filtering;
 +    // Total mip levels uploaded (0/1 = base level only)
-+    uint32_t mip_levels;
-     bool linear_filtering;
+     uint32_t mip_levels;
++    bool linear_filtering;
  };
  
-@@ -86,10 +98,14 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
-     uint32_t NewTexture() override;
-     void SelectTexture(int tile, uint32_t textureId) override;
+ struct FramebufferDX11 {
+@@ -92,13 +101,12 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
      void UploadTexture(const uint8_t* rgba32Buf, uint32_t width, uint32_t height) override;
-+    void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
-+                          uint32_t totalLevels) override;
+     void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
+                           uint32_t totalLevels) override;
+-    bool SupportsMipmaps() const override {
+-        return true;
+-    }
      void SetSamplerParameters(int sampler, bool linear_filter, uint32_t cms, uint32_t cmt) override;
      void SetDepthTestAndMask(bool depth_test, bool z_upd) override;
      void SetCurrentPrimDepth(float depth) override;
@@ -644,7 +531,7 @@ index d5215c2a..3d575425 100644
      void SetViewport(int x, int y, int width, int height) override;
      void SetScissor(int x, int y, int width, int height) override;
      void SetUseAlpha(bool useAlpha) override;
-@@ -142,6 +158,8 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
+@@ -152,6 +160,8 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
      Microsoft::WRL::ComPtr<ID3D11Buffer> mPerFrameCb;
      Microsoft::WRL::ComPtr<ID3D11Buffer> mPerDrawCb;
      Microsoft::WRL::ComPtr<ID3D11Buffer> mPerPrimDepthCb;
@@ -653,16 +540,16 @@ index d5215c2a..3d575425 100644
      Microsoft::WRL::ComPtr<ID3D11Buffer> mCoordBuffer;
      Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> mCoordBufferSrv;
      Microsoft::WRL::ComPtr<ID3D11Buffer> mDepthValueOutputBuffer;
-@@ -160,7 +178,7 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
+@@ -170,7 +180,7 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
      PerDrawCB mPerDrawCbData;
      PerPrimDepthCB mPerPrimDepthCbData;
  
 -    std::map<std::pair<uint64_t, uint32_t>, struct ShaderProgramD3D11> mShaderProgramPool;
 +    std::map<std::pair<uint64_t, uint64_t>, struct ShaderProgramD3D11> mShaderProgramPool;
  
-     std::vector<struct TextureData> mTextures;
-     int mCurrentTile;
-@@ -175,6 +193,7 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
+     struct VertexShaderD3D11 {
+         Microsoft::WRL::ComPtr<ID3DBlob> code;
+@@ -191,6 +201,7 @@ class GfxRenderingAPIDX11 final : public GfxRenderingAPI {
      int32_t mRenderTargetHeight;
      int mCurrentFramebuffer;
      FilteringMode mCurrentFilterMode = FILTER_NONE;
@@ -671,7 +558,7 @@ index d5215c2a..3d575425 100644
      // Previous states (to prevent setting states needlessly)
  
 diff --git a/include/fast/backends/gfx_metal.h b/include/fast/backends/gfx_metal.h
-index 1d452102..f9ea7009 100644
+index 9e6c6bd5..f9ea7009 100644
 --- a/include/fast/backends/gfx_metal.h
 +++ b/include/fast/backends/gfx_metal.h
 @@ -48,7 +48,7 @@ static size_t cantor(uint64_t a, uint64_t b) {
@@ -692,16 +579,18 @@ index 1d452102..f9ea7009 100644
      bool markedForDeletion = false;
  
      // hashed by msaa_level
-@@ -77,6 +79,8 @@ struct TextureDataMetal {
+@@ -77,8 +79,9 @@ struct TextureDataMetal {
      uint32_t width;
      uint32_t height;
      uint32_t filtering;
+-    bool linear_filtering;
 +    // Total mip levels uploaded (0/1 = base level only)
-+    uint32_t mip_levels;
-     bool linear_filtering;
+     uint32_t mip_levels;
++    bool linear_filtering;
  };
  
-@@ -106,6 +110,7 @@ struct FramebufferMetal {
+ struct FramebufferMetal {
+@@ -107,6 +110,7 @@ struct FramebufferMetal {
      int8_t mLastDepthTest = -1;
      int8_t mLastDepthMask = -1;
      int8_t mLastZmodeDecal = -1;
@@ -709,11 +598,12 @@ index 1d452102..f9ea7009 100644
  
      // When true, command buffer is created on the readback queue (no enqueue ordering).
      // First ReadFramebufferToCPU returns zeros and flips this; real data from frame 2+.
-@@ -120,6 +125,15 @@ struct FrameUniforms {
+@@ -121,8 +125,15 @@ struct FrameUniforms {
  struct DrawUniforms {
      simd::int1 textureFiltering[SHADER_MAX_TEXTURES];
      simd::float1 prim_depth;
-+    simd::float1 lod_max;
+-    simd::float4 lod_params;
+     simd::float1 lod_max;
 +    simd::float4 inputs[6];
 +    simd::float4 fog_color;
 +    simd::float4 grayscale_color;
@@ -725,12 +615,13 @@ index 1d452102..f9ea7009 100644
  };
  
  struct CoordUniforms {
-@@ -141,10 +155,14 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
-     uint32_t NewTexture() override;
-     void SelectTexture(int tile, uint32_t textureId) override;
+@@ -146,13 +157,12 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
      void UploadTexture(const uint8_t* rgba32Buf, uint32_t width, uint32_t height) override;
-+    void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
-+                          uint32_t totalLevels) override;
+     void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
+                           uint32_t totalLevels) override;
+-    bool SupportsMipmaps() const override {
+-        return true;
+-    }
      void SetSamplerParameters(int sampler, bool linear_filter, uint32_t cms, uint32_t cmt) override;
      void SetDepthTestAndMask(bool depth_test, bool z_upd) override;
      void SetCurrentPrimDepth(float depth) override;
@@ -740,7 +631,7 @@ index 1d452102..f9ea7009 100644
      void SetViewport(int x, int y, int width, int height) override;
      void SetScissor(int x, int y, int width, int height) override;
      void SetUseAlpha(bool useAlpha) override;
-@@ -191,7 +209,7 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
+@@ -199,7 +209,7 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
  
      int mCurrentVertexBufferPoolIndex = 0;
      MTL::Buffer* mVertexBufferPool[kMaxVertexBufferPoolSize];
@@ -749,7 +640,7 @@ index 1d452102..f9ea7009 100644
          mShaderProgramPool;
  
      std::vector<struct TextureDataMetal> mTextures;
-@@ -234,6 +252,7 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
+@@ -242,6 +252,7 @@ class GfxRenderingAPIMetal final : public GfxRenderingAPI {
      int mCurrentFramebuffer;
      size_t mCurrentVertexBufferOffset;
      FilteringMode mCurrentFilterMode = FILTER_THREE_POINT;
@@ -758,10 +649,15 @@ index 1d452102..f9ea7009 100644
      bool mNonUniformThreadgroupSupported;
  };
 diff --git a/include/fast/backends/gfx_opengl.h b/include/fast/backends/gfx_opengl.h
-index af24c702..85e326c1 100644
+index 95a67663..85e326c1 100644
 --- a/include/fast/backends/gfx_opengl.h
 +++ b/include/fast/backends/gfx_opengl.h
-@@ -39,6 +39,26 @@ struct ShaderProgram {
+@@ -36,11 +36,29 @@ struct ShaderProgram {
+     GLint frameCountLocation;
+     GLint noiseScaleLocation;
+     GLint prim_depth_location;
+-    GLint lod_params_location;
+-    GLint lod_max_location;
      GLint texture_width_location;
      GLint texture_height_location;
      GLint texture_filtering_location;
@@ -788,21 +684,21 @@ index af24c702..85e326c1 100644
  };
  
  struct FramebufferOGL {
-@@ -54,6 +74,8 @@ struct TextureInfo {
+@@ -56,6 +74,7 @@ struct TextureInfo {
      uint16_t width;
      uint16_t height;
      uint16_t filtering;
 +    // Total mip levels uploaded (0/1 = base level only)
-+    uint8_t mip_levels;
+     uint8_t mip_levels;
  };
  
- class GfxRenderingAPIOGL final : public GfxRenderingAPI {
-@@ -71,10 +93,13 @@ class GfxRenderingAPIOGL final : public GfxRenderingAPI {
-     uint32_t NewTexture() override;
-     void SelectTexture(int tile, uint32_t textureId) override;
+@@ -76,13 +95,11 @@ class GfxRenderingAPIOGL final : public GfxRenderingAPI {
      void UploadTexture(const uint8_t* rgba32Buf, uint32_t width, uint32_t height) override;
-+    void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
-+                          uint32_t totalLevels) override;
+     void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
+                           uint32_t totalLevels) override;
+-    bool SupportsMipmaps() const override {
+-        return true;
+-    }
      void SetSamplerParameters(int sampler, bool linear_filter, uint32_t cms, uint32_t cmt) override;
      void SetDepthTestAndMask(bool depth_test, bool z_upd) override;
      void SetCurrentPrimDepth(float depth) override;
@@ -811,7 +707,7 @@ index af24c702..85e326c1 100644
      void SetViewport(int x, int y, int width, int height) override;
      void SetScissor(int x, int y, int width, int height) override;
      void SetUseAlpha(bool useAlpha) override;
-@@ -118,7 +143,7 @@ class GfxRenderingAPIOGL final : public GfxRenderingAPI {
+@@ -126,7 +143,7 @@ class GfxRenderingAPIOGL final : public GfxRenderingAPI {
      int8_t mLastBlendEnabled = -1;
      int8_t mLastScissorEnabled = -1;
  
@@ -820,7 +716,7 @@ index af24c702..85e326c1 100644
      ShaderProgram* mCurrentShaderProgram;
      ShaderProgram* mLastLoadedShader = nullptr;
  
-@@ -138,6 +163,7 @@ class GfxRenderingAPIOGL final : public GfxRenderingAPI {
+@@ -146,6 +163,7 @@ class GfxRenderingAPIOGL final : public GfxRenderingAPI {
      GLuint mPixelDepthRb = 0;
      GLuint mPixelDepthFb = 0;
      size_t mPixelDepthRbSize = 0;
@@ -829,7 +725,7 @@ index af24c702..85e326c1 100644
  
  } // namespace Fast
 diff --git a/include/fast/backends/gfx_rendering_api.h b/include/fast/backends/gfx_rendering_api.h
-index 3eb09961..dee9af43 100644
+index 91741609..dee9af43 100644
 --- a/include/fast/backends/gfx_rendering_api.h
 +++ b/include/fast/backends/gfx_rendering_api.h
 @@ -1,6 +1,7 @@
@@ -903,19 +799,22 @@ index 3eb09961..dee9af43 100644
  // A hash function used to hash a: pair<float, float>
  struct hash_pair_ff {
      size_t operator()(const std::pair<float, float>& p) const {
-@@ -42,9 +99,19 @@ class GfxRenderingAPI {
+@@ -42,18 +99,19 @@ class GfxRenderingAPI {
      virtual uint32_t NewTexture() = 0;
      virtual void SelectTexture(int tile, uint32_t textureId) = 0;
      virtual void UploadTexture(const uint8_t* rgba32Buf, uint32_t width, uint32_t height) = 0;
 +    // Upload one level of a mipmapped texture to the currently selected texture.
 +    // Level 0 must be uploaded first, with totalLevels indicating the full chain size.
 +    // Backends without mipmap support fall back to uploading only the base level.
-+    virtual void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
-+                                  uint32_t totalLevels) {
-+        if (level == 0) {
-+            UploadTexture(rgba32Buf, width, height);
-+        }
-+    }
+     virtual void UploadTextureMip(const uint8_t* rgba32Buf, uint32_t width, uint32_t height, uint32_t level,
+                                   uint32_t totalLevels) {
+         if (level == 0) {
+             UploadTexture(rgba32Buf, width, height);
+         }
+     }
+-    virtual bool SupportsMipmaps() const {
+-        return false;
+-    }
      virtual void SetSamplerParameters(int sampler, bool linear_filter, uint32_t cms, uint32_t cmt) = 0;
      virtual void SetDepthTestAndMask(bool depth_test, bool z_upd) = 0;
      virtual void SetZmodeDecal(bool decal) = 0;
@@ -923,14 +822,19 @@ index 3eb09961..dee9af43 100644
      virtual void SetViewport(int x, int y, int width, int height) = 0;
      virtual void SetScissor(int x, int y, int width, int height) = 0;
      virtual void SetUseAlpha(bool useAlpha) = 0;
-@@ -79,16 +146,61 @@ class GfxRenderingAPI {
+@@ -88,26 +146,61 @@ class GfxRenderingAPI {
      virtual void SetSrgbMode() = 0;
      virtual ImTextureID GetTextureById(int id) = 0;
      virtual void SetCurrentPrimDepth(float depth) = 0;
+-    virtual void SetCurrentLod(const float params[4], float maxLod) {
+-        for (int i = 0; i < 4; i++) {
+-            mCurrentLodParams[i] = params[i];
+-        }
 +    // Highest mip/LOD level (as float) usable by the current draw's LOD computation.
 +    // 0 means only the base level exists.
 +    virtual void SetCurrentMaxLod(float maxLod) {
-+        mCurrentMaxLod = maxLod;
+         mCurrentMaxLod = maxLod;
+-        mLodDirty = true;
 +    }
 +    // Combiner constants for the next DrawTriangles call.
 +    virtual void SetCombinerUniforms(const CombinerUniforms& uniforms) {
@@ -960,7 +864,7 @@ index 3eb09961..dee9af43 100644
 +    //   accounting for their NDC conventions and any VS y inversion.
 +    virtual void SetCullMode(int8_t keepSign) {
 +        mCurrentCullKeepSign = keepSign;
-+    }
+     }
  
    protected:
      int8_t mCurrentDepthTest = 0;
@@ -974,7 +878,9 @@ index 3eb09961..dee9af43 100644
      bool mSrgbMode = false;
      float mCurrentPrimDepth = 0.0f;
      bool mPrimDepthDirty = true;
-+    float mCurrentMaxLod = 0.0f;
+-    float mCurrentLodParams[4] = {};
+     float mCurrentMaxLod = 0.0f;
+-    bool mLodDirty = true;
 +    CombinerUniforms mCombinerUniforms = {};
 +    bool mCombinerUniformsDirty = true;
 +    LightingUniforms mLightingUniforms = {};
@@ -1363,23 +1269,14 @@ index 00000000..7423510e
 +
 +#endif
 diff --git a/include/fast/interpreter.h b/include/fast/interpreter.h
-index 4c6a705c..fd88cdd8 100644
+index 270a86cb..f90a7acc 100644
 --- a/include/fast/interpreter.h
 +++ b/include/fast/interpreter.h
-@@ -58,7 +58,8 @@ enum {
-     SHADER_TEXEL1A,
-     SHADER_1,
-     SHADER_COMBINED,
--    SHADER_NOISE
-+    SHADER_NOISE,
-+    SHADER_LOD_FRAC
- };
- 
- #ifdef __cplusplus
-@@ -80,7 +81,15 @@ enum class ShaderOpts {
+@@ -81,8 +81,15 @@ enum class ShaderOpts {
      TEXEL0_BLEND,
      TEXEL1_BLEND,
      PRIM_DEPTH,
+-    MIP_LOD,      // TEXEL1 is TEXEL0's next mip level
 -    PRISM_SHADER, // 16-bit width
 +    TEX_LOD,        // G_TL_LOD: LOD_FRACTION comes from per-pixel UV derivatives
 +    MIP_LOD,        // a real mip pyramid is bound to TEXEL0; TEXEL1 = next mip level
@@ -1393,7 +1290,7 @@ index 4c6a705c..fd88cdd8 100644
      MAX
  };
  
-@@ -97,10 +106,11 @@ struct ColorCombinerKey {
+@@ -99,10 +106,11 @@ struct ColorCombinerKey {
  #endif
  };
  
@@ -1406,10 +1303,11 @@ index 4c6a705c..fd88cdd8 100644
  
  struct CCFeatures {
      int c[2][2][4];
-@@ -113,7 +123,16 @@ struct CCFeatures {
+@@ -115,8 +123,16 @@ struct CCFeatures {
      bool opt_invisible;
      bool opt_grayscale;
      bool opt_prim_depth;
+-    bool opt_mip_lod;
 +    bool opt_tex_lod;  // LOD_FRACTION computed from per-pixel UV derivatives
 +    bool opt_mip_lod;  // TEXEL0 carries a real mip pyramid; TEXEL1 = next mip level
 +    bool uses_lod_frac; // any combiner slot references SHADER_LOD_FRAC
@@ -1423,31 +1321,29 @@ index 4c6a705c..fd88cdd8 100644
      bool used_masks[2];
      bool used_blend[2];
      bool clamp[2][2];
-@@ -135,8 +154,8 @@ class GfxRenderingAPI;
+@@ -138,7 +154,7 @@ class GfxRenderingAPI;
  class GfxWindowBackend;
  
  constexpr size_t MAX_SEGMENT_POINTERS = 16;
--constexpr size_t SHADER_ID_SHIFT = 17;
--constexpr int16_t ShaderIdUnmask(int id) {
+-constexpr size_t SHADER_ID_SHIFT = 18;
 +constexpr size_t SHADER_ID_SHIFT = 25;
-+constexpr int16_t ShaderIdUnmask(uint64_t id) {
+ constexpr int16_t ShaderIdUnmask(uint64_t id) {
      return (id >> SHADER_ID_SHIFT) & 0xFFFF;
  }
- 
-@@ -184,6 +203,12 @@ struct TextureCacheKey {
+@@ -187,7 +203,12 @@ struct TextureCacheKey {
      uint8_t fmt, siz;
      uint8_t palette_index;
      uint32_t size_bytes;
 +    // Number of mip levels uploaded for this texture (0 or 1 = just the base level).
 +    // Part of the key so the same data uploaded with/without a mip chain doesn't collide.
-+    uint8_t mip_levels;
+     uint8_t mip_levels;
 +    // 1 = uploaded as a CI index texture (palette applied in the shader). Indexed
 +    // entries do not key on palette contents, which is what makes TLUT swaps free.
 +    uint8_t indexed;
  
      bool operator==(const TextureCacheKey&) const noexcept = default;
  
-@@ -215,10 +240,16 @@ struct RGBA {
+@@ -219,10 +240,16 @@ struct RGBA {
  };
  
  struct LoadedVertex {
@@ -1465,20 +1361,21 @@ index 4c6a705c..fd88cdd8 100644
  };
  
  struct RawTexMetadata {
-@@ -255,6 +286,9 @@ struct RSP {
+@@ -259,7 +286,8 @@ struct RSP {
          uint16_t s, t;
      } texture_scaling_factor;
  
+-    uint8_t texture_level; // gsSPTexture's highest mip level
 +    // Max mip level from gsSPTexture (number of mip levels - 1). 0 = no mipmapping.
 +    uint8_t texture_level;
-+
+ 
      struct LoadedVertex loaded_vertices[MAX_VERTICES + 4];
  };
- 
-@@ -298,6 +332,22 @@ struct RDP {
+@@ -304,17 +332,22 @@ struct RDP {
          uint8_t tmem_index; // 0 or 1 for offset 0 kB or offset 2 kB, respectively
      } texture_tile[8];
      bool textures_changed[2];
+-
 +    // Set when a TLUT load changes the palette staging; the GPU palette texture
 +    // is rebuilt lazily on the next palettized draw.
 +    bool palette_texture_dirty;
@@ -1487,27 +1384,33 @@ index 4c6a705c..fd88cdd8 100644
 +    // DRAM source even when each level was loaded with its own LoadBlock command.
 +    // Only linear loads (LoadBlock) are recorded; LoadTile loads are strided in DRAM
 +    // and are marked non-linear so the mip importer can skip them.
-+    static constexpr size_t TMEM_JOURNAL_SIZE = 32;
-+    struct TmemLoadEntry {
+     static constexpr size_t TMEM_JOURNAL_SIZE = 32;
+     struct TmemLoadEntry {
+-        uint16_t tmem_word;
+-        uint16_t size_words;
+-        const uint8_t* dram_addr;
+-        uint32_t data_bytes;
+-        bool linear;
+-        bool replaced;
 +        uint16_t tmem_word;       // TMEM start, in 64-bit words
 +        uint16_t size_words;      // length in 64-bit words
 +        const uint8_t* dram_addr; // DRAM source of the load
 +        bool linear;              // true when DRAM data is contiguous (LoadBlock)
-+    } tmem_loads[TMEM_JOURNAL_SIZE];
+     } tmem_loads[TMEM_JOURNAL_SIZE];
+-    uint8_t tmem_load_head;
 +    uint8_t tmem_load_head; // next slot to write (circular)
  
      uint8_t first_tile_index;
  
-@@ -306,6 +356,8 @@ struct RDP {
+@@ -323,6 +356,7 @@ struct RDP {
      bool grayscale;
  
      uint8_t prim_lod_fraction;
 +    // Minimum LOD clamp from gsDPSetPrimColor's m parameter (sharpen/detail modes)
-+    uint8_t prim_lod_min;
+     uint8_t prim_lod_min;
      uint16_t prim_depth;
      struct RGBA env_color, prim_color, fog_color, blend_color, fill_color, grayscale_color;
- 
-@@ -344,7 +396,11 @@ struct ColorCombiner {
+@@ -362,7 +396,11 @@ struct ColorCombiner {
      uint64_t shader_id0;
      uint64_t shader_id1;
      bool usedTextures[2];
@@ -1519,7 +1422,7 @@ index 4c6a705c..fd88cdd8 100644
      uint8_t shader_input_mapping[2][7];
  };
  
-@@ -352,6 +408,8 @@ struct RenderingState {
+@@ -370,6 +408,8 @@ struct RenderingState {
      uint8_t depth_test_and_mask; // 1: depth test, 2: depth mask
      bool decal_mode;
      bool alpha_blend;
@@ -1528,17 +1431,17 @@ index 4c6a705c..fd88cdd8 100644
      struct XYWidthHeight viewport, scissor;
      struct ShaderProgram* mShaderProgram;
      TextureCacheNode* mTextures[SHADER_MAX_TEXTURES];
-@@ -384,7 +442,8 @@ class Interpreter {
+@@ -402,7 +442,8 @@ class Interpreter {
      GfxRenderingAPI* GetCurrentRenderingAPI();
      void StartFrame();
      void RunGuiOnly();
 -    void Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_replacements);
 +    void Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_replacements,
-+             const std::unordered_map<Gfx*, Gfx*>& dl_replacements);
++             const std::unordered_map<Gfx*, Gfx*>& dl_replacements = {});
      void EndFrame();
      void HandleWindowEvents();
      bool IsFrameReady();
-@@ -416,6 +475,11 @@ class Interpreter {
+@@ -434,6 +475,11 @@ class Interpreter {
  
      // private: TODO make these private
      void Flush();
@@ -1550,7 +1453,7 @@ index 4c6a705c..fd88cdd8 100644
      ShaderProgram* LookupOrCreateShaderProgram(uint64_t id0, uint64_t id1);
      ColorCombiner* LookupOrCreateColorCombiner(const ColorCombinerKey& key);
      void ShaderCacheClear();
-@@ -423,6 +487,7 @@ class Interpreter {
+@@ -441,6 +487,7 @@ class Interpreter {
      std::shared_ptr<Ship::IResource> ResolveResourceCached(const char* path);
      bool TextureCacheLookup(int i, const TextureCacheKey& key);
      void TextureCacheDelete(const uint8_t* origAddr);
@@ -1558,8 +1461,14 @@ index 4c6a705c..fd88cdd8 100644
      void ImportTextureRgba16(int tile, bool importReplacement);
      void ImportTextureRgba32(int tile, bool importReplacement);
      void ImportTextureIA4(int tile, bool importReplacement);
-@@ -436,6 +501,12 @@ class Interpreter {
+@@ -452,18 +499,19 @@ class Interpreter {
+     void ImportTextureCi8(int tile, bool importReplacement);
+     void ImportTextureRaw(int tile, bool importReplacement);
      void ImportTextureImg(int tile, bool importReplacement);
+-    const RDP::TmemLoadEntry* FindTmemLoad(uint16_t tmemWord) const;
+-    uint8_t DetectMipChain(uint32_t baseTile) const;
+-    void UploadBaseTexture(const uint8_t* rgba32Buf, uint32_t width, uint32_t height);
+-    void UploadMipChain(uint32_t baseTile, uint32_t baseWidth, uint32_t baseHeight);
      void ImportTexture(int i, int tile, bool importReplacement);
      void ImportTextureMask(int i, int tile);
 +    // Mipmapping support: detect a usable mip pyramid in the tile descriptors,
@@ -1571,7 +1480,13 @@ index 4c6a705c..fd88cdd8 100644
      void CalculateNormalDir(const F3DLight_t*, float coeffs[3]);
      // Opt-in memoization of OTR texture-path resolution, keyed by display-list
      // pointer and dropped with the texture cache. Safe for ports whose display
-@@ -509,8 +580,63 @@ class Interpreter {
+     // lists carry stable path pointers; off by default.
+     void SetResolvedResourceCacheEnabled(bool enabled);
+-    void SetMipmapsEnabled(bool enabled);
+ 
+     void GfxSpMatrix(uint8_t params, const int32_t* addr);
+     void GfxSpPopMatrix(uint32_t count);
+@@ -532,23 +580,64 @@ class Interpreter {
      GfxTextureCache mTextureCache{};
      std::unordered_map<const void*, std::shared_ptr<Ship::IResource>> mResolvedResourceCache;
      bool mResolvedResourceCacheEnabled = false;
@@ -1580,6 +1495,13 @@ index 4c6a705c..fd88cdd8 100644
 +    uint8_t mCurrentMipExtraLevels{};
      std::map<ColorCombinerKey, ColorCombiner> mColorCombinerPool; // color_combiner_pool;
      std::map<ColorCombinerKey, ColorCombiner>::iterator mPrevCombiner = mColorCombinerPool.end();
+-    uint8_t* mTexUploadBuffer = nullptr;
+-
+-    bool mMipmapsEnabled = true;
+-    uint8_t mCurrentMipExtraLevels{};
+-    uint32_t mImportTile = 0;
+-    std::vector<uint8_t> mMipDecodeBuffer;
+-    std::vector<uint8_t> mMipLevelBuffer;
 +    // Combiner the currently batched triangles were packed with; its input mapping
 +    // selects which RDP registers feed the combiner uniforms at flush time.
 +    ColorCombiner* mPendingCombiner = nullptr;
@@ -1592,7 +1514,14 @@ index 4c6a705c..fd88cdd8 100644
 +    float mUvTransform[2][4]{};
 +    float mTextureClamp[2][4]{};
 +    float mFogParams[4]{};
-+    float mLodParams[4]{};
+     float mLodParams[4]{};
+-    float mLodMax{};
+-    uint32_t mTileState{};
+-    struct {
+-        uint32_t tileState = UINT32_MAX;
+-        uint32_t modeH;
+-        uint8_t baseTile, level, levels;
+-    } mMipChain;
 +
 +    // GPU vertex transform: history of recent model-view-projection matrices
 +    // (aspect scale folded in) captured at vertex-load time. Each LoadedVertex
@@ -1632,10 +1561,11 @@ index 4c6a705c..fd88cdd8 100644
 +    uint32_t AcquirePaletteTexture();
 +    // Per-draw palette parameters: x = palette bank entry offset, y = filter mode
 +    float mPaletteParams[2][4]{};
-     uint8_t* mTexUploadBuffer = nullptr;
++    uint8_t* mTexUploadBuffer = nullptr;
  
      GfxDimensions mGfxCurrentWindowDimensions{}; // gfx_current_window_dimensions;
-@@ -548,6 +674,7 @@ class Interpreter {
+     int32_t mCurWindowPosX{};
+@@ -585,6 +674,7 @@ class Interpreter {
      std::unordered_map<uintptr_t, int> mFbTextures; // CPU addr -> GPU FB id
  
      const std::unordered_map<Mtx*, MtxF>* mCurMtxReplacements;
@@ -1643,7 +1573,7 @@ index 4c6a705c..fd88cdd8 100644
      bool mMarkerOn; // This was originally a debug feature. Now it seems to control s2dex?
      std::unordered_map<size_t, const char*> mShaders;
  
-@@ -563,6 +690,7 @@ class Interpreter {
+@@ -600,6 +690,7 @@ class Interpreter {
  };
  
  void gfx_set_target_ucode(UcodeHandlers ucode);
@@ -2397,7 +2327,7 @@ index 237a502a..c8604cef 100644
          case WindowBackend::FAST3D_DXGI_DX11:
              ImGui_ImplDX11_RenderDrawData(data);
 diff --git a/src/fast/Fast3dWindow.cpp b/src/fast/Fast3dWindow.cpp
-index 2b77a5f2..00cf039d 100644
+index 766b9e7d..4b20869f 100644
 --- a/src/fast/Fast3dWindow.cpp
 +++ b/src/fast/Fast3dWindow.cpp
 @@ -9,6 +9,7 @@
@@ -2420,7 +2350,7 @@ index 2b77a5f2..00cf039d 100644
  #endif
      AddAvailableWindowBackend(WindowBackend::FAST3D_SDL_OPENGL);
  }
-@@ -92,8 +98,15 @@ void Fast3dWindow::Init() {
+@@ -93,8 +99,15 @@ void Fast3dWindow::Init() {
          height =
              Ship::Context::GetRawInstance()->GetConfig()->GetInt("Window.Fullscreen.Height", gameMode ? 800 : 1080);
      } else {
@@ -2436,7 +2366,7 @@ index 2b77a5f2..00cf039d 100644
      }
      Ship::Context::GetRawInstance()->GetWindow()->SetFullscreenScancode(
          Ship::Context::GetRawInstance()->GetConfig()->GetInt("Shortcuts.Fullscreen", Ship::KbScancode::LUS_KB_F11));
-@@ -154,6 +167,12 @@ void Fast3dWindow::InitWindowManager() {
+@@ -155,6 +168,12 @@ void Fast3dWindow::InitWindowManager() {
              mRenderingApi = new GfxRenderingAPIMetal();
              mWindowManagerApi = new GfxWindowBackendSDL2();
              break;
@@ -2449,7 +2379,7 @@ index 2b77a5f2..00cf039d 100644
  #endif
          default:
              SPDLOG_ERROR("Could not load the correct rendering backend");
-@@ -193,7 +212,8 @@ bool Fast3dWindow::IsFrameReady() {
+@@ -195,7 +214,8 @@ bool Fast3dWindow::IsFrameReady() {
      return mWindowManagerApi->IsFrameReady();
  }
  
@@ -2459,7 +2389,7 @@ index 2b77a5f2..00cf039d 100644
      std::shared_ptr<Window> wnd = Ship::Context::GetRawInstance()->GetWindow();
  
      // Skip dropped frames
-@@ -209,7 +229,7 @@ bool Fast3dWindow::DrawAndRunGraphicsCommands(Gfx* commands, const std::unordere
+@@ -211,7 +231,7 @@ bool Fast3dWindow::DrawAndRunGraphicsCommands(Gfx* commands, const std::unordere
      // Setup game framebuffers to match available window space
      mInterpreter->StartFrame();
      // Execute the games gfx commands
@@ -2468,7 +2398,7 @@ index 2b77a5f2..00cf039d 100644
      // Renders the game frame buffer to the final window and finishes the GUI
      gui->EndDraw();
      // Finalize swap buffers
-@@ -401,6 +421,8 @@ std::string Fast3dWindow::GetWindowBackendName() {
+@@ -403,6 +423,8 @@ std::string Fast3dWindow::GetWindowBackendName() {
              return "OpenGL";
          case WindowBackend::FAST3D_SDL_METAL:
              return "Metal";
@@ -2478,10 +2408,10 @@ index 2b77a5f2..00cf039d 100644
              return "";
      }
 diff --git a/src/fast/backends/gfx_direct3d11.cpp b/src/fast/backends/gfx_direct3d11.cpp
-index b986332d..f202fe84 100644
+index 575d63f6..8de536b4 100644
 --- a/src/fast/backends/gfx_direct3d11.cpp
 +++ b/src/fast/backends/gfx_direct3d11.cpp
-@@ -299,6 +299,18 @@ void GfxRenderingAPIDX11::Init() {
+@@ -303,6 +303,18 @@ void GfxRenderingAPIDX11::Init() {
      ThrowIfFailed(mDevice->CreateBuffer(&constant_buffer_desc, nullptr, mPerPrimDepthCb.GetAddressOf()),
                    mWindowBackend->GetWindowHandle(), "Failed to create per-prim-depth constant buffer.");
  
@@ -2500,7 +2430,7 @@ index b986332d..f202fe84 100644
      // Create compute shader that can be used to retrieve depth buffer values
  
      const char* shader_source = R"(
-@@ -441,49 +453,24 @@ struct ShaderProgram* GfxRenderingAPIDX11::CreateAndLoadNewShader(uint64_t shade
+@@ -481,49 +493,24 @@ struct ShaderProgram* GfxRenderingAPIDX11::CreateAndLoadNewShader(uint64_t shade
      ied[ied_index++] = {
          "POSITION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT, D3D11_INPUT_PER_VERTEX_DATA, 0
      };
@@ -2559,7 +2489,7 @@ index b986332d..f202fe84 100644
  
      ThrowIfFailed(mDevice->CreateInputLayout(ied, ied_index, vs->GetBufferPointer(), vs->GetBufferSize(),
                                               prg->input_layout.GetAddressOf()));
-@@ -521,6 +508,7 @@ struct ShaderProgram* GfxRenderingAPIDX11::CreateAndLoadNewShader(uint64_t shade
+@@ -561,6 +548,7 @@ struct ShaderProgram* GfxRenderingAPIDX11::CreateAndLoadNewShader(uint64_t shade
      prg->usedTextures[2] = cc_features.used_masks[0];
      prg->usedTextures[3] = cc_features.used_masks[1];
      prg->usedTextures[4] = cc_features.used_blend[0];
@@ -2567,7 +2497,7 @@ index b986332d..f202fe84 100644
      prg->usedTextures[5] = cc_features.used_blend[1];
  
      return (struct ShaderProgram*)(mShaderProgram = prg);
-@@ -594,6 +582,7 @@ void GfxRenderingAPIDX11::UploadTexture(const uint8_t* rgba32_buf, uint32_t widt
+@@ -634,6 +622,7 @@ void GfxRenderingAPIDX11::UploadTexture(const uint8_t* rgba32_buf, uint32_t widt
  
      ThrowIfFailed(
          mDevice->CreateTexture2D(&texture_desc, &resource_data, texture_data->texture.ReleaseAndGetAddressOf()));
@@ -2575,53 +2505,36 @@ index b986332d..f202fe84 100644
  
      // Create shader resource view from texture
  
-@@ -601,6 +590,45 @@ void GfxRenderingAPIDX11::UploadTexture(const uint8_t* rgba32_buf, uint32_t widt
-                                                     texture_data->resource_view.ReleaseAndGetAddressOf()));
- }
+@@ -648,12 +637,14 @@ void GfxRenderingAPIDX11::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t w
+     }
  
-+void GfxRenderingAPIDX11::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t width, uint32_t height, uint32_t level,
-+                                           uint32_t totalLevels) {
-+    if (width == 0 || height == 0) {
-+        return;
-+    }
+     TextureData* texture_data = &mTextures[mCurrentTextureIds[mCurrentTile]];
 +
-+    TextureData* texture_data = &mTextures[mCurrentTextureIds[mCurrentTile]];
-+
-+    if (level == 0) {
-+        texture_data->width = width;
-+        texture_data->height = height;
-+        texture_data->mip_levels = totalLevels;
-+
+     if (level == 0) {
+         texture_data->width = width;
+         texture_data->height = height;
+         texture_data->mip_levels = totalLevels;
+ 
+-        // The levels arrive one at a time, so the texture can't be immutable
 +        // Mip levels arrive one at a time, so the texture must be DEFAULT
 +        // (updatable) rather than IMMUTABLE.
-+        D3D11_TEXTURE2D_DESC texture_desc;
-+        ZeroMemory(&texture_desc, sizeof(D3D11_TEXTURE2D_DESC));
-+        texture_desc.Width = width;
-+        texture_desc.Height = height;
-+        texture_desc.Usage = D3D11_USAGE_DEFAULT;
-+        texture_desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-+        texture_desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+         D3D11_TEXTURE2D_DESC texture_desc;
+         ZeroMemory(&texture_desc, sizeof(D3D11_TEXTURE2D_DESC));
+         texture_desc.Width = width;
+@@ -661,9 +652,12 @@ void GfxRenderingAPIDX11::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t w
+         texture_desc.Usage = D3D11_USAGE_DEFAULT;
+         texture_desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+         texture_desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 +        texture_desc.CPUAccessFlags = 0;
 +        texture_desc.MiscFlags = 0;
-+        texture_desc.ArraySize = 1;
-+        texture_desc.MipLevels = totalLevels;
-+        texture_desc.SampleDesc.Count = 1;
+         texture_desc.ArraySize = 1;
+         texture_desc.MipLevels = totalLevels;
+         texture_desc.SampleDesc.Count = 1;
 +        texture_desc.SampleDesc.Quality = 0;
-+
-+        ThrowIfFailed(mDevice->CreateTexture2D(&texture_desc, nullptr, texture_data->texture.ReleaseAndGetAddressOf()));
-+        ThrowIfFailed(mDevice->CreateShaderResourceView(texture_data->texture.Get(), nullptr,
-+                                                        texture_data->resource_view.ReleaseAndGetAddressOf()));
-+    }
-+
-+    if (texture_data->texture != nullptr && level < texture_data->mip_levels) {
-+        mContext->UpdateSubresource(texture_data->texture.Get(), level, nullptr, rgba32_buf, width * 4, 0);
-+    }
-+}
-+
- void GfxRenderingAPIDX11::SetSamplerParameters(int tile, bool linear_filter, uint32_t cms, uint32_t cmt) {
-     D3D11_SAMPLER_DESC sampler_desc;
-     ZeroMemory(&sampler_desc, sizeof(D3D11_SAMPLER_DESC));
-@@ -637,10 +665,21 @@ void GfxRenderingAPIDX11::SetCurrentPrimDepth(float depth) {
+ 
+         ThrowIfFailed(mDevice->CreateTexture2D(&texture_desc, nullptr, texture_data->texture.ReleaseAndGetAddressOf()));
+         ThrowIfFailed(mDevice->CreateShaderResourceView(texture_data->texture.Get(), nullptr,
+@@ -711,10 +705,21 @@ void GfxRenderingAPIDX11::SetCurrentPrimDepth(float depth) {
      }
  }
  
@@ -2643,7 +2556,7 @@ index b986332d..f202fe84 100644
  void GfxRenderingAPIDX11::SetViewport(int x, int y, int width, int height) {
      D3D11_VIEWPORT viewport;
      viewport.TopLeftX = x;
-@@ -669,9 +708,11 @@ void GfxRenderingAPIDX11::SetUseAlpha(bool use_alpha) {
+@@ -743,9 +748,11 @@ void GfxRenderingAPIDX11::SetUseAlpha(bool use_alpha) {
  
  void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, size_t buf_vbo_num_tris) {
  
@@ -2656,7 +2569,7 @@ index b986332d..f202fe84 100644
  
          mDepthStencilState.Reset();
  
-@@ -681,17 +722,20 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
+@@ -755,17 +762,20 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
          depth_stencil_desc.DepthEnable = mCurrentDepthTest || mCurrentDepthMask;
          depth_stencil_desc.DepthWriteMask =
              mCurrentDepthMask ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
@@ -2681,7 +2594,7 @@ index b986332d..f202fe84 100644
  
          mRasterizerState.Reset();
  
-@@ -699,7 +743,12 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
+@@ -773,7 +783,12 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
          ZeroMemory(&rasterizer_desc, sizeof(D3D11_RASTERIZER_DESC));
  
          rasterizer_desc.FillMode = D3D11_FILL_SOLID;
@@ -2695,7 +2608,7 @@ index b986332d..f202fe84 100644
          rasterizer_desc.FrontCounterClockwise = true;
          rasterizer_desc.DepthBias = 0;
          // SSDB = SlopeScaledDepthBias 120 leads to -2 at 240p which is the same as N64 mode which has very little
-@@ -719,7 +768,7 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
+@@ -793,7 +808,7 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
              default:
                  SSDB = -2;
          }
@@ -2704,7 +2617,7 @@ index b986332d..f202fe84 100644
          rasterizer_desc.DepthBiasClamp = 0.0f;
          rasterizer_desc.DepthClipEnable = false;
          rasterizer_desc.ScissorEnable = true;
-@@ -759,24 +808,57 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
+@@ -833,27 +848,57 @@ void GfxRenderingAPIDX11::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, siz
          }
      }
  
@@ -2730,8 +2643,8 @@ index b986332d..f202fe84 100644
 +        mCombinerUniformsDirty = false;
      }
  
--    // G_ZS_PRIM: upload prim_depth cbuffer when it changed
--    if (mPrimDepthDirty) {
+-    // G_ZS_PRIM and texture LOD: upload the cbuffer when either changed
+-    if (mPrimDepthDirty || mLodDirty) {
 +    // Lighting/texgen uniforms for the vertex shader
 +    if (mLightingUniformsDirty) {
 +        D3D11_MAPPED_SUBRESOURCE light_ms;
@@ -2755,18 +2668,20 @@ index b986332d..f202fe84 100644
 +    // G_ZS_PRIM / texture LOD: upload prim_depth+lod_max cbuffer when either changed
 +    if (mPrimDepthDirty || mLodMaxDirty) {
          mPerPrimDepthCbData.prim_depth = mCurrentPrimDepth;
-+        mPerPrimDepthCbData.lod_max = mCurrentMaxLod;
+         mPerPrimDepthCbData.lod_max = mCurrentMaxLod;
+-        memcpy(mPerPrimDepthCbData.lod_params, mCurrentLodParams, sizeof(mCurrentLodParams));
          D3D11_MAPPED_SUBRESOURCE ms;
          ZeroMemory(&ms, sizeof(D3D11_MAPPED_SUBRESOURCE));
          mContext->Map(mPerPrimDepthCb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &ms);
          memcpy(ms.pData, &mPerPrimDepthCbData, sizeof(PerPrimDepthCB));
          mContext->Unmap(mPerPrimDepthCb.Get(), 0);
          mPrimDepthDirty = false;
+-        mLodDirty = false;
 +        mLodMaxDirty = false;
      }
  
      // Set vertex buffer data
-@@ -824,6 +906,15 @@ void GfxRenderingAPIDX11::StartFrame() {
+@@ -911,6 +956,15 @@ void GfxRenderingAPIDX11::StartFrame() {
      ID3D11Buffer* buffers[3] = { mPerFrameCb.Get(), mPerDrawCb.Get(), mPerPrimDepthCb.Get() };
      mContext->PSSetConstantBuffers(0, 3, buffers);
  
@@ -2782,7 +2697,7 @@ index b986332d..f202fe84 100644
      mPerFrameCbData.noise_frame++;
      if (mPerFrameCbData.noise_frame > 150) {
          // No high values, as noise starts to look ugly
-@@ -1251,13 +1342,20 @@ static const char* prism_shader_item_to_str(uint32_t item, bool with_alpha, bool
+@@ -1338,13 +1392,20 @@ static const char* prism_shader_item_to_str(uint32_t item, bool with_alpha, bool
              case SHADER_1:
                  return with_alpha ? "float4(1.0, 1.0, 1.0, 1.0)" : "float3(1.0, 1.0, 1.0)";
              case SHADER_INPUT_1:
@@ -2807,18 +2722,7 @@ index b986332d..f202fe84 100644
              case SHADER_TEXEL0:
                  return first_cycle ? (with_alpha ? "texVal0" : "texVal0.rgb")
                                     : (with_alpha ? "texVal1" : "texVal1.rgb");
-@@ -1285,6 +1383,10 @@ static const char* prism_shader_item_to_str(uint32_t item, bool with_alpha, bool
-             case SHADER_NOISE:
-                 return with_alpha ? "float4(" RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ")"
-                                   : "float3(" RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ")";
-+            case SHADER_LOD_FRAC:
-+                return hint_single_element ? "lodFrac"
-+                                           : (with_alpha ? "float4(lodFrac, lodFrac, lodFrac, lodFrac)"
-+                                                         : "float3(lodFrac, lodFrac, lodFrac)");
-         }
-     } else {
-         switch (item) {
-@@ -1294,13 +1396,19 @@ static const char* prism_shader_item_to_str(uint32_t item, bool with_alpha, bool
+@@ -1385,13 +1446,19 @@ static const char* prism_shader_item_to_str(uint32_t item, bool with_alpha, bool
              case SHADER_1:
                  return "1.0";
              case SHADER_INPUT_1:
@@ -2842,20 +2746,18 @@ index b986332d..f202fe84 100644
              case SHADER_TEXEL0:
                  return first_cycle ? "texVal0.a" : "texVal1.a";
              case SHADER_TEXEL0A:
-@@ -1313,6 +1421,8 @@ static const char* prism_shader_item_to_str(uint32_t item, bool with_alpha, bool
-                 return "texel.a";
-             case SHADER_NOISE:
-                 return RAND_NOISE;
-+            case SHADER_LOD_FRAC:
-+                return "lodFrac";
-         }
-     }
- }
-@@ -1420,7 +1530,18 @@ std::string gfx_direct3d_common_build_shader(size_t& numFloats, const CCFeatures
-         { "o_invisible", cc_features.opt_invisible },
+@@ -1503,7 +1570,6 @@ std::string gfx_direct3d_common_build_shader(size_t& numFloats, const CCFeatures
+         { "SHADER_1", SHADER_1 },
+         { "SHADER_COMBINED", SHADER_COMBINED },
+         { "SHADER_NOISE", SHADER_NOISE },
+-        { "SHADER_LOD_FRAC", SHADER_LOD_FRAC },
+         { "o_c", M_ARRAY(cc_features.c, int, 2, 2, 4) },
+         { "o_alpha", cc_features.opt_alpha },
+         { "o_fog", cc_features.opt_fog },
+@@ -1515,7 +1581,17 @@ std::string gfx_direct3d_common_build_shader(size_t& numFloats, const CCFeatures
          { "o_grayscale", cc_features.opt_grayscale },
          { "o_prim_depth", cc_features.opt_prim_depth },
-+        { "o_mip_lod", cc_features.opt_mip_lod },
+         { "o_mip_lod", cc_features.opt_mip_lod },
 +        { "o_uses_lod", cc_features.opt_mip_lod || cc_features.uses_lod_frac ||
 +                            (cc_features.opt_tex_lod && cc_features.usedTextures[0] && cc_features.usedTextures[1]) },
 +        { "o_two_tile_lod", cc_features.opt_tex_lod && !cc_features.opt_mip_lod && cc_features.usedTextures[0] &&
@@ -2871,7 +2773,7 @@ index b986332d..f202fe84 100644
          { "o_blend", M_ARRAY(cc_features.used_blend, bool, 2) },
          { "o_clamp", M_ARRAY(cc_features.clamp, bool, 2, 2) },
 diff --git a/src/fast/backends/gfx_dxgi.cpp b/src/fast/backends/gfx_dxgi.cpp
-index 09c04da3..fc644160 100644
+index 60e9dadc..b61dc16a 100644
 --- a/src/fast/backends/gfx_dxgi.cpp
 +++ b/src/fast/backends/gfx_dxgi.cpp
 @@ -16,6 +16,7 @@
@@ -2883,10 +2785,10 @@ index 09c04da3..fc644160 100644
  #ifndef _LANGUAGE_C
  #define _LANGUAGE_C
 diff --git a/src/fast/backends/gfx_metal.cpp b/src/fast/backends/gfx_metal.cpp
-index 00eaedbc..e5312d30 100644
+index b5d0d4c2..b9b90554 100644
 --- a/src/fast/backends/gfx_metal.cpp
 +++ b/src/fast/backends/gfx_metal.cpp
-@@ -268,8 +268,10 @@ struct ShaderProgram* GfxRenderingAPIMetal::CreateAndLoadNewShader(uint64_t shad
+@@ -271,8 +271,10 @@ struct ShaderProgram* GfxRenderingAPIMetal::CreateAndLoadNewShader(uint64_t shad
      prg->usedTextures[3] = cc_features.used_masks[1];
      prg->usedTextures[4] = cc_features.used_blend[0];
      prg->usedTextures[5] = cc_features.used_blend[1];
@@ -2897,69 +2799,45 @@ index 00eaedbc..e5312d30 100644
  
      // Prepoluate pipeline state cache with program and available msaa levels
      for (int i = 0; i < ARRAY_COUNT(mMsaaNumQualityLevels); i++) {
-@@ -360,7 +362,7 @@ void GfxRenderingAPIMetal::UploadTexture(const uint8_t* rgba32_buf, uint32_t wid
- 
-     MTL::Texture* texture = texture_data->texture;
-     if (texture_data->texture == nullptr || texture_data->texture->width() != width ||
--        texture_data->texture->height() != height) {
-+        texture_data->texture->height() != height || texture_data->texture->mipmapLevelCount() != 1) {
-         if (texture_data->texture != nullptr)
-             texture_data->texture->release();
- 
-@@ -371,6 +373,42 @@ void GfxRenderingAPIMetal::UploadTexture(const uint8_t* rgba32_buf, uint32_t wid
+@@ -374,6 +376,7 @@ void GfxRenderingAPIMetal::UploadTexture(const uint8_t* rgba32_buf, uint32_t wid
      NS::UInteger bytes_per_row = bytes_per_pixel * width;
      texture->replaceRegion(region, 0, rgba32_buf, bytes_per_row);
      texture_data->texture = texture;
 +    texture_data->mip_levels = 1;
-+
-+    autorelease_pool->release();
-+}
-+
-+void GfxRenderingAPIMetal::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t width, uint32_t height, uint32_t level,
-+                                            uint32_t totalLevels) {
-+    if (width == 0 || height == 0) {
-+        return;
-+    }
-+
-+    TextureDataMetal* texture_data = &mTextures[mCurrentTextureIds[mCurrentTile]];
-+
-+    NS::AutoreleasePool* autorelease_pool = NS::AutoreleasePool::alloc()->init();
-+
-+    if (level == 0) {
-+        if (texture_data->texture == nullptr || texture_data->texture->width() != width ||
-+            texture_data->texture->height() != height || texture_data->texture->mipmapLevelCount() != totalLevels) {
-+            if (texture_data->texture != nullptr)
-+                texture_data->texture->release();
-+
-+            MTL::TextureDescriptor* texture_descriptor =
-+                MTL::TextureDescriptor::texture2DDescriptor(MTL::PixelFormatRGBA8Unorm, width, height, true);
-+            texture_descriptor->setArrayLength(1);
-+            texture_descriptor->setMipmapLevelCount(totalLevels);
-+            texture_descriptor->setSampleCount(1);
-+            texture_descriptor->setStorageMode(MTL::StorageModeShared);
-+            texture_data->texture = mDevice->newTexture(texture_descriptor);
-+        }
-+        texture_data->mip_levels = totalLevels;
-+    }
-+
-+    if (texture_data->texture != nullptr && level < texture_data->texture->mipmapLevelCount()) {
-+        MTL::Region region = MTL::Region::Make2D(0, 0, width, height);
-+        texture_data->texture->replaceRegion(region, level, rgba32_buf, 4 * width);
-+    }
  
      autorelease_pool->release();
  }
-@@ -393,6 +431,9 @@ void GfxRenderingAPIMetal::SetSamplerParameters(int tile, bool linear_filter, ui
+@@ -389,8 +392,6 @@ void GfxRenderingAPIMetal::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t
+     NS::AutoreleasePool* autorelease_pool = NS::AutoreleasePool::alloc()->init();
+ 
+     if (level == 0) {
+-        texture_data->mip_levels = totalLevels;
+-
+         if (texture_data->texture == nullptr || texture_data->texture->width() != width ||
+             texture_data->texture->height() != height || texture_data->texture->mipmapLevelCount() != totalLevels) {
+             if (texture_data->texture != nullptr)
+@@ -404,9 +405,10 @@ void GfxRenderingAPIMetal::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t
+             texture_descriptor->setStorageMode(MTL::StorageModeShared);
+             texture_data->texture = mDevice->newTexture(texture_descriptor);
+         }
++        texture_data->mip_levels = totalLevels;
+     }
+ 
+-    if (texture_data->texture != nullptr && level < texture_data->mip_levels) {
++    if (texture_data->texture != nullptr && level < texture_data->texture->mipmapLevelCount()) {
+         MTL::Region region = MTL::Region::Make2D(0, 0, width, height);
+         texture_data->texture->replaceRegion(region, level, rgba32_buf, 4 * width);
+     }
+@@ -432,6 +434,8 @@ void GfxRenderingAPIMetal::SetSamplerParameters(int tile, bool linear_filter, ui
                                            : MTL::SamplerMinMagFilterNearest;
      sampler_descriptor->setMinFilter(filter);
      sampler_descriptor->setMagFilter(filter);
 +    // Mip chains are sampled with explicit integer LODs (level()) in the shader;
 +    // Nearest picks the exact level. Harmless for single-level textures.
-+    sampler_descriptor->setMipFilter(MTL::SamplerMipFilterNearest);
+     sampler_descriptor->setMipFilter(MTL::SamplerMipFilterNearest);
      sampler_descriptor->setSAddressMode(gfx_cm_to_metal(cms));
      sampler_descriptor->setTAddressMode(gfx_cm_to_metal(cmt));
-     sampler_descriptor->setRAddressMode(MTL::SamplerAddressModeRepeat);
-@@ -413,10 +454,21 @@ void GfxRenderingAPIMetal::SetCurrentPrimDepth(float depth) {
+@@ -453,10 +457,21 @@ void GfxRenderingAPIMetal::SetCurrentPrimDepth(float depth) {
      }
  }
  
@@ -2981,7 +2859,7 @@ index 00eaedbc..e5312d30 100644
  void GfxRenderingAPIMetal::SetViewport(int x, int y, int width, int height) {
      FramebufferMetal& fb = mFramebuffers[mCurrentFramebuffer];
  
-@@ -454,14 +506,19 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
+@@ -494,14 +509,19 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
      auto& current_framebuffer = mFramebuffers[mCurrentFramebuffer];
  
      if (current_framebuffer.mLastDepthTest != mCurrentDepthTest ||
@@ -3003,7 +2881,7 @@ index 00eaedbc..e5312d30 100644
                                : MTL::CompareFunctionAlways);
  
          MTL::DepthStencilState* depth_stencil_state = mDevice->newDepthStencilState(depth_descriptor);
-@@ -474,7 +531,6 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
+@@ -514,7 +534,6 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
          current_framebuffer.mLastZmodeDecal = mCurrentZmodeDecal;
  
          current_framebuffer.mCommandEncoder->setTriangleFillMode(MTL::TriangleFillModeFill);
@@ -3011,7 +2889,7 @@ index 00eaedbc..e5312d30 100644
          current_framebuffer.mCommandEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
  
          // SSDB = SlopeScaledDepthBias 120 leads to -2 at 240p which is the same as N64 mode which has very little
-@@ -493,7 +549,8 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
+@@ -533,7 +552,8 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
              default:
                  SSDB = -2;
          }
@@ -3021,28 +2899,31 @@ index 00eaedbc..e5312d30 100644
      }
  
      MTL::Buffer* vertex_buffer = mVertexBufferPool[mCurrentVertexBufferPoolIndex];
-@@ -511,6 +568,13 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
+@@ -549,7 +569,13 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
+     if (!current_framebuffer.mHasBoundFragShader) {
+         current_framebuffer.mCommandEncoder->setFragmentBuffer(mFrameUniformBuffer, 0, 0);
          current_framebuffer.mHasBoundFragShader = true;
-     }
- 
+-        mLodDirty = true;
++    }
++
 +    // Lighting/texgen uniforms for the vertex shader. setVertexBytes is per-encoder
 +    // state, so re-send for every lit draw (encoders are recreated per frame).
 +    if (mShaderProgram->usedLighting) {
 +        current_framebuffer.mCommandEncoder->setVertexBytes(&mLightingUniforms, sizeof(LightingUniforms), 1);
 +        mLightingUniformsDirty = false;
-+    }
-+
+     }
+ 
      for (int i = 0; i < SHADER_MAX_TEXTURES; i++) {
-         if (mShaderProgram->usedTextures[i]) {
-             if (current_framebuffer.mLastBoundTextures[i] != mTextures[mCurrentTextureIds[i]].texture) {
-@@ -532,12 +596,57 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
+@@ -573,16 +599,57 @@ void GfxRenderingAPIMetal::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, si
          }
      }
  
--    if (textures_changed || mPrimDepthDirty) {
+-    if (textures_changed || mPrimDepthDirty || mLodDirty) {
 +    if (textures_changed || mPrimDepthDirty || mLodMaxDirty || mCombinerUniformsDirty) {
          mDrawUniforms.prim_depth = mCurrentPrimDepth;
-+        mDrawUniforms.lod_max = mCurrentMaxLod;
+-        mDrawUniforms.lod_params =
+-            simd::float4{ mCurrentLodParams[0], mCurrentLodParams[1], mCurrentLodParams[2], mCurrentLodParams[3] };
+         mDrawUniforms.lod_max = mCurrentMaxLod;
 +        for (int i = 0; i < 6; i++) {
 +            mDrawUniforms.inputs[i] =
 +                simd::float4{ mCombinerUniforms.inputs[i][0], mCombinerUniforms.inputs[i][1],
@@ -3072,6 +2953,7 @@ index 00eaedbc..e5312d30 100644
 +                                                 mCombinerUniforms.lod_params[2], mCombinerUniforms.lod_params[3] };
          current_framebuffer.mCommandEncoder->setFragmentBytes(&mDrawUniforms, sizeof(DrawUniforms), 1);
          mPrimDepthDirty = false;
+-        mLodDirty = false;
 +        mLodMaxDirty = false;
 +        mCombinerUniformsDirty = false;
      }
@@ -3094,7 +2976,7 @@ index 00eaedbc..e5312d30 100644
      if (current_framebuffer.mLastShaderProgram != mShaderProgram) {
          current_framebuffer.mLastShaderProgram = mShaderProgram;
  
-@@ -660,6 +769,7 @@ void GfxRenderingAPIMetal::EndFrame() {
+@@ -705,6 +772,7 @@ void GfxRenderingAPIMetal::EndFrame() {
          fb.mLastDepthTest = -1;
          fb.mLastDepthMask = -1;
          fb.mLastZmodeDecal = -1;
@@ -3102,7 +2984,15 @@ index 00eaedbc..e5312d30 100644
      }
  
      mFrameAutoreleasePool->release();
-@@ -965,6 +1075,7 @@ void GfxRenderingAPIMetal::ClearFramebuffer(bool color, bool depth) {
+@@ -931,7 +999,6 @@ void GfxRenderingAPIMetal::StartDrawToFramebuffer(int fb_id, float noise_scale)
+ 
+     mCurrentFramebuffer = fb_id;
+     mDrawnFramebuffers.insert(fb_id);
+-    mLodDirty = true;
+ 
+     if (fb.mRenderTarget && fb.mCommandBuffer == nullptr && fb.mCommandEncoder == nullptr &&
+         fb.mRenderPassDescriptor != nullptr) {
+@@ -1011,6 +1078,7 @@ void GfxRenderingAPIMetal::ClearFramebuffer(bool color, bool depth) {
      framebuffer.mLastDepthTest = -1;
      framebuffer.mLastDepthMask = -1;
      framebuffer.mLastZmodeDecal = -1;
@@ -3110,7 +3000,7 @@ index 00eaedbc..e5312d30 100644
  }
  
  void GfxRenderingAPIMetal::ResolveMSAAColorBuffer(int fb_id_target, int fb_id_source) {
-@@ -1176,6 +1287,7 @@ void GfxRenderingAPIMetal::CopyFramebuffer(int fb_dst_id, int fb_src_id, int src
+@@ -1222,6 +1290,7 @@ void GfxRenderingAPIMetal::CopyFramebuffer(int fb_dst_id, int fb_src_id, int src
      source_framebuffer.mLastDepthTest = -1;
      source_framebuffer.mLastDepthMask = -1;
      source_framebuffer.mLastZmodeDecal = -1;
@@ -3119,7 +3009,7 @@ index 00eaedbc..e5312d30 100644
  
  void GfxRenderingAPIMetal::ReadFramebufferToCPU(int fb_id, uint32_t width, uint32_t height, uint16_t* rgba16_buf) {
 diff --git a/src/fast/backends/gfx_metal_shader.cpp b/src/fast/backends/gfx_metal_shader.cpp
-index bbcaafda..484fa61f 100644
+index b733e3d5..484fa61f 100644
 --- a/src/fast/backends/gfx_metal_shader.cpp
 +++ b/src/fast/backends/gfx_metal_shader.cpp
 @@ -36,13 +36,20 @@ static const char* p_shader_item_to_str(uint32_t item, bool with_alpha, bool onl
@@ -3147,18 +3037,7 @@ index bbcaafda..484fa61f 100644
              case SHADER_TEXEL0:
                  return first_cycle ? (with_alpha ? "texVal0" : "texVal0.xyz")
                                     : (with_alpha ? "texVal1" : "texVal1.xyz");
-@@ -70,6 +77,10 @@ static const char* p_shader_item_to_str(uint32_t item, bool with_alpha, bool onl
-             case SHADER_NOISE:
-                 return with_alpha ? "float4(" RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ")"
-                                   : "float3(" RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ")";
-+            case SHADER_LOD_FRAC:
-+                return hint_single_element ? "lodFrac"
-+                                           : (with_alpha ? "float4(lodFrac, lodFrac, lodFrac, lodFrac)"
-+                                                         : "float3(lodFrac, lodFrac, lodFrac)");
-         }
-     } else {
-         switch (item) {
-@@ -78,13 +89,19 @@ static const char* p_shader_item_to_str(uint32_t item, bool with_alpha, bool onl
+@@ -82,13 +89,19 @@ static const char* p_shader_item_to_str(uint32_t item, bool with_alpha, bool onl
              case SHADER_1:
                  return "1.0";
              case SHADER_INPUT_1:
@@ -3182,20 +3061,18 @@ index bbcaafda..484fa61f 100644
              case SHADER_TEXEL0:
                  return first_cycle ? "texVal0.w" : "texVal1.w";
              case SHADER_TEXEL0A:
-@@ -97,6 +114,8 @@ static const char* p_shader_item_to_str(uint32_t item, bool with_alpha, bool onl
-                 return "texel.w";
-             case SHADER_NOISE:
-                 return RAND_NOISE;
-+            case SHADER_LOD_FRAC:
-+                return "lodFrac";
-         }
-     }
-     return "";
-@@ -235,7 +254,18 @@ MTL::VertexDescriptor* gfx_metal_build_shader(std::string& result, size_t& numFl
-         { "o_invisible", cc_features.opt_invisible },
+@@ -230,7 +243,6 @@ MTL::VertexDescriptor* gfx_metal_build_shader(std::string& result, size_t& numFl
+         { "SHADER_1", SHADER_1 },
+         { "SHADER_COMBINED", SHADER_COMBINED },
+         { "SHADER_NOISE", SHADER_NOISE },
+-        { "SHADER_LOD_FRAC", SHADER_LOD_FRAC },
+         { "FILTER_THREE_POINT", Fast::FILTER_THREE_POINT },
+         { "o_c", M_ARRAY(cc_features.c, int, 2, 2, 4) },
+         { "o_alpha", cc_features.opt_alpha },
+@@ -243,7 +255,17 @@ MTL::VertexDescriptor* gfx_metal_build_shader(std::string& result, size_t& numFl
          { "o_grayscale", cc_features.opt_grayscale },
          { "o_prim_depth", cc_features.opt_prim_depth },
-+        { "o_mip_lod", cc_features.opt_mip_lod },
+         { "o_mip_lod", cc_features.opt_mip_lod },
 +        { "o_uses_lod", cc_features.opt_mip_lod || cc_features.uses_lod_frac ||
 +                            (cc_features.opt_tex_lod && cc_features.usedTextures[0] && cc_features.usedTextures[1]) },
 +        { "o_two_tile_lod", cc_features.opt_tex_lod && !cc_features.opt_mip_lod && cc_features.usedTextures[0] &&
@@ -3211,10 +3088,10 @@ index bbcaafda..484fa61f 100644
          { "o_blend", M_ARRAY(cc_features.used_blend, bool, 2) },
          { "o_clamp", M_ARRAY(cc_features.clamp, bool, 2, 2) },
 diff --git a/src/fast/backends/gfx_opengl.cpp b/src/fast/backends/gfx_opengl.cpp
-index ad9b1dde..3b2272b7 100644
+index a7df7675..2fb24e1d 100644
 --- a/src/fast/backends/gfx_opengl.cpp
 +++ b/src/fast/backends/gfx_opengl.cpp
-@@ -63,6 +63,67 @@ void GfxRenderingAPIOGL::SetUniforms(ShaderProgram* prg) const {
+@@ -63,9 +63,66 @@ void GfxRenderingAPIOGL::SetUniforms(ShaderProgram* prg) const {
  
  void GfxRenderingAPIOGL::SetPerDrawUniforms() {
      glUniform1f(mCurrentShaderProgram->prim_depth_location, mCurrentPrimDepth);
@@ -3243,7 +3120,9 @@ index ad9b1dde..3b2272b7 100644
 +    if (mCurrentShaderProgram->palette_params_location >= 0) {
 +        glUniform4fv(mCurrentShaderProgram->palette_params_location, 2, &mCombinerUniforms.palette_params[0][0]);
 +    }
-+    if (mCurrentShaderProgram->lod_params_location >= 0) {
+     if (mCurrentShaderProgram->lod_params_location >= 0) {
+-        glUniform4fv(mCurrentShaderProgram->lod_params_location, 1, mCurrentLodParams);
+-        glUniform1f(mCurrentShaderProgram->lod_max_location, mCurrentMaxLod);
 +        glUniform4fv(mCurrentShaderProgram->lod_params_location, 1, mCombinerUniforms.lod_params);
 +    }
 +
@@ -3278,11 +3157,10 @@ index ad9b1dde..3b2272b7 100644
 +        if (mCurrentShaderProgram->texgen1_location >= 0) {
 +            glUniform4fv(mCurrentShaderProgram->texgen1_location, 1, mLightingUniforms.texgen[1]);
 +        }
-+    }
+     }
  
      if (mCurrentShaderProgram->usedTextures[0] || mCurrentShaderProgram->usedTextures[1]) {
-         GLint filtering[2] = { textures[mCurrentTextureIds[0]].filtering, textures[mCurrentTextureIds[1]].filtering };
-@@ -109,13 +170,20 @@ static const char* shader_item_to_str(uint32_t item, bool with_alpha, bool only_
+@@ -113,13 +170,20 @@ static const char* shader_item_to_str(uint32_t item, bool with_alpha, bool only_
              case SHADER_1:
                  return with_alpha ? "vec4(1.0, 1.0, 1.0, 1.0)" : "vec3(1.0, 1.0, 1.0)";
              case SHADER_INPUT_1:
@@ -3307,18 +3185,7 @@ index ad9b1dde..3b2272b7 100644
              case SHADER_TEXEL0:
                  return first_cycle ? (with_alpha ? "texVal0" : "texVal0.rgb")
                                     : (with_alpha ? "texVal1" : "texVal1.rgb");
-@@ -143,6 +211,10 @@ static const char* shader_item_to_str(uint32_t item, bool with_alpha, bool only_
-             case SHADER_NOISE:
-                 return with_alpha ? "vec4(" RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ")"
-                                   : "vec3(" RAND_NOISE ", " RAND_NOISE ", " RAND_NOISE ")";
-+            case SHADER_LOD_FRAC:
-+                return hint_single_element ? "lodFrac"
-+                                           : (with_alpha ? "vec4(lodFrac, lodFrac, lodFrac, lodFrac)"
-+                                                         : "vec3(lodFrac, lodFrac, lodFrac)");
-         }
-     } else {
-         switch (item) {
-@@ -151,13 +223,19 @@ static const char* shader_item_to_str(uint32_t item, bool with_alpha, bool only_
+@@ -159,13 +223,19 @@ static const char* shader_item_to_str(uint32_t item, bool with_alpha, bool only_
              case SHADER_1:
                  return "1.0";
              case SHADER_INPUT_1:
@@ -3342,20 +3209,10 @@ index ad9b1dde..3b2272b7 100644
              case SHADER_TEXEL0:
                  return first_cycle ? "texVal0.a" : "texVal1.a";
              case SHADER_TEXEL0A:
-@@ -170,6 +248,8 @@ static const char* shader_item_to_str(uint32_t item, bool with_alpha, bool only_
-                 return "texel.a";
-             case SHADER_NOISE:
-                 return RAND_NOISE;
-+            case SHADER_LOD_FRAC:
-+                return "lodFrac";
-         }
-     }
-     return "";
-@@ -250,11 +330,19 @@ std::string GfxRenderingAPIOGL::BuildFsShader(const CCFeatures& cc_features) {
-         { "o_invisible", cc_features.opt_invisible },
+@@ -261,11 +331,18 @@ std::string GfxRenderingAPIOGL::BuildFsShader(const CCFeatures& cc_features) {
          { "o_grayscale", cc_features.opt_grayscale },
          { "o_prim_depth", cc_features.opt_prim_depth },
-+        { "o_mip_lod", cc_features.opt_mip_lod },
+         { "o_mip_lod", cc_features.opt_mip_lod },
 +        { "o_uses_lod", cc_features.opt_mip_lod || cc_features.uses_lod_frac ||
 +                            (cc_features.opt_tex_lod && cc_features.usedTextures[0] && cc_features.usedTextures[1]) },
 +        { "o_two_tile_lod", cc_features.opt_tex_lod && !cc_features.opt_mip_lod && cc_features.usedTextures[0] &&
@@ -3371,7 +3228,15 @@ index ad9b1dde..3b2272b7 100644
          { "o_do_mix", M_ARRAY(cc_features.do_mix, bool, 2, 2) },
          { "o_do_single", M_ARRAY(cc_features.do_single, bool, 2, 2) },
          { "o_do_multiply", M_ARRAY(cc_features.do_multiply, bool, 2, 2) },
-@@ -350,6 +438,12 @@ static std::string BuildVsShader(const CCFeatures& cc_features) {
+@@ -289,7 +366,6 @@ std::string GfxRenderingAPIOGL::BuildFsShader(const CCFeatures& cc_features) {
+         { "SHADER_1", SHADER_1 },
+         { "SHADER_COMBINED", SHADER_COMBINED },
+         { "SHADER_NOISE", SHADER_NOISE },
+-        { "SHADER_LOD_FRAC", SHADER_LOD_FRAC },
+         { "o_three_point_filtering", mCurrentFilterMode == FILTER_THREE_POINT },
+         { "append_formula", (InvokeFunc)append_formula },
+ #ifdef __APPLE__
+@@ -362,6 +438,12 @@ static std::string BuildVsShader(const CCFeatures& cc_features) {
                                       { "o_grayscale", cc_features.opt_grayscale },
                                       { "o_alpha", cc_features.opt_alpha },
                                       { "o_inputs", cc_features.numInputs },
@@ -3384,7 +3249,7 @@ index ad9b1dde..3b2272b7 100644
                                       { "update_floats", (InvokeFunc)UpdateFloats },
  #ifdef __APPLE__
                                       { "GLSL_VERSION", "#version 410 core" },
-@@ -452,6 +546,10 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
+@@ -468,6 +550,10 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
      prg->attribSizes[cnt] = 4;
      ++cnt;
  
@@ -3395,7 +3260,7 @@ index ad9b1dde..3b2272b7 100644
      for (int i = 0; i < 2; i++) {
          if (cc_features.usedTextures[i]) {
              char name[32];
-@@ -459,38 +557,18 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
+@@ -475,38 +561,18 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
              prg->attribLocations[cnt] = glGetAttribLocation(shader_program, name);
              prg->attribSizes[cnt] = 2;
              ++cnt;
@@ -3439,7 +3304,7 @@ index ad9b1dde..3b2272b7 100644
      prg->openglProgramId = shader_program;
      prg->numInputs = cc_features.numInputs;
      prg->usedTextures[0] = cc_features.usedTextures[0];
-@@ -499,6 +577,7 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
+@@ -515,17 +581,36 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
      prg->usedTextures[3] = cc_features.used_masks[1];
      prg->usedTextures[4] = cc_features.used_blend[0];
      prg->usedTextures[5] = cc_features.used_blend[1];
@@ -3447,7 +3312,11 @@ index ad9b1dde..3b2272b7 100644
      prg->numFloats = numFloats;
      prg->numAttribs = cnt;
  
-@@ -508,6 +587,26 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
+     prg->frameCountLocation = glGetUniformLocation(shader_program, "frame_count");
+     prg->noiseScaleLocation = glGetUniformLocation(shader_program, "noise_scale");
+     prg->prim_depth_location = glGetUniformLocation(shader_program, "prim_depth");
+-    prg->lod_params_location = glGetUniformLocation(shader_program, "uLodParams");
+-    prg->lod_max_location = glGetUniformLocation(shader_program, "lod_max");
      prg->texture_width_location = glGetUniformLocation(shader_program, "texture_width");
      prg->texture_height_location = glGetUniformLocation(shader_program, "texture_height");
      prg->texture_filtering_location = glGetUniformLocation(shader_program, "texture_filtering");
@@ -3474,7 +3343,7 @@ index ad9b1dde..3b2272b7 100644
  
      LoadShader(prg);
  
-@@ -535,6 +634,10 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
+@@ -553,6 +638,10 @@ ShaderProgram* GfxRenderingAPIOGL::CreateAndLoadNewShader(uint64_t shader_id0, u
          GLint sampler_location = glGetUniformLocation(shader_program, "uTexBlend1");
          glUniform1i(sampler_location, 5);
      }
@@ -3485,47 +3354,35 @@ index ad9b1dde..3b2272b7 100644
  
      return prg;
  }
-@@ -579,8 +682,33 @@ void GfxRenderingAPIOGL::UploadTexture(const uint8_t* rgba32_buf, uint32_t width
-         return;
-     }
-     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba32_buf);
--    textures[mCurrentTextureIds[mCurrentTile]].width = width;
--    textures[mCurrentTextureIds[mCurrentTile]].height = height;
-+    TextureInfo& info = textures[mCurrentTextureIds[mCurrentTile]];
-+    info.width = width;
-+    info.height = height;
-+    if (info.mip_levels > 1) {
+@@ -601,7 +690,8 @@ void GfxRenderingAPIOGL::UploadTexture(const uint8_t* rgba32_buf, uint32_t width
+     info.width = width;
+     info.height = height;
+     if (info.mip_levels > 1) {
+-        // A recycled id that held a chain: sample only the base so the texture stays complete
 +        // Recycled texture id previously held a mip chain; restrict sampling to
 +        // the base level so the texture stays complete.
-+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
-+    }
-+    info.mip_levels = 1;
-+}
-+
-+void GfxRenderingAPIOGL::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t width, uint32_t height, uint32_t level,
-+                                          uint32_t totalLevels) {
-+    if (width == 0 || height == 0) {
-+        return;
-+    }
-+    glTexImage2D(GL_TEXTURE_2D, level, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba32_buf);
-+    if (level == 0) {
-+        TextureInfo& info = textures[mCurrentTextureIds[mCurrentTile]];
-+        info.width = width;
-+        info.height = height;
-+        info.mip_levels = totalLevels;
-+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)totalLevels - 1);
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+     }
+     info.mip_levels = 1;
+@@ -619,7 +709,8 @@ void GfxRenderingAPIOGL::UploadTextureMip(const uint8_t* rgba32_buf, uint32_t wi
+         info.height = height;
+         info.mip_levels = totalLevels;
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)totalLevels - 1);
+-        // SetSamplerParameters may not run again when the wrap and filter match its defaults
 +        // Make the min filter mip-aware immediately; SetSamplerParameters may not
 +        // run again when the wrap/filter state happens to match its defaults.
-+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
-+    }
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST_MIPMAP_NEAREST);
+     }
  }
- 
- #ifdef USE_OPENGLES
-@@ -607,7 +735,14 @@ void GfxRenderingAPIOGL::SetSamplerParameters(int tile, bool linear_filter, uint
+@@ -648,11 +739,13 @@ void GfxRenderingAPIOGL::SetSamplerParameters(int tile, bool linear_filter, uint
          glActiveTexture(GL_TEXTURE0 + tile);
      }
      const GLint filter = linear_filter && mCurrentFilterMode == FILTER_LINEAR ? GL_LINEAR : GL_NEAREST;
--    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+-    const TextureInfo& info = textures[mCurrentTextureIds[tile]];
+-    GLint minFilter = filter;
+-    if (info.mip_levels > 1) {
+-        minFilter = filter == GL_LINEAR ? GL_LINEAR_MIPMAP_NEAREST : GL_NEAREST_MIPMAP_NEAREST;
+-    }
 +    // Mip chains are sampled with explicit integer LODs (textureLod) in the shader;
 +    // MIPMAP_NEAREST picks the exact level while still filtering within it.
 +    const bool hasMips = textures[mCurrentTextureIds[tile]].mip_levels > 1;
@@ -3533,11 +3390,10 @@ index ad9b1dde..3b2272b7 100644
 +        hasMips ? (linear_filter && mCurrentFilterMode != FILTER_NONE ? GL_LINEAR_MIPMAP_NEAREST
 +                                                                      : GL_NEAREST_MIPMAP_NEAREST)
 +                : filter;
-+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
      textures[mCurrentTextureIds[tile]].filtering = !linear_filter ? FILTER_LINEAR : FILTER_THREE_POINT;
-     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, gfx_cm_to_opengl(cms));
-@@ -630,6 +765,10 @@ void GfxRenderingAPIOGL::SetZmodeDecal(bool zmode_decal) {
+@@ -676,6 +769,10 @@ void GfxRenderingAPIOGL::SetZmodeDecal(bool zmode_decal) {
      mCurrentZmodeDecal = zmode_decal;
  }
  
@@ -3548,7 +3404,7 @@ index ad9b1dde..3b2272b7 100644
  void GfxRenderingAPIOGL::SetViewport(int x, int y, int width, int height) {
      glViewport(x, y, width, height);
  }
-@@ -651,14 +790,35 @@ void GfxRenderingAPIOGL::SetUseAlpha(bool use_alpha) {
+@@ -697,14 +794,35 @@ void GfxRenderingAPIOGL::SetUseAlpha(bool use_alpha) {
  }
  
  void GfxRenderingAPIOGL::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, size_t buf_vbo_num_tris) {
@@ -3586,7 +3442,7 @@ index ad9b1dde..3b2272b7 100644
          } else {
              glDisable(GL_DEPTH_TEST);
          }
-@@ -666,7 +826,7 @@ void GfxRenderingAPIOGL::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, size
+@@ -712,7 +830,7 @@ void GfxRenderingAPIOGL::DrawTriangles(float buf_vbo[], size_t buf_vbo_len, size
  
      if (mCurrentZmodeDecal != mLastZmodeDecal) {
          mLastZmodeDecal = mCurrentZmodeDecal;
@@ -6521,7 +6377,7 @@ index 00000000..e63fc5f4
 +}
 +#endif
 diff --git a/src/fast/interpreter.cpp b/src/fast/interpreter.cpp
-index 730b6f25..b0736285 100644
+index 34d8ce96..89bd7256 100644
 --- a/src/fast/interpreter.cpp
 +++ b/src/fast/interpreter.cpp
 @@ -1,5 +1,9 @@
@@ -6534,6 +6390,21 @@ index 730b6f25..b0736285 100644
  #include <math.h>
  #include <stdint.h>
  #include <stdlib.h>
+@@ -52,11 +56,11 @@ std::stack<std::string> currentDir;
+ #define SUPPORT_CHECK(x) assert(x)
+ 
+ // SCALE_M_N: upscale/downscale M-bit integer to N-bit
+-#define SCALE_5_8(VAL_) (((VAL_) * 0xFF) / 0x1F)
++#define SCALE_5_8(VAL_) (((VAL_)*0xFF) / 0x1F)
+ #define SCALE_8_5(VAL_) ((((VAL_) + 4) * 0x1F) / 0xFF)
+-#define SCALE_4_8(VAL_) ((VAL_) * 0x11)
++#define SCALE_4_8(VAL_) ((VAL_)*0x11)
+ #define SCALE_8_4(VAL_) ((VAL_) / 0x11)
+-#define SCALE_3_8(VAL_) ((VAL_) * 0x24)
++#define SCALE_3_8(VAL_) ((VAL_)*0x24)
+ #define SCALE_8_3(VAL_) ((VAL_) / 0x24)
+ 
+ // Based off the current set native dimensions or active framebuffer
 @@ -117,6 +121,8 @@ Interpreter::Interpreter() {
      mRsp = new RSP();
      mRdp = new RDP();
@@ -6576,7 +6447,7 @@ index 730b6f25..b0736285 100644
 +    }
 +    if (mMtxCurrentValid && slot == mMtxHistoryCurrent) {
 +        mMtxCurrentValid = false;
-+    }
+     }
 +    // A new entry at this slot invalidates any palette mapping that pointed here
 +    if (mBatchSlotForHistory[slot] >= 0) {
 +        Flush();
@@ -6691,7 +6562,7 @@ index 730b6f25..b0736285 100644
 +                u.inputs[j][3] = color->a / 255.0f;
 +            }
 +        }
-     }
++    }
 +
 +    mRapi->SetCombinerUniforms(u);
  }
@@ -6705,11 +6576,15 @@ index 730b6f25..b0736285 100644
      for (uint32_t i = 0; i < 2 && (i == 0 || is2Cyc); i++) {
          uint32_t rgbA = (key.combine_mode >> (i * 28)) & 0xf;
          uint32_t rgbB = (key.combine_mode >> (i * 28 + 4)) & 0xf;
-@@ -338,18 +488,34 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
-                     case G_CCMUX_NOISE:
+@@ -339,15 +489,20 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                          val = SHADER_NOISE;
                          break;
-+                    case G_CCMUX_LOD_FRACTION:
+                     case G_CCMUX_LOD_FRACTION:
+-                        if (key.options & SHADER_OPT(MIP_LOD)) {
+-                            val = SHADER_LOD_FRAC;
+-                            break;
+-                        }
+-                        [[fallthrough]];
 +                        // With G_TL_LOD the fragment shader computes the real
 +                        // per-pixel LOD fraction; otherwise the RDP register
 +                        // reads as 1.0 (matching the previous CPU behavior).
@@ -6727,9 +6602,8 @@ index 730b6f25..b0736285 100644
 -                    case G_CCMUX_SHADE:
                      case G_CCMUX_ENVIRONMENT:
                      case G_CCMUX_ENV_ALPHA:
--                    case G_CCMUX_LOD_FRACTION:
                      case G_CCMUX_KEY_CENTER:
-                     case G_CCMUX_KEY_SCALE:
+@@ -355,6 +510,12 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                      case G_CCMUX_CONVERT_K4:
                      case G_CCMUX_CONVERT_K5:
                          if (inputNumber[c[i][0][j]] == 0) {
@@ -6742,10 +6616,14 @@ index 730b6f25..b0736285 100644
                              shaderInputMapping[0][nextInputNumber - 1] = c[i][0][j];
                              inputNumber[c[i][0][j]] = nextInputNumber++;
                          }
-@@ -399,8 +565,15 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -404,12 +565,15 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                              val = SHADER_COMBINED;
                              break;
                          }
+-                        if (key.options & SHADER_OPT(MIP_LOD)) {
+-                            val = SHADER_LOD_FRAC;
+-                            break;
+-                        }
 -                        c[i][1][j] = G_CCMUX_LOD_FRACTION;
 -                        [[fallthrough]]; // for G_ACMUX_LOD_FRACTION
 +                        // LOD_FRACTION in the C slot: computed in the fragment
@@ -6760,7 +6638,7 @@ index 730b6f25..b0736285 100644
                      case G_ACMUX_1:
                          // case G_ACMUX_PRIM_LOD_FRAC: same numerical value
                          if (j != 2) {
-@@ -409,9 +582,11 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -418,9 +582,11 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                          }
                          [[fallthrough]]; // for G_ACMUX_PRIM_LOD_FRAC
                      case G_ACMUX_PRIMITIVE:
@@ -6773,16 +6651,17 @@ index 730b6f25..b0736285 100644
                              shaderInputMapping[1][nextInputNumber - 1] = c[i][1][j];
                              inputNumber[c[i][1][j]] = nextInputNumber++;
                          }
-@@ -422,10 +597,18 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -431,14 +597,18 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
              }
          }
      }
+-    if (key.options & SHADER_OPT(MIP_LOD)) {
 +    // In MIP_LOD mode TEXEL1 samples the next mip level of texture 0, so the
 +    // second texture slot is never bound.
 +    if ((key.options & SHADER_OPT(MIP_LOD)) && usedTextures[1]) {
-+        usedTextures[0] = true;
-+        usedTextures[1] = false;
-+    }
+         usedTextures[0] = true;
+         usedTextures[1] = false;
+     }
 +
      comb->shader_id0 = shaderId0;
      comb->shader_id1 = shaderId1;
@@ -6792,7 +6671,7 @@ index 730b6f25..b0736285 100644
      // comb->prg = gfx_lookup_or_create_mShaderProgram(shader_id0, shader_id1);
      memcpy(comb->shader_input_mapping, shaderInputMapping, sizeof(shaderInputMapping));
  }
-@@ -444,15 +627,67 @@ ColorCombiner* Interpreter::LookupOrCreateColorCombiner(const ColorCombinerKey&
+@@ -457,24 +627,67 @@ ColorCombiner* Interpreter::LookupOrCreateColorCombiner(const ColorCombinerKey&
      return &mPrevCombiner->second;
  }
  
@@ -6814,13 +6693,19 @@ index 730b6f25..b0736285 100644
 +        }
      }
 +    return h;
-+}
-+
+ }
+ 
+-void Interpreter::SetMipmapsEnabled(bool enabled) {
+-    if (mMipmapsEnabled == enabled) {
+-        return;
 +uint32_t Interpreter::AcquirePaletteTexture() {
 +    if (mRdp->palette_texture_dirty) {
 +        mCurrentPaletteHash = HashTlutContent(mRdp);
 +        mRdp->palette_texture_dirty = false;
-+    }
+     }
+-    mMipmapsEnabled = enabled;
+-    mTileState++;
+-    TextureCacheClear();
 +
 +    auto it = mPaletteSlotByHash.find(mCurrentPaletteHash);
 +    if (it != mPaletteSlotByHash.end()) {
@@ -6866,7 +6751,25 @@ index 730b6f25..b0736285 100644
  std::shared_ptr<Ship::IResource> Interpreter::ResolveResourceCached(const char* path) {
      if (path == nullptr) {
          return nullptr;
-@@ -567,6 +802,25 @@ void Interpreter::TextureCacheDelete(const uint8_t* origAddr) {
+@@ -510,8 +723,17 @@ void Interpreter::TextureCacheClear() {
+     std::fill(std::begin(mRenderingState.mTextures), std::end(mRenderingState.mTextures), nullptr);
+ }
+ 
++void Interpreter::SetResolvedResourceCacheEnabled(bool enabled) {
++    mResolvedResourceCacheEnabled = enabled;
++    if (!enabled) {
++        mResolvedResourceCache.clear();
++    }
++}
++
+ void Interpreter::ShaderCacheClear() {
++    Flush();
+     mColorCombinerPool.clear();
++    mPendingCombiner = nullptr;
+     mPrevCombiner = mColorCombinerPool.end();
+     mRenderingState.mShaderProgram = nullptr;
+     mRapi->ClearShaderCache();
+@@ -592,6 +814,25 @@ void Interpreter::TextureCacheDelete(const uint8_t* origAddr) {
      }
  }
  
@@ -6892,70 +6795,7 @@ index 730b6f25..b0736285 100644
  // Pick the per-line byte width for texture decode. Prefer the DRAM stride from
  // loaded_texture when it looks like real per-line info (differs from total size).
  // Fall back to the TMEM tile stride when loaded sizes match total (LoadBlock with
-@@ -670,7 +924,7 @@ void Interpreter::ImportTextureRgba16(int tile, bool importReplacement) {
-         }
-     }
- 
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureRgba32(int tile, bool importReplacement) {
-@@ -737,7 +991,7 @@ void Interpreter::ImportTextureRgba32(int tile, bool importReplacement) {
-             i++;
-         }
-     }
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureIA4(int tile, bool importReplacement) {
-@@ -782,7 +1036,7 @@ void Interpreter::ImportTextureIA4(int tile, bool importReplacement) {
-         }
-     }
- 
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureIA8(int tile, bool importReplacement) {
-@@ -824,7 +1078,7 @@ void Interpreter::ImportTextureIA8(int tile, bool importReplacement) {
-         }
-     }
- 
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureIA16(int tile, bool importReplacement) {
-@@ -874,7 +1128,7 @@ void Interpreter::ImportTextureIA16(int tile, bool importReplacement) {
-         }
-     }
- 
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureI4(int tile, bool importReplacement) {
-@@ -926,7 +1180,7 @@ void Interpreter::ImportTextureI4(int tile, bool importReplacement) {
-         }
-     }
- 
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureI8(int tile, bool importReplacement) {
-@@ -966,7 +1220,7 @@ void Interpreter::ImportTextureI8(int tile, bool importReplacement) {
-         }
-     }
- 
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
-@@ -987,13 +1241,16 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
+@@ -1012,13 +1253,16 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
      uint32_t lineSizeBytes = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].line_size_bytes;
      uint32_t palIdx = mRdp->texture_tile[tile].palette; // 0-15
  
@@ -6977,7 +6817,7 @@ index 730b6f25..b0736285 100644
  
      uint32_t baseLineSizeBytes = GetEffectiveLineSize(lineSizeBytes, fullImageLineSizeBytes, sizeBytes,
                                                        mRdp->texture_tile[tile].line_size_bytes);
-@@ -1042,6 +1299,15 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
+@@ -1067,6 +1311,15 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
              uint32_t srcPixelIdx = y * (fullImageLineSizeBytes * 2) + x;
              uint8_t byte = addr[srcPixelIdx / 2];
              uint8_t idx = (byte >> (4 - (srcPixelIdx % 2) * 4)) & 0xf;
@@ -6993,16 +6833,7 @@ index 730b6f25..b0736285 100644
              uint16_t col16 = (palette[idx * 2] << 8) | palette[idx * 2 + 1]; // Big endian load
              uint8_t a = col16 & 1;
              uint8_t r = col16 >> 11;
-@@ -1055,7 +1321,7 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
-         }
-     }
- 
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
- }
- 
- void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
-@@ -1075,7 +1341,8 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
+@@ -1100,7 +1353,8 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
          mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].full_image_line_size_bytes;
      uint32_t lineSizeBytes = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].line_size_bytes;
  
@@ -7012,7 +6843,7 @@ index 730b6f25..b0736285 100644
          SPDLOG_WARN("CI8: null palette (pal0={}, pal1={})", static_cast<const void*>(mRdp->palettes[0]),
                      static_cast<const void*>(mRdp->palettes[1]));
          return;
-@@ -1084,6 +1351,14 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
+@@ -1109,6 +1363,14 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
      for (uint32_t i = 0, j = 0; i < sizeBytes; j += fullImageLineSizeBytes - lineSizeBytes) {
          for (uint32_t k = 0; k < lineSizeBytes; i++, k++, j++) {
              uint8_t idx = addr[j];
@@ -7027,32 +6858,41 @@ index 730b6f25..b0736285 100644
              uint16_t col16 = (mRdp->palettes[idx / 128][(idx % 128) * 2] << 8) |
                               mRdp->palettes[idx / 128][(idx % 128) * 2 + 1]; // Big endian load
              uint8_t a = col16 & 1;
-@@ -1132,7 +1407,7 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
-         height = tile_h;
+@@ -1174,7 +1436,7 @@ void Interpreter::ImportTextureImg(int tile, bool importReplacement) {
+ 
+     uint16_t width = metadata->width;
+     uint16_t height = metadata->height;
+-    UploadBaseTexture(addr, width, height);
++    mRapi->UploadTexture(addr, width, height);
+ }
+ 
+ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
+@@ -1221,7 +1483,7 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
+ 
+     if (resultNewLineSize == 4 * width && resultNewHeight == height) {
+         // Can use the texture directly since it has the correct dimensions
+-        UploadBaseTexture(addr, width, height);
++        mRapi->UploadTexture(addr, width, height);
+         return;
      }
  
--    mRapi->UploadTexture(mTexUploadBuffer, width, height);
-+    UploadBaseTexture(mTexUploadBuffer, width, height);
+@@ -1269,10 +1531,11 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
+             uploadHeight = resultNewHeight;
+         }
+     }
+-    UploadBaseTexture(mTexUploadBuffer, uploadWidth, uploadHeight);
++    mRapi->UploadTexture(mTexUploadBuffer, uploadWidth, uploadHeight);
  }
  
- void Interpreter::ImportTextureImg(int tile, bool importReplacement) {
-@@ -1247,6 +1522,299 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
-     mRapi->UploadTexture(mTexUploadBuffer, uploadWidth, uploadHeight);
- }
- 
-+const RDP::TmemLoadEntry* Interpreter::FindTmemLoad(uint16_t tmemWord) const {
+ const RDP::TmemLoadEntry* Interpreter::FindTmemLoad(uint16_t tmemWord) const {
 +    // Scan newest-first so overlapping loads resolve to the most recent one
-+    for (size_t k = 0; k < RDP::TMEM_JOURNAL_SIZE; k++) {
-+        size_t idx = (mRdp->tmem_load_head + RDP::TMEM_JOURNAL_SIZE - 1 - k) % RDP::TMEM_JOURNAL_SIZE;
-+        const RDP::TmemLoadEntry& entry = mRdp->tmem_loads[idx];
-+        if (entry.dram_addr != nullptr && tmemWord >= entry.tmem_word &&
-+            tmemWord < (uint32_t)entry.tmem_word + entry.size_words) {
-+            return &entry;
-+        }
-+    }
-+    return nullptr;
-+}
-+
+     for (size_t k = 0; k < RDP::TMEM_JOURNAL_SIZE; k++) {
+         size_t idx = (mRdp->tmem_load_head + RDP::TMEM_JOURNAL_SIZE - 1 - k) % RDP::TMEM_JOURNAL_SIZE;
+         const RDP::TmemLoadEntry& entry = mRdp->tmem_loads[idx];
+@@ -1284,74 +1547,96 @@ const RDP::TmemLoadEntry* Interpreter::FindTmemLoad(uint16_t tmemWord) const {
+     return nullptr;
+ }
+ 
 +static uint32_t TileWidthPx(const RDP* rdp, uint32_t tile) {
 +    return (uint32_t)(int32_t)((rdp->texture_tile[tile].lrs - rdp->texture_tile[tile].uls + 4) / 4);
 +}
@@ -7063,18 +6903,23 @@ index 730b6f25..b0736285 100644
 +
 +// Detect a usable mip pyramid starting at baseTile. Returns the number of extra
 +// levels beyond the base that can be decoded and uploaded (0 = no mipmapping).
-+uint8_t Interpreter::DetectMipChain(uint32_t baseTile) const {
+ uint8_t Interpreter::DetectMipChain(uint32_t baseTile) const {
+-    // G_TL_LOD is in the high othermode word
+-    if (!mMipmapsEnabled || !mRapi->SupportsMipmaps() || (mRdp->other_mode_h & G_TL_LOD) == 0) {
 +    if ((mRdp->other_mode_l & G_TL_LOD) == 0) {
-+        return 0;
-+    }
-+    if ((mRdp->other_mode_h & (3U << G_MDSFT_CYCLETYPE)) != G_CYC_2CYCLE) {
-+        return 0;
-+    }
+         return 0;
+     }
+     if ((mRdp->other_mode_h & (3U << G_MDSFT_CYCLETYPE)) != G_CYC_2CYCLE) {
+         return 0;
+     }
+-    if (mRsp->texture_level == 0) {
 +    if (mRsp->texture_level == 0 || baseTile >= 8) {
-+        return 0;
-+    }
-+
-+    const auto& base = mRdp->texture_tile[baseTile];
+         return 0;
+     }
+ 
+     const auto& base = mRdp->texture_tile[baseTile];
+-    const uint32_t baseW = GetTileSizeFromCoordinates(base.uls, base.lrs);
+-    const uint32_t baseH = GetTileSizeFromCoordinates(base.ult, base.lrt);
 +    const auto& loaded = mRdp->loaded_texture[base.tmem_index];
 +    // Raw/IMG-flagged and scaled (HD replacement) textures don't follow N64 TMEM
 +    // layout, so mip levels can't be located by TMEM offsets.
@@ -7087,90 +6932,108 @@ index 730b6f25..b0736285 100644
 +
 +    const uint32_t baseW = TileWidthPx(mRdp, baseTile);
 +    const uint32_t baseH = TileHeightPx(mRdp, baseTile);
-+    if (baseW == 0 || baseH == 0) {
-+        return 0;
-+    }
+     if (baseW == 0 || baseH == 0) {
+         return 0;
+     }
 +
-+    const RDP::TmemLoadEntry* baseEntry = FindTmemLoad(base.tmem);
+     const RDP::TmemLoadEntry* baseEntry = FindTmemLoad(base.tmem);
+-    if (baseEntry == nullptr || baseEntry->replaced) {
 +    if (baseEntry == nullptr) {
-+        return 0;
-+    }
-+
+         return 0;
+     }
+ 
+-    // Upper tiles' sizes are often stale, so each level is half the one before
 +    // Upper mip tiles often have stale/unset size registers (the RDP derives
 +    // their coordinates by shifting), so dimensions are derived by halving the
 +    // base tile; the tile's line stride and the TMEM journal validate the chain.
-+    uint8_t levels = 0;
-+    uint32_t prevLine = base.line_size_bytes;
-+    uint32_t w = baseW;
-+    uint32_t h = baseH;
+     uint8_t levels = 0;
+     uint32_t prevLine = base.line_size_bytes;
+-    uint16_t prevTmem = base.tmem;
+     uint32_t w = baseW;
+     uint32_t h = baseH;
 +    uint16_t prevTmem = base.tmem;
-+    for (uint32_t l = 1; l <= mRsp->texture_level && baseTile + l < 8; l++) {
-+        const auto& t = mRdp->texture_tile[baseTile + l];
-+        if (t.fmt != base.fmt || t.siz != base.siz || t.line_size_bytes == 0) {
-+            break;
-+        }
+     for (uint32_t l = 1; l <= mRsp->texture_level && baseTile + l < 8; l++) {
+         const auto& t = mRdp->texture_tile[baseTile + l];
+         if (t.fmt != base.fmt || t.siz != base.siz || t.line_size_bytes == 0) {
+             break;
+         }
+-        // Two tiles on the same data are two textures, not a chain
 +        // Real pyramids place each level at a strictly higher TMEM address.
 +        // Multi-tile effects (e.g. Paper Mario's sprite shading) alias the SAME
 +        // data with a second tile at the same address / different palette —
 +        // those are two independent texels, not mip levels.
-+        if (t.tmem <= prevTmem) {
-+            break;
-+        }
-+        if (base.fmt == G_IM_FMT_CI && t.palette != base.palette) {
-+            break;
-+        }
+         if (t.tmem <= prevTmem) {
+             break;
+         }
+         if (base.fmt == G_IM_FMT_CI && t.palette != base.palette) {
+             break;
+         }
+-        w = std::max(w >> 1, 1u);
+-        h = std::max(h >> 1, 1u);
+-        // Banjo-Kazooie's small levels share one line, side by side in a strip
+-        const bool halvedLine = t.line_size_bytes <= std::max(prevLine / 2, 8u);
+-        const bool stripLevel = t.line_size_bytes == prevLine && GetTileSizeFromCoordinates(t.uls, t.lrs) == w &&
+-                                GetTileSizeFromCoordinates(t.ult, t.lrt) == h;
+-        if (!halvedLine && !stripLevel) {
 +        // A real mip level's line is at most half the previous one (min one
 +        // 64-bit word); equal-size tiles are separate textures, not a pyramid.
 +        if (t.line_size_bytes > std::max(prevLine / 2, 8u)) {
-+            break;
-+        }
+             break;
+         }
 +        w = std::max(w >> 1, 1u);
 +        h = std::max(h >> 1, 1u);
-+        const RDP::TmemLoadEntry* entry = FindTmemLoad(t.tmem);
+         const RDP::TmemLoadEntry* entry = FindTmemLoad(t.tmem);
+-        if (entry == nullptr || !entry->linear || entry->replaced) {
 +        if (entry == nullptr || !entry->linear) {
-+            break;
-+        }
+             break;
+         }
+-        // Within 8 KB of the base, or loaded on its own into this tile; a stale tile points elsewhere
+-        const bool ownLoad = entry->tmem_word == t.tmem && entry != baseEntry;
 +        // A genuine pyramid lives in one DRAM raster: every level's data must
 +        // sit shortly after the base level's. This rejects stale tile state
 +        // (e.g. a leftover LOD tile pointing at some other texture's load).
-+        const uint8_t* levelAddr = entry->dram_addr + ((uint32_t)t.tmem - entry->tmem_word) * 8;
+         const uint8_t* levelAddr = entry->dram_addr + ((uint32_t)t.tmem - entry->tmem_word) * 8;
+-        if (!ownLoad && (levelAddr < baseEntry->dram_addr || levelAddr > baseEntry->dram_addr + 8192)) {
 +        if (levelAddr < baseEntry->dram_addr || levelAddr > baseEntry->dram_addr + 8192) {
-+            break;
-+        }
+             break;
+         }
+-        const uint32_t strideBytes = t.line_size_bytes * (t.siz == G_IM_SIZ_32b ? 2u : 1u);
+-        const uint32_t offsetBytes = ((uint32_t)t.tmem - entry->tmem_word) * 8;
 +        // The level's data must fit inside the recorded load
 +        uint32_t strideBytes = t.line_size_bytes * (t.siz == G_IM_SIZ_32b ? 2u : 1u);
 +        uint32_t offsetBytes = ((uint32_t)t.tmem - entry->tmem_word) * 8;
-+        if (offsetBytes + strideBytes * h > (uint32_t)entry->size_words * 8) {
-+            break;
-+        }
-+        levels++;
-+        prevLine = t.line_size_bytes;
-+        prevTmem = t.tmem;
-+    }
-+    return levels;
-+}
-+
+         if (offsetBytes + strideBytes * h > (uint32_t)entry->size_words * 8) {
+             break;
+         }
+-        if (offsetBytes + strideBytes * h > entry->data_bytes) {
+-            return 0;
+-        }
+         levels++;
+         prevLine = t.line_size_bytes;
+         prevTmem = t.tmem;
+@@ -1359,7 +1644,10 @@ uint8_t Interpreter::DetectMipChain(uint32_t baseTile) const {
+     return levels;
+ }
+ 
+-static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uint32_t strideBytes, uint32_t width,
 +// Decode one tile-shaped block of N64 texel data into RGBA32. Rows are
 +// strideBytes apart in src (TMEM line stride; LoadBlock data is packed at the
 +// same stride). Returns false for unsupported formats.
 +static bool DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uint32_t strideBytes, uint32_t width,
-+                               uint32_t height, const uint8_t* const palettes[2], uint8_t paletteIndex, uint8_t* dst) {
-+    uint32_t i = 0;
-+    if (fmt == G_IM_FMT_RGBA && siz == G_IM_SIZ_16b) {
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
-+                uint16_t col16 = (row[2 * x] << 8) | row[2 * x + 1];
-+                dst[4 * i + 0] = SCALE_5_8(col16 >> 11);
-+                dst[4 * i + 1] = SCALE_5_8((col16 >> 6) & 0x1f);
-+                dst[4 * i + 2] = SCALE_5_8((col16 >> 1) & 0x1f);
-+                dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
-+            }
-+        }
+                                uint32_t height, const uint8_t* const palettes[2], uint8_t paletteIndex, uint8_t* dst) {
+     uint32_t i = 0;
+     if (fmt == G_IM_FMT_RGBA && siz == G_IM_SIZ_16b) {
+@@ -1373,14 +1661,19 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+                 dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
+             }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_RGBA && siz == G_IM_SIZ_32b) {
-+        for (uint32_t y = 0; y < height; y++) {
+     }
+     if (fmt == G_IM_FMT_RGBA && siz == G_IM_SIZ_32b) {
+         for (uint32_t y = 0; y < height; y++) {
+-            memcpy(dst + 4 * i, src + y * strideBytes, width * 4);
+-            i += width;
 +            const uint8_t* row = src + y * strideBytes;
 +            for (uint32_t x = 0; x < width; x++, i++) {
 +                dst[4 * i + 0] = row[4 * x + 0];
@@ -7178,124 +7041,152 @@ index 730b6f25..b0736285 100644
 +                dst[4 * i + 2] = row[4 * x + 2];
 +                dst[4 * i + 3] = row[4 * x + 3];
 +            }
-+        }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_4b) {
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
-+                uint8_t part = (row[x / 2] >> (4 - (x % 2) * 4)) & 0xf;
-+                uint8_t intensity = SCALE_3_8(part >> 1);
-+                dst[4 * i + 0] = intensity;
-+                dst[4 * i + 1] = intensity;
-+                dst[4 * i + 2] = intensity;
-+                dst[4 * i + 3] = (part & 1) ? 255 : 0;
-+            }
-+        }
+     }
+     if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_4b) {
+         for (uint32_t y = 0; y < height; y++) {
+@@ -1394,7 +1687,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+                 dst[4 * i + 3] = (part & 1) ? 255 : 0;
+             }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_8b) {
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
-+                uint8_t intensity = SCALE_4_8(row[x] >> 4);
-+                dst[4 * i + 0] = intensity;
-+                dst[4 * i + 1] = intensity;
-+                dst[4 * i + 2] = intensity;
-+                dst[4 * i + 3] = SCALE_4_8(row[x] & 0xf);
-+            }
-+        }
+     }
+     if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_8b) {
+         for (uint32_t y = 0; y < height; y++) {
+@@ -1407,7 +1700,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+                 dst[4 * i + 3] = SCALE_4_8(row[x] & 0xf);
+             }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_16b) {
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
-+                dst[4 * i + 0] = row[2 * x];
-+                dst[4 * i + 1] = row[2 * x];
-+                dst[4 * i + 2] = row[2 * x];
-+                dst[4 * i + 3] = row[2 * x + 1];
-+            }
-+        }
+     }
+     if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_16b) {
+         for (uint32_t y = 0; y < height; y++) {
+@@ -1419,7 +1712,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+                 dst[4 * i + 3] = row[2 * x + 1];
+             }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_I && siz == G_IM_SIZ_4b) {
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
-+                uint8_t intensity = SCALE_4_8((row[x / 2] >> (4 - (x % 2) * 4)) & 0xf);
-+                dst[4 * i + 0] = intensity;
-+                dst[4 * i + 1] = intensity;
-+                dst[4 * i + 2] = intensity;
-+                dst[4 * i + 3] = intensity;
-+            }
-+        }
+     }
+     if (fmt == G_IM_FMT_I && siz == G_IM_SIZ_4b) {
+         for (uint32_t y = 0; y < height; y++) {
+@@ -1432,22 +1725,27 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+                 dst[4 * i + 3] = intensity;
+             }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_I && siz == G_IM_SIZ_8b) {
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
+     }
+     if (fmt == G_IM_FMT_I && siz == G_IM_SIZ_8b) {
+         for (uint32_t y = 0; y < height; y++) {
+             const uint8_t* row = src + y * strideBytes;
+             for (uint32_t x = 0; x < width; x++, i++) {
+-                dst[4 * i + 0] = row[x];
+-                dst[4 * i + 1] = row[x];
+-                dst[4 * i + 2] = row[x];
+-                dst[4 * i + 3] = row[x];
 +                uint8_t intensity = row[x];
 +                dst[4 * i + 0] = intensity;
 +                dst[4 * i + 1] = intensity;
 +                dst[4 * i + 2] = intensity;
 +                dst[4 * i + 3] = intensity;
-+            }
-+        }
+             }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_CI && siz == G_IM_SIZ_4b) {
+     }
+     if (fmt == G_IM_FMT_CI && siz == G_IM_SIZ_4b) {
+-        const uint8_t* palette = palettes[paletteIndex / 8] + (paletteIndex % 8) * 16 * 2;
 +        const uint8_t* palette = palettes[paletteIndex / 8];
 +        if (palette == nullptr) {
 +            return false;
 +        }
 +        palette += (paletteIndex % 8) * 16 * 2;
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
-+                uint8_t idx = (row[x / 2] >> (4 - (x % 2) * 4)) & 0xf;
-+                uint16_t col16 = (palette[idx * 2] << 8) | palette[idx * 2 + 1];
-+                dst[4 * i + 0] = SCALE_5_8(col16 >> 11);
-+                dst[4 * i + 1] = SCALE_5_8((col16 >> 6) & 0x1f);
-+                dst[4 * i + 2] = SCALE_5_8((col16 >> 1) & 0x1f);
-+                dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
-+            }
-+        }
+         for (uint32_t y = 0; y < height; y++) {
+             const uint8_t* row = src + y * strideBytes;
+             for (uint32_t x = 0; x < width; x++, i++) {
+@@ -1459,9 +1757,12 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+                 dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
+             }
+         }
+-        return;
 +        return true;
-+    }
-+    if (fmt == G_IM_FMT_CI && siz == G_IM_SIZ_8b) {
+     }
+     if (fmt == G_IM_FMT_CI && siz == G_IM_SIZ_8b) {
 +        if (palettes[0] == nullptr || palettes[1] == nullptr) {
 +            return false;
 +        }
-+        for (uint32_t y = 0; y < height; y++) {
-+            const uint8_t* row = src + y * strideBytes;
-+            for (uint32_t x = 0; x < width; x++, i++) {
-+                uint8_t idx = row[x];
-+                const uint8_t* pal = palettes[idx / 128];
-+                uint16_t col16 = (pal[(idx % 128) * 2] << 8) | pal[(idx % 128) * 2 + 1];
-+                dst[4 * i + 0] = SCALE_5_8(col16 >> 11);
-+                dst[4 * i + 1] = SCALE_5_8((col16 >> 6) & 0x1f);
-+                dst[4 * i + 2] = SCALE_5_8((col16 >> 1) & 0x1f);
-+                dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
-+            }
-+        }
+         for (uint32_t y = 0; y < height; y++) {
+             const uint8_t* row = src + y * strideBytes;
+             for (uint32_t x = 0; x < width; x++, i++) {
+@@ -1474,84 +1775,59 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+                 dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
+             }
+         }
+-        return;
+-    }
+-}
+-
+-static void ResampleRgba32(const uint8_t* src, uint32_t sw, uint32_t sh, uint8_t* dst, uint32_t dw, uint32_t dh) {
+-    if (dw < sw || dh < sh) {
+-        for (uint32_t y = 0; y < dh; y++) {
+-            const uint32_t y0 = (uint32_t)(((uint64_t)y * sh) / dh);
+-            const uint32_t y1 = std::max(y0 + 1, (uint32_t)(((uint64_t)(y + 1) * sh) / dh));
+-            for (uint32_t x = 0; x < dw; x++) {
+-                const uint32_t x0 = (uint32_t)(((uint64_t)x * sw) / dw);
+-                const uint32_t x1 = std::max(x0 + 1, (uint32_t)(((uint64_t)(x + 1) * sw) / dw));
+-                uint32_t acc[4] = { 0, 0, 0, 0 };
+-                uint32_t n = 0;
+-                for (uint32_t sy = y0; sy < y1; sy++) {
+-                    for (uint32_t sx = x0; sx < x1; sx++) {
+-                        const uint8_t* p = src + ((size_t)sy * sw + sx) * 4;
+-                        for (int c = 0; c < 4; c++) {
+-                            acc[c] += p[c];
+-                        }
+-                        n++;
+-                    }
+-                }
+-                uint8_t* d = dst + ((size_t)y * dw + x) * 4;
+-                for (int c = 0; c < 4; c++) {
+-                    d[c] = (uint8_t)(acc[c] / n);
+-                }
+-            }
+-        }
+-        return;
+-    }
+-    for (uint32_t y = 0; y < dh; y++) {
+-        const uint32_t sy = (uint32_t)(((uint64_t)y * sh) / dh);
+-        for (uint32_t x = 0; x < dw; x++) {
+-            const uint32_t sx = (uint32_t)(((uint64_t)x * sw) / dw);
+-            memcpy(dst + ((size_t)y * dw + x) * 4, src + ((size_t)sy * sw + sx) * 4, 4);
+-        }
 +        return true;
-+    }
+     }
 +    return false;
-+}
-+
+ }
+ 
 +// Routes base-level uploads: when a mip chain is being imported, the base level
 +// must announce the total level count so backends can allocate the full chain.
-+void Interpreter::UploadBaseTexture(const uint8_t* rgba32Buf, uint32_t width, uint32_t height) {
-+    if (mCurrentMipExtraLevels > 0) {
-+        mRapi->UploadTextureMip(rgba32Buf, width, height, 0, mCurrentMipExtraLevels + 1u);
+ void Interpreter::UploadBaseTexture(const uint8_t* rgba32Buf, uint32_t width, uint32_t height) {
+     if (mCurrentMipExtraLevels > 0) {
+         mRapi->UploadTextureMip(rgba32Buf, width, height, 0, mCurrentMipExtraLevels + 1u);
+-        UploadMipChain(mImportTile, width, height);
+-        return;
 +    } else {
 +        mRapi->UploadTexture(rgba32Buf, width, height);
-+    }
-+}
-+
+     }
+-    mRapi->UploadTexture(rgba32Buf, width, height);
+ }
+ 
+-void Interpreter::UploadMipChain(uint32_t baseTile, uint32_t baseWidth, uint32_t baseHeight) {
+-    const uint32_t totalLevels = mCurrentMipExtraLevels + 1u;
+-    uint32_t width = GetTileSizeFromCoordinates(mRdp->texture_tile[baseTile].uls, mRdp->texture_tile[baseTile].lrs);
+-    uint32_t height = GetTileSizeFromCoordinates(mRdp->texture_tile[baseTile].ult, mRdp->texture_tile[baseTile].lrt);
+-    // Upper tiles often carry a stale palette
 +// Decode and upload mip levels 1..N of the pyramid rooted at baseTile.
 +// DetectMipChain has already validated the tile descriptors and TMEM journal.
 +void Interpreter::UploadMipChain(uint32_t baseTile) {
@@ -7304,19 +7195,33 @@ index 730b6f25..b0736285 100644
 +    uint32_t height = TileHeightPx(mRdp, baseTile);
 +    // Upper mip tiles often carry a stale/unset palette field (games only set it
 +    // on the render tile); all levels of a pyramid share the base tile's bank.
-+    const uint8_t basePalette = mRdp->texture_tile[baseTile].palette;
-+    for (uint32_t l = 1; l <= mCurrentMipExtraLevels; l++) {
+     const uint8_t basePalette = mRdp->texture_tile[baseTile].palette;
+     for (uint32_t l = 1; l <= mCurrentMipExtraLevels; l++) {
+-        const auto& t = mRdp->texture_tile[baseTile + l];
 +        uint32_t tile = baseTile + l;
 +        const auto& t = mRdp->texture_tile[tile];
-+        const RDP::TmemLoadEntry* entry = FindTmemLoad(t.tmem);
+         const RDP::TmemLoadEntry* entry = FindTmemLoad(t.tmem);
 +        if (entry == nullptr || !entry->linear) {
 +            return;
 +        }
 +        const uint8_t* src = entry->dram_addr + ((uint32_t)t.tmem - entry->tmem_word) * 8;
 +        // Dimensions derived by halving the base (upper tile size registers are
 +        // unreliable); stride comes from the tile's own line setting.
-+        width = std::max(width >> 1, 1u);
-+        height = std::max(height >> 1, 1u);
+         width = std::max(width >> 1, 1u);
+         height = std::max(height >> 1, 1u);
+-        const uint32_t levelW = std::max(baseWidth >> l, 1u);
+-        const uint32_t levelH = std::max(baseHeight >> l, 1u);
+-        std::vector<uint8_t>& level = mMipLevelBuffer;
+-        level.resize((size_t)levelW * levelH * 4);
+-
+-        // RGBA32 tiles store the TMEM-interleaved stride, half the DRAM one
+-        const uint32_t strideBytes = t.line_size_bytes * (t.siz == G_IM_SIZ_32b ? 2u : 1u);
+-        const uint32_t offsetBytes = ((uint32_t)t.tmem - entry->tmem_word) * 8;
+-        mMipDecodeBuffer.resize((size_t)width * height * 4);
+-        DecodeTileToRgba32(t.fmt, t.siz, entry->dram_addr + offsetBytes, strideBytes, width, height, mRdp->palettes,
+-                           basePalette, mMipDecodeBuffer.data());
+-        ResampleRgba32(mMipDecodeBuffer.data(), width, height, level.data(), levelW, levelH);
+-        mRapi->UploadTextureMip(level.data(), levelW, levelH, l, totalLevels);
 +        uint32_t strideBytes = t.line_size_bytes;
 +        if (t.siz == G_IM_SIZ_32b) {
 +            // RGBA32 tiles store the TMEM-interleaved stride (half of the DRAM stride)
@@ -7330,17 +7235,18 @@ index 730b6f25..b0736285 100644
 +            return;
 +        }
 +        mRapi->UploadTextureMip(mTexUploadBuffer, width, height, l, totalLevels);
-+    }
-+}
-+
+     }
+ }
+ 
  void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
+-    mImportTile = tile;
      uint8_t fmt = mRdp->texture_tile[tile].fmt;
      uint8_t siz = mRdp->texture_tile[tile].siz;
-@@ -1310,6 +1878,15 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
-     } else {
+     uint32_t texFlags = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].tex_flags;
+@@ -1615,6 +1891,14 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
          key = { origAddr, {}, fmt, siz, paletteIndex, origSizeBytes };
      }
-+    key.mip_levels = mCurrentMipExtraLevels;
+     key.mip_levels = mCurrentMipExtraLevels;
 +    if (mImportIndexed) {
 +        // Index textures don't depend on palette contents: the palette lookup
 +        // happens in the shader, so TLUT swaps reuse the same cache entry.
@@ -7352,7 +7258,7 @@ index 730b6f25..b0736285 100644
  
      if (TextureCacheLookup(i, key)) {
          return;
-@@ -1388,6 +1965,10 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
+@@ -1693,6 +1977,10 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
              SPDLOG_ERROR("Invalid texture format. Fmt = {}", fmt);
              break;
      }
@@ -7363,7 +7269,7 @@ index 730b6f25..b0736285 100644
  }
  
  void Interpreter::ImportTextureMask(int i, int tile) {
-@@ -1448,7 +2029,7 @@ void Interpreter::ImportTextureMask(int i, int tile) {
+@@ -1753,7 +2041,7 @@ void Interpreter::ImportTextureMask(int i, int tile) {
          }
      }
  
@@ -7372,7 +7278,7 @@ index 730b6f25..b0736285 100644
  }
  
  void Interpreter::NormalizeVector(float v[3]) {
-@@ -1537,6 +2118,8 @@ void Interpreter::GfxSpMatrix(uint8_t parameters, const int32_t* addr) {
+@@ -1842,6 +2130,8 @@ void Interpreter::GfxSpMatrix(uint8_t parameters, const int32_t* addr) {
          mRsp->lights_changed = 1;
      }
      MatrixMul(mRsp->MP_matrix, mRsp->modelview_matrix_stack[mRsp->modelview_matrix_stack_size - 1], mRsp->P_matrix);
@@ -7381,7 +7287,7 @@ index 730b6f25..b0736285 100644
  }
  
  void Interpreter::GfxSpPopMatrix(uint32_t count) {
-@@ -1550,6 +2133,7 @@ void Interpreter::GfxSpPopMatrix(uint32_t count) {
+@@ -1855,6 +2145,7 @@ void Interpreter::GfxSpPopMatrix(uint32_t count) {
          }
      }
      mRsp->lights_changed = true;
@@ -7389,7 +7295,7 @@ index 730b6f25..b0736285 100644
  }
  
  float Interpreter::AdjXForAspectRatio(float x) const {
-@@ -1578,6 +2162,16 @@ void Interpreter::AdjustWidthHeightForScale(uint32_t& width, uint32_t& height, u
+@@ -1883,6 +2174,16 @@ void Interpreter::AdjustWidthHeightForScale(uint32_t& width, uint32_t& height, u
  }
  
  void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx* vertices) {
@@ -7406,7 +7312,7 @@ index 730b6f25..b0736285 100644
      for (size_t i = 0; i < n_vertices; i++, dest_index++) {
          const F3DVtx_t* v = &vertices[i].v;
          const F3DVtx_tn* vn = &vertices[i].n;
-@@ -1587,131 +2181,31 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
+@@ -1892,131 +2193,31 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
              return;
          }
  
@@ -7421,7 +7327,7 @@ index 730b6f25..b0736285 100644
 -
 -        float world_pos[3] = { 0.0 };
 -        if (mRsp->geometry_mode & G_LIGHTING_POSITIONAL) {
--            float(*mtx)[4] = mRsp->modelview_matrix_stack[mRsp->modelview_matrix_stack_size - 1];
+-            float (*mtx)[4] = mRsp->modelview_matrix_stack[mRsp->modelview_matrix_stack_size - 1];
 -            world_pos[0] = v->ob[0] * mtx[0][0] + v->ob[1] * mtx[1][0] + v->ob[2] * mtx[2][0] + mtx[3][0];
 -            world_pos[1] = v->ob[0] * mtx[0][1] + v->ob[1] * mtx[1][1] + v->ob[2] * mtx[2][1] + mtx[3][1];
 -            world_pos[2] = v->ob[0] * mtx[0][2] + v->ob[1] * mtx[1][2] + v->ob[2] * mtx[2][2] + mtx[3][2];
@@ -7549,7 +7455,7 @@ index 730b6f25..b0736285 100644
          } else {
              d->color.r = v->cn[0];
              d->color.g = v->cn[1];
-@@ -1721,47 +2215,13 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
+@@ -2026,47 +2227,13 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
          d->u = U;
          d->v = V;
  
@@ -7571,7 +7477,10 @@ index 730b6f25..b0736285 100644
 -        if (z > w) {
 -            d->clip_rej |= 32; // CLIP_FAR
 -        }
--
++        // Clip rejection and backface culling are handled by the GPU now (it
++        // clips natively, and face culling is set per draw from the geometry
++        // mode), so no per-vertex clip flags are computed here.
+ 
 -        d->x = x;
 -        d->y = y;
 -        d->z = z;
@@ -7587,10 +7496,7 @@ index 730b6f25..b0736285 100644
 -            if (winv < 0.0f) {
 -                winv = std::numeric_limits<int16_t>::max();
 -            }
-+        // Clip rejection and backface culling are handled by the GPU now (it
-+        // clips natively, and face culling is set per draw from the geometry
-+        // mode), so no per-vertex clip flags are computed here.
- 
+-
 -            float fog_z = z * winv * mRsp->fog_mul + mRsp->fog_offset;
 -            fog_z = Ship::Math::clamp(fog_z, 0.0f, 255.0f);
 -            d->color.a = fog_z; // Use alpha variable to store fog factor
@@ -7603,7 +7509,7 @@ index 730b6f25..b0736285 100644
      }
  }
  
-@@ -1776,16 +2236,127 @@ void Interpreter::GfxSpModifyVertex(uint16_t vtx_idx, uint8_t where, uint32_t va
+@@ -2081,16 +2248,127 @@ void Interpreter::GfxSpModifyVertex(uint16_t vtx_idx, uint8_t where, uint32_t va
      v->v = t;
  }
  
@@ -7734,7 +7640,7 @@ index 730b6f25..b0736285 100644
          return;
      }
  
-@@ -1793,39 +2364,30 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2098,39 +2376,30 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
      const uint32_t cull_front = get_attr(CULL_FRONT);
      const uint32_t cull_back = get_attr(CULL_BACK);
  
@@ -7798,7 +7704,21 @@ index 730b6f25..b0736285 100644
      }
  
      // depth_test is set when the fragment has a depth value to compare (either from vertex Z via
-@@ -1919,7 +2481,7 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2220,21 +2489,11 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+     if (use_prim_depth) {
+         cc_options |= SHADER_OPT(PRIM_DEPTH);
+     }
+-    const uint32_t mipModeH = mRdp->other_mode_h & (G_TL_LOD | (3U << G_MDSFT_CYCLETYPE));
+-    if (mMipChain.tileState != mTileState || mMipChain.modeH != mipModeH ||
+-        mMipChain.baseTile != mRdp->first_tile_index || mMipChain.level != mRsp->texture_level) {
+-        mMipChain = { mTileState, mipModeH, mRdp->first_tile_index, mRsp->texture_level,
+-                      DetectMipChain(mRdp->first_tile_index) };
+-    }
+-    const uint8_t mipExtraLevels = mMipChain.levels;
+-    if (mipExtraLevels > 0) {
+-        cc_options |= SHADER_OPT(MIP_LOD);
+-    }
+ 
      if (!mShaderStack.empty()) {
          cc_options |= (mShaderStack.top() << SHADER_ID_SHIFT);
      } else {
@@ -7807,7 +7727,7 @@ index 730b6f25..b0736285 100644
      }
  
      if (mRdp->loaded_texture[0].masked) {
-@@ -1935,12 +2497,81 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2250,12 +2509,81 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
          cc_options |= SHADER_OPT(TEXEL1_BLEND);
      }
  
@@ -7889,7 +7809,7 @@ index 730b6f25..b0736285 100644
      uint32_t tm = 0;
      uint32_t tex_width[2], tex_height[2], tex_width2[2], tex_height2[2];
      uint32_t effective_tile[2];
-@@ -1948,16 +2579,44 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2263,22 +2591,43 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
      for (int i = 0; i < 2; i++) {
          uint32_t tile = mRdp->first_tile_index + i;
  
@@ -7916,26 +7836,30 @@ index 730b6f25..b0736285 100644
          effective_tile[i] = tile;
  
          if (comb->usedTextures[i]) {
+-            // A texture with and without its chain are separate cache entries
+-            if (i == 0 && mRenderingState.mTextures[0] != nullptr &&
+-                mRenderingState.mTextures[0]->first.mip_levels != mipExtraLevels) {
+-                mRdp->textures_changed[0] = true;
 +            // The mip/indexed variants of a texture live under different cache keys,
 +            // so a mode change must re-run the import even when the tile data didn't change.
 +            if (mRenderingState.mTextures[i] != nullptr &&
 +                ((i == 0 && mRenderingState.mTextures[0]->first.mip_levels != mipExtraLevels) ||
 +                 mRenderingState.mTextures[i]->first.indexed != (palettized[i] ? 1 : 0))) {
 +                mRdp->textures_changed[i] = true;
-+            }
+             }
              if (mRdp->textures_changed[i]) {
                  Flush();
+-                mCurrentMipExtraLevels = i == 0 ? mipExtraLevels : 0;
 +                // Only the base texture slot carries a mip chain; masks and
 +                // replacements are always uploaded as single-level textures.
 +                mCurrentMipExtraLevels = (i == 0) ? mipExtraLevels : 0;
 +                mImportIndexed = palettized[i];
                  ImportTexture(i, tile, false);
 +                mImportIndexed = false;
-+                mCurrentMipExtraLevels = 0;
+                 mCurrentMipExtraLevels = 0;
                  if (mRdp->loaded_texture[i].masked) {
                      ImportTextureMask(SHADER_FIRST_MASK_TEXTURE + i, tile);
-                 }
-@@ -2058,6 +2717,11 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2380,6 +2729,11 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
              }
  
              bool linear_filter = (mRdp->other_mode_h & (3U << G_MDSFT_TEXTFILT)) != G_TF_POINT;
@@ -7947,7 +7871,7 @@ index 730b6f25..b0736285 100644
              if (linear_filter != mRenderingState.mTextures[i]->second.linear_filter ||
                  cms != mRenderingState.mTextures[i]->second.cms || cmt != mRenderingState.mTextures[i]->second.cmt) {
                  Flush();
-@@ -2075,6 +2739,18 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2397,6 +2751,18 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
          }
      }
  
@@ -7966,7 +7890,24 @@ index 730b6f25..b0736285 100644
      struct ShaderProgram* prg = comb->prg[tm];
      if (prg == NULL) {
          comb->prg[tm] = prg =
-@@ -2096,192 +2772,233 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2413,209 +2779,238 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+         mRapi->SetUseAlpha(use_alpha);
+         mRenderingState.alpha_blend = use_alpha;
+     }
+-    if (mipExtraLevels > 0) {
+-        // LOD per framebuffer pixel
+-        const float lodParams[4] = { (float)tex_width[0], (float)tex_height[0], mRdp->prim_lod_min / 256.0f,
+-                                     (float)((mRdp->other_mode_h >> G_MDSFT_TEXTDETAIL) & 3) };
+-        if (memcmp(lodParams, mLodParams, sizeof(lodParams)) != 0 || mipExtraLevels != mLodMax) {
+-            Flush();
+-            memcpy(mLodParams, lodParams, sizeof(lodParams));
+-            mLodMax = mipExtraLevels;
+-            mRapi->SetCurrentLod(mLodParams, mLodMax);
+-        }
+-    }
+-
+     uint8_t numInputs;
+     bool usedTextures[2];
  
      mRapi->ShaderGetInfo(prg, &numInputs, usedTextures);
  
@@ -8356,21 +8297,31 @@ index 730b6f25..b0736285 100644
  }
  
  void Interpreter::GfxSpGeometryMode(uint32_t clear, uint32_t set) {
-@@ -2439,11 +3156,12 @@ void Interpreter::GfxSpMovewordF3d(uint8_t index, uint16_t offset, uintptr_t dat
- void Interpreter::GfxSpTexture(uint16_t sc, uint16_t tc, uint8_t level, uint8_t tile, uint8_t on) {
-     mRsp->texture_scaling_factor.s = sc;
-     mRsp->texture_scaling_factor.t = tc;
--    if (mRdp->first_tile_index != tile) {
-+    if (mRdp->first_tile_index != tile || mRsp->texture_level != level) {
-         mRdp->textures_changed[0] = true;
+@@ -2778,8 +3173,8 @@ void Interpreter::GfxSpTexture(uint16_t sc, uint16_t tc, uint8_t level, uint8_t
          mRdp->textures_changed[1] = true;
      }
  
-+    mRsp->texture_level = level;
-     mRdp->first_tile_index = tile;
+-    mRdp->first_tile_index = tile;
+     mRsp->texture_level = level;
++    mRdp->first_tile_index = tile;
  }
  
-@@ -2520,6 +3238,9 @@ void Interpreter::GfxDpSetTileSize(uint8_t tile, uint16_t uls, uint16_t ult, uin
+ void Interpreter::GfxDpSetScissor(uint32_t mode, uint32_t ulx, uint32_t uly, uint32_t lrx, uint32_t lry) {
+@@ -2838,7 +3233,6 @@ void Interpreter::GfxDpSetTile(uint8_t fmt, uint32_t siz, uint32_t line, uint32_
+ 
+     mRdp->texture_tile[tile].tmem_index =
+         tmem != 0; // assume one texture is loaded at address 0 and another texture at any other address
+-    mTileState++;
+ 
+     mRdp->textures_changed[0] = true;
+     mRdp->textures_changed[1] = true;
+@@ -2851,12 +3245,14 @@ void Interpreter::GfxDpSetTileSize(uint8_t tile, uint16_t uls, uint16_t ult, uin
+     mRdp->texture_tile[tile].lrt = lrt;
+     mRdp->textures_changed[0] = true;
+     mRdp->textures_changed[1] = true;
+-    mTileState++;
+ }
+ 
  void Interpreter::GfxDpLoadTlut(uint8_t tile, uint32_t high_index) {
      SUPPORT_CHECK(mRdp->texture_to_load.siz == G_IM_SIZ_16b);
  
@@ -8380,7 +8331,39 @@ index 730b6f25..b0736285 100644
      uint16_t tmem = mRdp->texture_tile[tile].tmem;
      const uint8_t* src = mRdp->texture_to_load.addr;
      uint32_t entryCount = high_index + 1;
-@@ -2631,6 +3352,16 @@ void Interpreter::GfxDpLoadBlock(uint8_t tile, uint32_t uls, uint32_t ult, uint3
+@@ -2895,25 +3291,6 @@ void Interpreter::GfxDpLoadTlut(uint8_t tile, uint32_t high_index) {
+     }
+ }
+ 
+-static void RecordTmemLoad(RDP* rdp, uint16_t tmem, uint32_t sizeBytes, const uint8_t* addr, bool linear) {
+-    const RawTexMetadata& meta = rdp->texture_to_load.raw_tex_metadata;
+-    RDP::TmemLoadEntry& entry = rdp->tmem_loads[rdp->tmem_load_head];
+-    rdp->tmem_load_head = (rdp->tmem_load_head + 1) % RDP::TMEM_JOURNAL_SIZE;
+-    entry.tmem_word = tmem;
+-    entry.size_words = (uint16_t)((sizeBytes + 7) / 8);
+-    entry.dram_addr = addr;
+-    entry.data_bytes = sizeBytes;
+-    const Fast::Texture* res = meta.resource.get();
+-    if (res != nullptr && res->ImageData != nullptr && addr >= res->ImageData) {
+-        const size_t available =
+-            addr < res->ImageData + res->ImageDataSize ? res->ImageData + res->ImageDataSize - addr : 0;
+-        entry.data_bytes = (uint32_t)std::min<size_t>(sizeBytes, available);
+-    }
+-    entry.linear = linear;
+-    entry.replaced = meta.h_byte_scale != 1 || meta.v_pixel_scale != 1 ||
+-                     (rdp->texture_to_load.tex_flags & (TEX_FLAG_LOAD_AS_RAW | TEX_FLAG_LOAD_AS_IMG)) != 0;
+-}
+-
+ void Interpreter::GfxDpLoadBlock(uint8_t tile, uint32_t uls, uint32_t ult, uint32_t lrs, uint32_t dxt) {
+     SUPPORT_CHECK(uls == 0);
+     SUPPORT_CHECK(ult == 0);
+@@ -2983,12 +3360,20 @@ void Interpreter::GfxDpLoadBlock(uint8_t tile, uint32_t uls, uint32_t ult, uint3
+     mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].tex_flags = mRdp->texture_to_load.tex_flags;
+     mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].raw_tex_metadata = mRdp->texture_to_load.raw_tex_metadata;
+     mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].addr = mRdp->texture_to_load.addr;
+-    RecordTmemLoad(mRdp, mRdp->texture_tile[tile].tmem, orig_size_bytes, mRdp->texture_to_load.addr, true);
+-    mTileState++;
+     // fprintf(stderr, "GfxDpLoadBlock: line_size = 0x%x; orig = 0x%x; bpp=%d; lrs=%d\n", size_bytes,
      // orig_size_bytes,
      //         mRdp->texture_to_load.siz, lrs);
  
@@ -8397,10 +8380,15 @@ index 730b6f25..b0736285 100644
      const std::string_view texPath =
          mRdp->texture_to_load.raw_tex_metadata.resource != nullptr
              ? GetBaseTexturePath(mRdp->texture_to_load.raw_tex_metadata.resource->GetInitData()->Path)
-@@ -2701,6 +3432,19 @@ void Interpreter::GfxDpLoadTile(uint8_t tile, uint32_t uls, uint32_t ult, uint32
+@@ -3058,10 +3443,19 @@ void Interpreter::GfxDpLoadTile(uint8_t tile, uint32_t uls, uint32_t ult, uint32
+     mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].tex_flags = mRdp->texture_to_load.tex_flags;
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].raw_tex_metadata = mRdp->texture_to_load.raw_tex_metadata;
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].addr = mRdp->texture_to_load.addr + start_offset_bytes;
- 
+-    RecordTmemLoad(mRdp, mRdp->texture_tile[tile].tmem, orig_size_bytes,
+-                   mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].addr,
+-                   offset_x == 0 && tile_width == full_image_width);
+-    mTileState++;
++
 +    // Record the load in the TMEM journal. A LoadTile covering the full image
 +    // width is contiguous in DRAM (rows are adjacent) — Paper Mario loads its
 +    // mip levels this way via gDPLoadMultiTile. Sub-rect loads are strided and
@@ -8413,11 +8401,10 @@ index 730b6f25..b0736285 100644
 +        entry.linear = tile_line_size_bytes == full_image_line_size_bytes;
 +        mRdp->tmem_load_head = (mRdp->tmem_load_head + 1) % RDP::TMEM_JOURNAL_SIZE;
 +    }
-+
+ 
      const std::string_view texPath =
          mRdp->texture_to_load.raw_tex_metadata.resource != nullptr
-             ? GetBaseTexturePath(mRdp->texture_to_load.raw_tex_metadata.resource->GetInitData()->Path)
-@@ -2772,7 +3516,16 @@ static inline int16_t sign_extend_9(uint32_t v) {
+@@ -3134,7 +3528,16 @@ static inline int16_t sign_extend_9(uint32_t v) {
      return (int16_t)((v & 0x100) ? (int32_t)(v | 0xFFFFFE00u) : (int32_t)v);
  }
  
@@ -8434,7 +8421,7 @@ index 730b6f25..b0736285 100644
      mRdp->grayscale_color.r = r;
      mRdp->grayscale_color.g = g;
      mRdp->grayscale_color.b = b;
-@@ -2780,6 +3533,7 @@ void Interpreter::GfxDpSetGrayscaleColor(uint8_t r, uint8_t g, uint8_t b, uint8_
+@@ -3142,6 +3545,7 @@ void Interpreter::GfxDpSetGrayscaleColor(uint8_t r, uint8_t g, uint8_t b, uint8_
  }
  
  void Interpreter::GfxDpSetEnvColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8442,7 +8429,7 @@ index 730b6f25..b0736285 100644
      mRdp->env_color.r = r;
      mRdp->env_color.g = g;
      mRdp->env_color.b = b;
-@@ -2787,7 +3541,12 @@ void Interpreter::GfxDpSetEnvColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
+@@ -3149,6 +3553,10 @@ void Interpreter::GfxDpSetEnvColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
  }
  
  void Interpreter::GfxDpSetPrimColor(uint8_t m, uint8_t l, uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8451,11 +8438,9 @@ index 730b6f25..b0736285 100644
 +    }
 +    FlushIfRegisterChanges(mRdp->prim_color, r, g, b, a);
      mRdp->prim_lod_fraction = l;
-+    mRdp->prim_lod_min = m;
+     mRdp->prim_lod_min = m;
      mRdp->prim_color.r = r;
-     mRdp->prim_color.g = g;
-     mRdp->prim_color.b = b;
-@@ -2795,6 +3554,7 @@ void Interpreter::GfxDpSetPrimColor(uint8_t m, uint8_t l, uint8_t r, uint8_t g,
+@@ -3158,6 +3566,7 @@ void Interpreter::GfxDpSetPrimColor(uint8_t m, uint8_t l, uint8_t r, uint8_t g,
  }
  
  void Interpreter::GfxDpSetFogColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8463,7 +8448,7 @@ index 730b6f25..b0736285 100644
      mRdp->fog_color.r = r;
      mRdp->fog_color.g = g;
      mRdp->fog_color.b = b;
-@@ -2802,6 +3562,7 @@ void Interpreter::GfxDpSetFogColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
+@@ -3165,6 +3574,7 @@ void Interpreter::GfxDpSetFogColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
  }
  
  void Interpreter::GfxDpSetBlendColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8471,7 +8456,7 @@ index 730b6f25..b0736285 100644
      mRdp->blend_color.r = r;
      mRdp->blend_color.g = g;
      mRdp->blend_color.b = b;
-@@ -2847,25 +3608,32 @@ void Interpreter::GfxDrawRectangle(int32_t ulx, int32_t uly, int32_t lrx, int32_
+@@ -3210,25 +3620,32 @@ void Interpreter::GfxDrawRectangle(int32_t ulx, int32_t uly, int32_t lrx, int32_
      struct LoadedVertex* lr = &mRsp->loaded_vertices[MAX_VERTICES + 2];
      struct LoadedVertex* ur = &mRsp->loaded_vertices[MAX_VERTICES + 3];
  
@@ -8504,7 +8489,33 @@ index 730b6f25..b0736285 100644
  
      // The coordinates for texture rectangle shall bypass the viewport setting
      struct XYWidthHeight default_viewport;
-@@ -3720,6 +4488,14 @@ bool gfx_dl_handler_common(F3DGfx** cmd0) {
+@@ -3354,7 +3771,6 @@ void Interpreter::GfxDpImageRectangle(int32_t tile, int32_t w, int32_t h, int32_
+     mRdp->texture_tile[tile].lrs = w * 4;
+     mRdp->texture_tile[tile].lrt = h * 4;
+     mRdp->texture_tile[tile].line_size_bytes = w << (mRdp->texture_tile[tile].siz >> 1);
+-    mTileState++;
+ 
+     auto& loadtex = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index];
+     loadtex.raw_tex_metadata = {};
+@@ -3498,7 +3914,7 @@ void Interpreter::Gfxs2dexBgCopy(F3DuObjBg* bg) {
+         rawTexMetadata.v_pixel_scale = tex->VPixelScale;
+         rawTexMetadata.type = tex->Type;
+         rawTexMetadata.resource = tex;
+-        data = (uintptr_t)reinterpret_cast<char*>(tex->ImageData);
++        data = (uintptr_t) reinterpret_cast<char*>(tex->ImageData);
+     }
+ 
+     s16 dsdx = 4 << 10;
+@@ -3535,7 +3951,7 @@ void Interpreter::Gfxs2dexBg1cyc(F3DuObjBg* bg) {
+         rawTexMetadata.v_pixel_scale = tex->VPixelScale;
+         rawTexMetadata.type = tex->Type;
+         rawTexMetadata.resource = tex;
+-        data = (uintptr_t)reinterpret_cast<char*>(tex->ImageData);
++        data = (uintptr_t) reinterpret_cast<char*>(tex->ImageData);
+     }
+ 
+     // TODO: Implement bg scaling correctly
+@@ -4084,6 +4500,14 @@ bool gfx_dl_handler_common(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
      F3DGfx* subGFX = (F3DGfx*)gfx->SegAddr(cmd->words.w1);
@@ -8519,7 +8530,16 @@ index 730b6f25..b0736285 100644
      if (C0(16, 1) == 0) {
          // Push return address
          if (subGFX != nullptr) {
-@@ -4132,6 +4908,80 @@ bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
+@@ -4381,7 +4805,7 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
+                 return false;
+             }
+ 
+-            i = (uintptr_t)reinterpret_cast<char*>(tex->ImageData);
++            i = (uintptr_t) reinterpret_cast<char*>(tex->ImageData);
+             texFlags = tex->Flags;
+             rawTexMetdata.width = tex->Width;
+             rawTexMetdata.height = tex->Height;
+@@ -4496,6 +4920,80 @@ bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
      return false;
  }
  
@@ -8600,7 +8620,7 @@ index 730b6f25..b0736285 100644
  bool gfx_set_fb_handler_custom(F3DGfx** cmd0) {
      F3DGfx* cmd = *cmd0;
      Interpreter* gfx = mInstance.lock().get();
-@@ -4183,6 +5033,7 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
+@@ -4547,6 +5045,7 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
      uint16_t* rgba16Buffer = (uint16_t*)cmd->words.w1;
      int fbId = C0(0, 8);
      bool bswap = C0(8, 1);
@@ -8608,7 +8628,7 @@ index 730b6f25..b0736285 100644
      ++(*cmd0);
      cmd = *cmd0;
      // Specifying the upper left origin value is unused and unsupported at the renderer level
-@@ -4203,6 +5054,16 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
+@@ -4567,6 +5066,16 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
      }
  #endif
  
@@ -8625,7 +8645,7 @@ index 730b6f25..b0736285 100644
      return false;
  }
  
-@@ -4400,6 +5261,10 @@ bool gfx_set_key_r_handler_rdp(F3DGfx** cmd0) {
+@@ -4764,6 +5273,10 @@ bool gfx_set_key_r_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8636,7 +8656,7 @@ index 730b6f25..b0736285 100644
      gfx->mRdp->key_center.r = C1(8, 8);
      gfx->mRdp->key_scale.r = C1(0, 8);
      return false;
-@@ -4410,6 +5275,11 @@ bool gfx_set_key_gb_handler_rdp(F3DGfx** cmd0) {
+@@ -4774,6 +5287,11 @@ bool gfx_set_key_gb_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8648,7 +8668,7 @@ index 730b6f25..b0736285 100644
      gfx->mRdp->key_center.g = C1(24, 8);
      gfx->mRdp->key_scale.g = C1(16, 8);
      gfx->mRdp->key_center.b = C1(8, 8);
-@@ -4423,6 +5293,10 @@ bool gfx_set_convert_handler_rdp(F3DGfx** cmd0) {
+@@ -4787,6 +5305,10 @@ bool gfx_set_convert_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8659,7 +8679,7 @@ index 730b6f25..b0736285 100644
      gfx->mRdp->convert_k[0] = sign_extend_9(C0(13, 9));
      gfx->mRdp->convert_k[1] = sign_extend_9(C0(4, 9));
      // k2 is split across w0 and w1
-@@ -4732,12 +5606,15 @@ static constexpr UcodeHandler otrHandlers = {
+@@ -5096,12 +5618,15 @@ static constexpr UcodeHandler otrHandlers = {
      { OTR_G_REGBLENDEDTEX,
        { "G_REGBLENDEDTEX", gfx_register_blended_texture_handler_custom } },         // G_REGBLENDEDTEX (0x3f)
      { OTR_G_SETINTENSITY, { "G_SETINTENSITY", gfx_set_intensity_handler_custom } }, // G_SETINTENSITY (0x40)
@@ -8675,7 +8695,7 @@ index 730b6f25..b0736285 100644
  };
  
  static constexpr UcodeHandler f3dex2Handlers = {
-@@ -4899,6 +5776,24 @@ static void gfx_step() {
+@@ -5263,6 +5788,24 @@ static void gfx_step() {
          // Instead of having a handler for each ucode for switching ucode, just check for it early and return.
      }
  
@@ -8700,7 +8720,7 @@ index 730b6f25..b0736285 100644
      if (otrHandlers.contains(opcode)) {
          // OTR filepath handlers expect w1 to be a valid string pointer.
          // Guard against null or N64-segment addresses that would crash in strlen/strncmp.
-@@ -4939,12 +5834,14 @@ static void gfx_step() {
+@@ -5303,12 +5846,14 @@ static void gfx_step() {
  }
  
  void Interpreter::SpReset() {
@@ -8715,7 +8735,7 @@ index 730b6f25..b0736285 100644
      // Transposed from the SDK basis on purpose: lookat[0] is LOOKATX and drives S.
      // Only games that never send a lookat see these, and MK64 matches output with them.
      // TODO: Use ucode DMEM defaults from hardware.
-@@ -5144,13 +6041,15 @@ void Interpreter::RunGuiOnly() {
+@@ -5508,13 +6053,15 @@ void Interpreter::RunGuiOnly() {
      }
  }
  
@@ -8732,7 +8752,7 @@ index 730b6f25..b0736285 100644
  
      mRapi->UpdateFramebufferParameters(0, mGfxCurrentWindowDimensions.width, mGfxCurrentWindowDimensions.height, 1,
                                         false, true, true, !mRendersToFb);
-@@ -5161,6 +6060,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
+@@ -5525,6 +6072,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
      mRenderingState.viewport = {};
      mRenderingState.scissor = {};
  
@@ -8742,7 +8762,7 @@ index 730b6f25..b0736285 100644
      auto dbg = mGfxDebugger;
      g_exec_stack.start((F3DGfx*)commands);
      while (!g_exec_stack.cmd_stack.empty()) {
-@@ -5184,6 +6086,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
+@@ -5548,6 +6098,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
      }
  
      Flush();
@@ -8752,7 +8772,7 @@ index 730b6f25..b0736285 100644
      mGfxFrameBuffer = 0;
      currentDir = std::stack<std::string>();
  
-@@ -5329,7 +6234,8 @@ uint16_t Interpreter::GetPixelDepth(float x, float y) {
+@@ -5693,7 +6246,8 @@ uint16_t Interpreter::GetPixelDepth(float x, float y) {
      mGetPixelDepthCached.merge(res);
      mGetPixelDepthPending.clear();
  
@@ -8762,12 +8782,12 @@ index 730b6f25..b0736285 100644
  }
  
  void gfx_push_current_dir(char* path) {
-@@ -5426,6 +6332,12 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5792,7 +6346,12 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
      cc_features->opt_invisible = (shader_id1 & SHADER_OPT(INVISIBLE)) != 0;
      cc_features->opt_grayscale = (shader_id1 & SHADER_OPT(GRAYSCALE)) != 0;
      cc_features->opt_prim_depth = (shader_id1 & SHADER_OPT(PRIM_DEPTH)) != 0;
 +    cc_features->opt_tex_lod = (shader_id1 & SHADER_OPT(TEX_LOD)) != 0;
-+    cc_features->opt_mip_lod = (shader_id1 & SHADER_OPT(MIP_LOD)) != 0;
+     cc_features->opt_mip_lod = (shader_id1 & SHADER_OPT(MIP_LOD)) != 0;
 +    cc_features->opt_lighting = (shader_id1 & SHADER_OPT(LIGHTING)) != 0;
 +    cc_features->opt_point_lighting = (shader_id1 & SHADER_OPT(POINT_LIGHTING)) != 0;
 +    cc_features->opt_texgen = (shader_id1 & SHADER_OPT(TEXGEN)) != 0;
@@ -8775,7 +8795,7 @@ index 730b6f25..b0736285 100644
  
      cc_features->clamp[0][0] = shader_id1 & SHADER_OPT(TEXEL0_CLAMP_S);
      cc_features->clamp[0][1] = shader_id1 & SHADER_OPT(TEXEL0_CLAMP_T);
-@@ -5439,15 +6351,21 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5806,15 +6365,21 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
      cc_features->used_blend[0] = false;
      cc_features->used_blend[1] = false;
      cc_features->numInputs = 0;
@@ -8798,7 +8818,7 @@ index 730b6f25..b0736285 100644
                  if (cc_features->c[c][i][j] == SHADER_TEXEL0 || cc_features->c[c][i][j] == SHADER_TEXEL0A) {
                      cc_features->usedTextures[0] = true;
                      if (cc_features->opt_2cyc) {
-@@ -5460,10 +6378,20 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5827,11 +6392,16 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
                          cc_features->usedTextures[0] = true;
                      }
                  }
@@ -8809,17 +8829,14 @@ index 730b6f25..b0736285 100644
          }
      }
  
+-    if (cc_features->opt_mip_lod) {
 +    // In MIP_LOD mode TEXEL1 reads the next mip level of texture 0; the second
 +    // texture slot is never bound (mirrors GenerateCC).
 +    if (cc_features->opt_mip_lod && cc_features->usedTextures[1]) {
-+        cc_features->usedTextures[0] = true;
-+        cc_features->usedTextures[1] = false;
-+    }
-+
-     for (int c = 0; c < 2; c++) {
-         cc_features->do_single[c][0] = cc_features->c[c][0][2] == SHADER_0;
-         cc_features->do_single[c][1] = cc_features->c[c][1][2] == SHADER_0;
-@@ -5488,6 +6416,9 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+         cc_features->usedTextures[0] = true;
+         cc_features->usedTextures[1] = false;
+     }
+@@ -5860,6 +6430,9 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
          cc_features->used_blend[1] = true;
      }
  
@@ -8829,18 +8846,7 @@ index 730b6f25..b0736285 100644
      cc_features->shader_id = Fast::ShaderIdUnmask(shader_id1);
  }
  
-@@ -5503,8 +6434,10 @@ extern "C" void gfx_texture_cache_clear() {
- 
- extern "C" void gfx_shader_cache_clear() {
-     auto instance = Fast::mInstance.lock().get();
-+    instance->Flush();
-     instance->mColorCombinerPool.clear();
-     instance->mPrevCombiner = Fast::mInstance.lock().get()->mColorCombinerPool.end();
-+    instance->mPendingCombiner = nullptr;
-     instance->mRenderingState.mShaderProgram = nullptr;
-     instance->mRapi->ClearShaderCache();
- }
-@@ -5515,4 +6448,4 @@ extern "C" void gfx_register_fb_texture(const void* cpuAddr, int fbId) {
+@@ -5883,4 +6456,4 @@ extern "C" void gfx_register_fb_texture(const void* cpuAddr, int fbId) {
  
  extern "C" void gfx_unregister_fb_texture(const void* cpuAddr) {
      Fast::mInstance.lock().get()->UnregisterFbTexture(cpuAddr);
@@ -8848,7 +8854,7 @@ index 730b6f25..b0736285 100644
 \ No newline at end of file
 +}
 diff --git a/src/fast/shaders/directx/default.shader.hlsl b/src/fast/shaders/directx/default.shader.hlsl
-index 3025a112..7a4fa269 100644
+index 96330726..7a4fa269 100644
 --- a/src/fast/shaders/directx/default.shader.hlsl
 +++ b/src/fast/shaders/directx/default.shader.hlsl
 @@ -11,43 +11,50 @@
@@ -9003,16 +9009,40 @@ index 3025a112..7a4fa269 100644
  #define TEX_OFFSET(tex, tSampler, texCoord, off, texSize) tex.Sample(tSampler, texCoord - off / texSize)
  
  float4 tex2D3PointFilter(in Texture2D tex, in SamplerState tSampler, in float2 texCoord, in float2 texSize) {
-@@ -98,73 +154,141 @@ float4 tex2D3PointFilter(in Texture2D tex, in SamplerState tSampler, in float2 t
+@@ -98,98 +154,141 @@ float4 tex2D3PointFilter(in Texture2D tex, in SamplerState tSampler, in float2 t
  }
  @end
  
--@if(o_prim_depth)
+-@if(o_prim_depth || o_mip_lod)
 +@if(o_prim_depth || o_uses_lod)
  cbuffer PerPrimDepthCB : register(b2) {
      float prim_depth;
--    float3 _pad; // pad to 16-byte cbuffer alignment
-+    float lod_max;
+     float lod_max;
+-    float2 _pad;
+-    float4 lod_params;
+-}
+-@end
+-
+-@if(o_mip_lod)
+-@if(o_three_point_filtering)
+-float4 tex2D3PointFilterLod(in Texture2D tex, in SamplerState tSampler, in float2 texCoord, in float2 texSize, in float lod) {
+-    float2 size = max(floor(texSize / exp2(lod)), float2(1.0, 1.0));
+-    float2 offset = frac(texCoord * size - float2(0.5, 0.5));
+-    offset -= step(1.0, offset.x + offset.y);
+-    float4 c0 = tex.SampleLevel(tSampler, texCoord - offset / size, lod);
+-    float4 c1 = tex.SampleLevel(tSampler, texCoord - float2(offset.x - sign(offset.x), offset.y) / size, lod);
+-    float4 c2 = tex.SampleLevel(tSampler, texCoord - float2(offset.x, offset.y - sign(offset.y)) / size, lod);
+-    return c0 + abs(offset.x)*(c1-c0) + abs(offset.y)*(c2-c0);
+-}
+-@end
+-
+-float4 SampleTexel0Lod(in float2 tc, in float lod) {
+-@if(o_three_point_filtering)
+-    if (textures[0].linear_filtering) {
+-        return tex2D3PointFilterLod(g_texture0, g_sampler0, tc, float2(textures[0].width, textures[0].height), lod);
+-    }
+-@end
+-    return g_texture0.SampleLevel(g_sampler0, tc, lod);
 +    float2 _pad; // pad to 16-byte cbuffer alignment
  }
  @end
@@ -9033,10 +9063,10 @@ index 3025a112..7a4fa269 100644
 -            @end
 -        @end
 -    @end
--@end
+ @end
 -@if(o_fog)
 -    , float4 fog : FOG
- @end
+-@end
 -@if(o_grayscale)
 -    , float4 grayscale : GRAYSCALE
 -@end
@@ -9120,8 +9150,7 @@ index 3025a112..7a4fa269 100644
 +        @if(o_texgen_linear)
 +            texgenDotX = acos(-texgenDotX) * 0.159155;
 +            texgenDotY = acos(-texgenDotY) * 0.159155;
-         @else
--            result.input@{i + 1} = float4(input@{i + 1}, 1.0);
++        @else
 +            texgenDotX = (texgenDotX + 1.0) / 4.0;
 +            texgenDotY = (texgenDotY + 1.0) / 4.0;
 +        @end
@@ -9174,7 +9203,8 @@ index 3025a112..7a4fa269 100644
 +            @else
 +                result.shade = litColor;
 +            @end
-+        @else
+         @else
+-            result.input@{i + 1} = float4(input@{i + 1}, 1.0);
 +            @if(o_alpha)
 +                result.shade = float4(shade.rgb, shadeAlpha);
 +            @else
@@ -9183,17 +9213,44 @@ index 3025a112..7a4fa269 100644
          @end
      @end
  
-@@ -195,6 +319,9 @@ struct PSOutput {
+@@ -220,34 +319,9 @@ struct PSOutput {
  };
  
  PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
+-    @if(o_mip_lod)
+-        float2 lodStep = max(abs(ddx(input.uv0)), abs(ddy(input.uv0))) * lod_params.xy;
+-        float lodMaxDst = max(max(lodStep.x, lodStep.y), 0.000001);
+-        if (lod_params.w > 0.5) {
+-            lodMaxDst = max(lodMaxDst, lod_params.z);
+-        }
+-        float lodTileBase = floor(log2(lodMaxDst));
+-        float lodFrac = lodMaxDst / exp2(max(lodTileBase, 0.0)) - 1.0;
+-        if (lod_params.w > 0.5 && lod_params.w < 1.5 && lodMaxDst < 1.0) {
+-            lodFrac = lodMaxDst - 1.0;
+-        }
+-        if (lod_params.w > 1.5) {
+-            if (lodFrac < 0.0) {
+-                lodFrac = lodMaxDst;
+-            }
+-            lodTileBase += 1.0;
+-        } else if (lodTileBase >= lod_max) {
+-            lodFrac = 1.0;
+-        }
+-        if (lod_params.w > 0.5) {
+-            lodTileBase = max(lodTileBase, 0.0);
+-        } else {
+-            lodFrac = max(lodFrac, 0.0);
+-        }
+-        float lodTile0 = clamp(lodTileBase, 0.0, lod_max);
+-        float lodTile1 = clamp(lodTileBase + 1.0, 0.0, lod_max);
 +    @if(o_uses_lod)
 +        float lodFrac = 0.0;
-+    @end
+     @end
+-
      @for(i in 0..2)
          @if(o_textures[i])
              float2 tc@{i} = input.uv@{i};
-@@ -204,15 +331,73 @@ PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
+@@ -257,16 +331,53 @@ PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
                  int2 texSize@{i};
                  g_texture@{i}.GetDimensions(texSize@{i}.x, texSize@{i}.y);
                  @if(s && t)
@@ -9205,10 +9262,9 @@ index 3025a112..7a4fa269 100644
                  @else
 -                    tc@{i} = float2(tc@{i}.x, clamp(tc@{i}.y, 0.5 / texSize@{i}.y, input.texClampT@{i}));
 +                    tc@{i} = float2(tc@{i}.x, clamp(tc@{i}.y, 0.5 / texSize@{i}.y, texture_clamp[@{i}].y));
-                 @end
-             @end
- 
--            @if(o_three_point_filtering)
++                @end
++            @end
++
 +            @if(i == 0)
 +                @if(o_uses_lod)
 +                    @if(!s && !t)
@@ -9243,19 +9299,19 @@ index 3025a112..7a4fa269 100644
 +                    }
 +                    float lodTile0 = clamp(lodTileBase, 0.0, lod_max);
 +                    float lodTile1 = clamp(lodTileBase + 1.0, 0.0, lod_max);
-+                @end
-+            @end
-+
-+            @if(i == 0 && o_mip_lod)
+                 @end
+             @end
+ 
+             @if(i == 0 && o_mip_lod)
+-                float4 texVal0 = SampleTexel0Lod(tc0, lodTile0);
 +                float4 texVal0 = g_texture0.SampleLevel(g_sampler0, tc0, lodTile0);
-+                @if(o_masks[0])
-+                    @if(o_blend[0])
-+                        float4 blendVal0 = g_textureBlend0.Sample(g_sampler0, tc0);
-+                    @else
-+                        float4 blendVal0 = float4(0, 0, 0, 0);
-+                    @end
-+                    texVal0 = lerp(texVal0, blendVal0, g_textureMask0.Sample(g_sampler0, tc0).a);
-+                @end
+                 @if(o_masks[0])
+                     @if(o_blend[0])
+                         float4 blendVal0 = g_textureBlend0.Sample(g_sampler0, tc0);
+@@ -275,6 +386,17 @@ PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
+                     @end
+                     texVal0 = lerp(texVal0, blendVal0, g_textureMask0.Sample(g_sampler0, tc0).a);
+                 @end
 +            @elseif(o_palette[i])
 +                @if(!s && !t)
 +                    @if(i == 1)
@@ -9267,20 +9323,19 @@ index 3025a112..7a4fa269 100644
 +                    @end
 +                @end
 +                float4 texVal@{i} = paletteSampleCI(g_texture@{i}, g_sampler@{i}, tc@{i}, float2(texSize@{i}), palette_params[@{i}]);
-+            @elseif(o_three_point_filtering)
+             @elseif(o_three_point_filtering)
                  float4 texVal@{i};
                  if (textures[@{i}].linear_filtering) {
-                     @if(o_masks[i])
-@@ -255,7 +440,18 @@ PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
-         @end
+@@ -319,10 +441,17 @@ PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
+     @end
+ 
+     @if(o_mip_lod)
+-        float4 texVal1 = SampleTexel0Lod(tc0, lodTile1);
++        // TEXEL1 reads the next mip level of texture 0
++        float4 texVal1 = g_texture0.SampleLevel(g_sampler0, tc0, lodTile1);
      @end
  
 -    @if(o_alpha) 
-+    @if(o_mip_lod)
-+        // TEXEL1 reads the next mip level of texture 0
-+        float4 texVal1 = g_texture0.SampleLevel(g_sampler0, tc0, lodTile1);
-+    @end
-+
 +    @if(o_two_tile_lod)
 +        // N64 LOD tile selection: TEXEL0's tile clamps to the max level; the
 +        // hardware's second texel is always lod_tile + 1 (real tile 1).
@@ -9291,7 +9346,7 @@ index 3025a112..7a4fa269 100644
          float4 texel;
      @else
          float3 texel;
-@@ -307,16 +503,16 @@ PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
+@@ -374,16 +503,16 @@ PSOutput PSMain(PSInput input, float4 screenSpace : SV_Position) {
      // TODO discard if alpha is 0?
      @if(o_fog)
          @if(o_alpha)
@@ -9313,19 +9368,22 @@ index 3025a112..7a4fa269 100644
  
      @if(o_alpha && o_noise)
 diff --git a/src/fast/shaders/metal/default.shader.metal b/src/fast/shaders/metal/default.shader.metal
-index bf876398..792b279e 100644
+index db9ca8ac..792b279e 100644
 --- a/src/fast/shaders/metal/default.shader.metal
 +++ b/src/fast/shaders/metal/default.shader.metal
-@@ -10,10 +10,37 @@ struct FrameUniforms {
+@@ -10,14 +10,37 @@ struct FrameUniforms {
  };
  
  struct DrawUniforms {
 -    int textureFiltering[6];
--    @if(o_prim_depth)
+-    @if(o_prim_depth || o_mip_lod)
 +    int textureFiltering[7];
      float prim_depth;
 -    @end
-+    float lod_max;
+-    @if(o_mip_lod)
+-    float4 lod_params;
+     float lod_max;
+-    @end
 +    float4 inputs[6];
 +    float4 fog_color;
 +    float4 grayscale_color;
@@ -9357,7 +9415,7 @@ index bf876398..792b279e 100644
  };
  
  struct FragOut {
-@@ -26,36 +53,20 @@ struct FragOut {
+@@ -30,36 +53,20 @@ struct FragOut {
  struct Vertex {
      float4 position [[attribute(@{get_vertex_index()})]];
      @{update_floats(4)}
@@ -9399,7 +9457,7 @@ index bf876398..792b279e 100644
              @{update_floats(3)}
          @end
      @end
-@@ -65,59 +76,145 @@ struct ProjectedVertex {
+@@ -69,59 +76,145 @@ struct ProjectedVertex {
      @for(i in 0..2)
          @if(o_textures[i])
              float2 texCoord@{i};
@@ -9416,11 +9474,11 @@ index bf876398..792b279e 100644
      @end
      @if(o_fog)
 -        float4 fog;
--    @end
--    @if(o_grayscale)
--        float4 grayscale;
 +        float fogFactor;
      @end
+-    @if(o_grayscale)
+-        float4 grayscale;
+-    @end
 -    @for(i in 0..o_inputs)
 +    @if(o_shade)
          @if(o_alpha)
@@ -9518,16 +9576,15 @@ index bf876398..792b279e 100644
 +                shadeAlpha = 1.0;
 +            }
 +        @end
-     @end
--    @for(i in 0..o_inputs)
--         out.input@{i + 1} = in.input@{i + 1};
++    @end
 +    @if(o_point_lighting)
 +        // World-space position derived from the object-space vertex position
 +        float3 worldPos = float3(dot(in.position, lightUniforms.mv_cols[0]),
 +                                 dot(in.position, lightUniforms.mv_cols[1]),
 +                                 dot(in.position, lightUniforms.mv_cols[2]));
      @end
--    out.position = in.position;
+-    @for(i in 0..o_inputs)
+-         out.input@{i + 1} = in.input@{i + 1};
 +    @if(o_shade)
 +        @if(o_lighting)
 +            // N64 RSP lighting: in.shade carries the raw signed vertex normal
@@ -9571,17 +9628,39 @@ index bf876398..792b279e 100644
 +                out.shade = in.shade;
 +            @end
 +        @end
-+    @end
+     @end
+-    out.position = in.position;
 +    // Metal clip space: z in 0..1; y flip is carried in the uniform
 +    out.position = float4(clipPos.x, clipPos.y * transformUniforms.y_scale.x,
 +                          (clipPos.z + clipPos.w) / 2.0, clipPos.w);
      return out;
  }
  // END - BEGIN FRAGMENT SHADER
-@@ -160,6 +257,45 @@ float random(float3 value) {
-     return fract(sin(random) * 143758.5453);
+@@ -159,31 +252,49 @@ float4 hookTexture2D(thread const texture2d<float> tex, thread const sampler tex
+     return tex.sample(texSmplr, uv);
  }
  
+-@if(o_mip_lod)
+-float4 filter3pointLod(thread const texture2d<float> tex, thread const sampler texSmplr, thread const float2& texCoord, thread const float2& texSize, thread const float lod) {
+-    float2 size = max(floor(texSize / exp2(lod)), float2(1.0));
+-    float2 offset = fract((texCoord * size) - float2(0.5));
+-    offset -= float2(step(1.0, offset.x + offset.y));
+-    float4 c0 = tex.sample(texSmplr, texCoord - offset / size, level(lod));
+-    float4 c1 = tex.sample(texSmplr, texCoord - float2(offset.x - sign(offset.x), offset.y) / size, level(lod));
+-    float4 c2 = tex.sample(texSmplr, texCoord - float2(offset.x, offset.y - sign(offset.y)) / size, level(lod));
+-    return c0 + abs(offset.x) * (c1 - c0) + abs(offset.y) * (c2 - c0);
++float random(float3 value) {
++    float random = dot(sin(value), float3(12.9898, 78.233, 37.719));
++    return fract(sin(random) * 143758.5453);
+ }
+ 
+-float4 hookTextureLod(thread const texture2d<float> tex, thread const sampler texSmplr, thread const float2& uv, thread const float2& texSize, thread const int filtering, thread const float lod) {
+-@if(o_three_point_filtering)
+-    if(filtering == @{FILTER_THREE_POINT}) {
+-        return filter3pointLod(tex, texSmplr, uv, texSize, lod);
+-    }
+-@end
+-    return tex.sample(texSmplr, uv, level(lod));
 +@if(o_palette[0] || o_palette[1])
 +// One CI tap: fetch the index (nearest sampler) and look it up in the
 +// 256-entry palette texture. bank is the CI4 bank entry offset.
@@ -9590,8 +9669,12 @@ index bf876398..792b279e 100644
 +                  float2 uv, float bank) {
 +    float idx = tex.sample(texSmplr, uv).r;
 +    return pal.sample(palSmplr, float2((idx * 255.0 + bank + 0.5) / 256.0, 0.5));
-+}
-+
+ }
+-@end
+ 
+-float random(float3 value) {
+-    float random = dot(sin(value), float3(12.9898, 78.233, 37.719));
+-    return fract(sin(random) * 143758.5453);
 +// Filtering happens after the palette lookup, like real hardware:
 +// params.y selects nearest (0), bilinear (1) or N64 three-point (2).
 +float4 paletteSample(thread const texture2d<float> tex, thread const sampler texSmplr,
@@ -9618,13 +9701,12 @@ index bf876398..792b279e 100644
 +    } else {
 +        return paletteTap(tex, texSmplr, pal, palSmplr, uv, params.x);
 +    }
-+}
+ }
 +@end
-+
+ 
  fragment FragOut fragmentShader(
      ProjectedVertex in [[stage_in]],
-     constant FrameUniforms &frameUniforms [[buffer(0)]],
-@@ -182,7 +318,13 @@ fragment FragOut fragmentShader(
+@@ -207,35 +318,13 @@ fragment FragOut fragmentShader(
  @if(o_blend[1])
      , texture2d<float> uTexBlend1 [[texture(5)]]
  @end
@@ -9632,13 +9714,40 @@ index bf876398..792b279e 100644
 +    , texture2d<float> uTexPal [[texture(6)]], sampler uTexPalSmplr [[sampler(6)]]
 +@end
  ) {
+-    @if(o_mip_lod)
+-        float2 lodStep = max(abs(dfdx(in.texCoord0)), abs(dfdy(in.texCoord0))) * drawUniforms.lod_params.xy;
+-        float lodMaxDst = max(max(lodStep.x, lodStep.y), 0.000001);
+-        if (drawUniforms.lod_params.w > 0.5) {
+-            lodMaxDst = max(lodMaxDst, drawUniforms.lod_params.z);
+-        }
+-        float lodTileBase = floor(log2(lodMaxDst));
+-        float lodFrac = lodMaxDst / exp2(max(lodTileBase, 0.0)) - 1.0;
+-        if (drawUniforms.lod_params.w > 0.5 && drawUniforms.lod_params.w < 1.5 && lodMaxDst < 1.0) {
+-            lodFrac = lodMaxDst - 1.0;
+-        }
+-        if (drawUniforms.lod_params.w > 1.5) {
+-            if (lodFrac < 0.0) {
+-                lodFrac = lodMaxDst;
+-            }
+-            lodTileBase += 1.0;
+-        } else if (lodTileBase >= drawUniforms.lod_max) {
+-            lodFrac = 1.0;
+-        }
+-        if (drawUniforms.lod_params.w > 0.5) {
+-            lodTileBase = max(lodTileBase, 0.0);
+-        } else {
+-            lodFrac = max(lodFrac, 0.0);
+-        }
+-        float lodTile0 = clamp(lodTileBase, 0.0, drawUniforms.lod_max);
+-        float lodTile1 = clamp(lodTileBase + 1.0, 0.0, drawUniforms.lod_max);
 +    @if(o_uses_lod)
 +        float lodFrac = 0.0;
-+    @end
+     @end
+-
      @for(i in 0..2)
          @if(o_textures[i])
              @{s = o_clamp[i][0]}
-@@ -192,15 +334,62 @@ fragment FragOut fragmentShader(
+@@ -245,18 +334,61 @@ fragment FragOut fragmentShader(
                  float2 vTexCoordAdj@{i} = in.texCoord@{i};
              @else
                  @if(s && t)
@@ -9650,9 +9759,11 @@ index bf876398..792b279e 100644
                  @else
 -                    float2 vTexCoordAdj@{i} = float2(in.texCoord@{i}.x, fast::clamp(in.texCoord@{i}.y, 0.5 / texSize@{i}.y, in.texClampT@{i}));
 +                    float2 vTexCoordAdj@{i} = float2(in.texCoord@{i}.x, fast::clamp(in.texCoord@{i}.y, 0.5 / texSize@{i}.y, drawUniforms.texture_clamp[@{i}].y));
-+                @end
-+            @end
-+
+                 @end
+             @end
+ 
+-            @if(i == 0 && o_mip_lod)
+-                float4 texVal0 = hookTextureLod(uTex0, uTex0Smplr, vTexCoordAdj0, texSize0, drawUniforms.textureFiltering[0], lodTile0);
 +            @if(i == 0)
 +                @if(o_uses_lod)
 +                    // N64 texture LOD (RDP-accurate): max absolute UV derivative,
@@ -9683,10 +9794,9 @@ index bf876398..792b279e 100644
 +                    }
 +                    float lodTile0 = clamp(lodTileBase, 0.0, drawUniforms.lod_max);
 +                    float lodTile1 = clamp(lodTileBase + 1.0, 0.0, drawUniforms.lod_max);
-                 @end
-             @end
- 
--            float4 texVal@{i} = hookTexture2D(uTex@{i}, uTex@{i}Smplr, vTexCoordAdj@{i}, texSize@{i}, drawUniforms.textureFiltering[@{i}]);
++                @end
++            @end
++
 +            @if(i == 0)
 +                @if(o_mip_lod)
 +                    float4 texVal0 = uTex0.sample(uTex0Smplr, vTexCoordAdj0, level(lodTile0));
@@ -9695,26 +9805,25 @@ index bf876398..792b279e 100644
 +                @else
 +                    float4 texVal@{i} = hookTexture2D(uTex@{i}, uTex@{i}Smplr, vTexCoordAdj@{i}, texSize@{i}, drawUniforms.textureFiltering[@{i}]);
 +                @end
-+            @else
+             @else
+-                float4 texVal@{i} = hookTexture2D(uTex@{i}, uTex@{i}Smplr, vTexCoordAdj@{i}, texSize@{i}, drawUniforms.textureFiltering[@{i}]);
 +                @if(o_palette[1])
 +                    float4 texVal1 = paletteSample(uTex1, uTex1Smplr, uTexPal, uTexPalSmplr, vTexCoordAdj1, texSize1, drawUniforms.palette_params[1]);
 +                @else
 +                    float4 texVal@{i} = hookTexture2D(uTex@{i}, uTex@{i}Smplr, vTexCoordAdj@{i}, texSize@{i}, drawUniforms.textureFiltering[@{i}]);
 +                @end
-+            @end
+             @end
  
              @if(o_masks[i])
-                 float2 maskSize@{i} = float2(uTexMask@{i}.get_width(), uTexMask@{i}.get_height());
-@@ -215,7 +404,18 @@ fragment FragOut fragmentShader(
-             @end
-         @end
+@@ -274,9 +406,16 @@ fragment FragOut fragmentShader(
      @end
--    
-+
-+    @if(o_mip_lod)
+ 
+     @if(o_mip_lod)
+-        float4 texVal1 = hookTextureLod(uTex0, uTex0Smplr, vTexCoordAdj0, texSize0, drawUniforms.textureFiltering[0], lodTile1);
 +        // TEXEL1 reads the next mip level of texture 0
 +        float4 texVal1 = uTex0.sample(uTex0Smplr, vTexCoordAdj0, level(lodTile1));
-+    @end
+     @end
+-    
 +
 +    @if(o_two_tile_lod)
 +        // N64 LOD tile selection: TEXEL0's tile clamps to the max level; the
@@ -9725,7 +9834,7 @@ index bf876398..792b279e 100644
      @if(o_alpha)
          float4 texel;
      @else
-@@ -269,16 +469,16 @@ fragment FragOut fragmentShader(
+@@ -330,16 +469,16 @@ fragment FragOut fragmentShader(
  
      @if(o_fog)
          @if(o_alpha)
@@ -9747,10 +9856,10 @@ index bf876398..792b279e 100644
  
      @if(o_alpha && o_noise)
 diff --git a/src/fast/shaders/opengl/default.shader.glsl b/src/fast/shaders/opengl/default.shader.glsl
-index 1fe86aa8..b1392552 100644
+index ee707e11..b1392552 100644
 --- a/src/fast/shaders/opengl/default.shader.glsl
 +++ b/src/fast/shaders/opengl/default.shader.glsl
-@@ -1,297 +1,498 @@
+@@ -1,359 +1,498 @@
 -@prism(type='fragment', name='Fast3D Fragment Shader', version='1.0.0', description='Ported shader to prism', author='Emill & Prism Team')
 -
 -@{GLSL_VERSION}
@@ -9878,6 +9987,11 @@ index 1fe86aa8..b1392552 100644
 -    uniform float prim_depth;
 -    @end
 -
+-    @if(o_mip_lod)
+-    uniform vec4 uLodParams;
+-    uniform float lod_max;
+-    @end
+-
 -    uniform int texture_width[2];
 -    uniform int texture_height[2];
 -    uniform int texture_filtering[2];
@@ -9915,9 +10029,58 @@ index 1fe86aa8..b1392552 100644
 -        return @{texture}(tex, uv);
 -    }
 -
+-    @if(o_mip_lod)
+-    vec4 filter3pointLod(in sampler2D tex, in vec2 texCoord, in vec2 texSize, in float lod) {
+-        vec2 size = max(floor(texSize / exp2(lod)), vec2(1.0));
+-        vec2 offset = fract(texCoord*size - vec2(0.5));
+-        offset -= step(1.0, offset.x + offset.y);
+-        vec4 c0 = textureLod(tex, texCoord - offset / size, lod);
+-        vec4 c1 = textureLod(tex, texCoord - vec2(offset.x - sign(offset.x), offset.y) / size, lod);
+-        vec4 c2 = textureLod(tex, texCoord - vec2(offset.x, offset.y - sign(offset.y)) / size, lod);
+-        return c0 + abs(offset.x)*(c1-c0) + abs(offset.y)*(c2-c0);
+-    }
+-
+-    vec4 hookTextureLod(in int id, sampler2D tex, in vec2 uv, in vec2 texSize, in float lod) {
+-    @if(o_three_point_filtering)
+-        if(texture_filtering[id] == @{FILTER_THREE_POINT}) {
+-            return filter3pointLod(tex, uv, texSize, lod);
+-        }
+-    @end
+-        return textureLod(tex, uv, lod);
+-    }
+-    @end
+-
 -    #define TEX_SIZE(tex) vec2(texture_width[tex], texture_height[tex])
 -
 -    void main() {
+-        @if(o_mip_lod)
+-            vec2 lodStep = max(abs(dFdx(vTexCoord0)), abs(dFdy(vTexCoord0))) * uLodParams.xy;
+-            float lodMaxDst = max(max(lodStep.x, lodStep.y), 0.000001);
+-            if (uLodParams.w > 0.5) {
+-                lodMaxDst = max(lodMaxDst, uLodParams.z);
+-            }
+-            float lodTileBase = floor(log2(lodMaxDst));
+-            float lodFrac = lodMaxDst / exp2(max(lodTileBase, 0.0)) - 1.0;
+-            if (uLodParams.w > 0.5 && uLodParams.w < 1.5 && lodMaxDst < 1.0) {
+-                lodFrac = lodMaxDst - 1.0;
+-            }
+-            if (uLodParams.w > 1.5) {
+-                if (lodFrac < 0.0) {
+-                    lodFrac = lodMaxDst;
+-                }
+-                lodTileBase += 1.0;
+-            } else if (lodTileBase >= lod_max) {
+-                lodFrac = 1.0;
+-            }
+-            if (uLodParams.w > 0.5) {
+-                lodTileBase = max(lodTileBase, 0.0);
+-            } else {
+-                lodFrac = max(lodFrac, 0.0);
+-            }
+-            float lodTile0 = clamp(lodTileBase, 0.0, lod_max);
+-            float lodTile1 = clamp(lodTileBase + 1.0, 0.0, lod_max);
+-        @end
+-
 -        @for(i in 0..2)
 -            @if(o_textures[i])
 -                @{s = o_clamp[i][0]}
@@ -9937,7 +10100,11 @@ index 1fe86aa8..b1392552 100644
 -                    @end
 -                @end
 -
--                vec4 texVal@{i} = hookTexture2D(@{i}, uTex@{i}, vTexCoordAdj@{i}, texSize@{i});
+-                @if(i == 0 && o_mip_lod)
+-                    vec4 texVal0 = hookTextureLod(0, uTex0, vTexCoordAdj0, texSize0, lodTile0);
+-                @else
+-                    vec4 texVal@{i} = hookTexture2D(@{i}, uTex@{i}, vTexCoordAdj@{i}, texSize@{i});
+-                @end
 -
 -                @if(o_masks[i])
 -                    @if(opengles) 
@@ -9957,6 +10124,10 @@ index 1fe86aa8..b1392552 100644
 -                    texVal@{i} = mix(texVal@{i}, blendVal@{i}, maskVal@{i}.a);
 -                @end
 -            @end
+-        @end
+-
+-        @if(o_mip_lod)
+-            vec4 texVal1 = hookTextureLod(0, uTex0, vTexCoordAdj0, texSize0, lodTile1);
 -        @end
 -
 -        @if(o_alpha) 
@@ -11326,7 +11497,7 @@ index 8235c8ad..9eb40462 100644
  
      loader.Init(temp);
 diff --git a/src/ship/window/gui/Gui.cpp b/src/ship/window/gui/Gui.cpp
-index 1f9279bd..eeddd51f 100644
+index fb90ac39..610e949e 100644
 --- a/src/ship/window/gui/Gui.cpp
 +++ b/src/ship/window/gui/Gui.cpp
 @@ -1,5 +1,14 @@
@@ -11344,7 +11515,7 @@ index 1f9279bd..eeddd51f 100644
  #include "ship/window/gui/Gui.h"
  
  #include <cstring>
-@@ -226,12 +235,50 @@ void Gui::DrawMenu() {
+@@ -228,12 +237,50 @@ void Gui::DrawMenu() {
  
      ImGui::DockSpace(dockId, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None | ImGuiDockNodeFlags_NoDockingInCentralNode);
  
@@ -11398,7 +11569,7 @@ index 1f9279bd..eeddd51f 100644
                     GetMenuBar()) {
              GetMenuBar()->ToggleVisibility();
          }
-@@ -243,6 +290,73 @@ void Gui::DrawMenu() {
+@@ -245,6 +292,73 @@ void Gui::DrawMenu() {
              mImGuiIo->ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;
          }
      }
@@ -11472,7 +11643,7 @@ index 1f9279bd..eeddd51f 100644
  
      // Mac interprets this as cmd+r when io.ConfigMacOSXBehavior is on (on by default)
      if ((ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl)) &&
-@@ -291,7 +405,24 @@ void Gui::StartFrame() {
+@@ -295,7 +409,24 @@ void Gui::StartFrame() {
      ImGui::NewFrame();
  }
  

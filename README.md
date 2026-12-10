@@ -16,13 +16,13 @@ PC port of *Banjo-Kazooie* (Nintendo 64), that runs natively on a jailbroken PS5
 
 ## Status
 
-**In development. It does not run on the console yet.**
+**In development. It builds, but has not been run on a console yet.**
 
 | Step | State |
 | --- | --- |
 | Repository layout and build environment | Done |
-| Vulkan renderer in Lighthouse's engine | In progress |
-| Build and package the title | To do |
+| Vulkan renderer in Lighthouse's engine | Builds |
+| Build and package the title | Done |
 | Start on the console | To do |
 | Convert the ROM on the console | To do |
 | Controller, sound and saves | To do |
@@ -45,6 +45,25 @@ changes for the PS5 are kept apart, as patches:
 
 To update the upstream: move `vendor/lighthouse` to the new revision, apply the patches again with
 `ps5/tools/setup-source.sh`, and fix what no longer fits.
+
+## Build
+
+On x86-64 Linux (a container will do), with `cmake`, `ninja`, `git`, `g++`, `python3` (with Pillow
+and numpy) and zlib's headers:
+
+```sh
+git submodule update --init --recursive
+ps5/tools/build.sh                  # eboot.bin, into dist/PPSA99464/
+ps5/tools/assets.sh                 # lighthouse.o2r and the ROM converter's recipes
+python3 ps5/art/make-title-art.py   # the icon and the background, before build.sh
+```
+
+`PS5_STACK` (default `.deps/stack`) is a folder with the PS5 toolchain: `llvm/` (LLVM 18),
+`ps5-payload-sdk/` and `PS5_Vulkan/` (with RADV built), all by mihawk-99 but LLVM, plus
+`vulkan-headers/` and `zlib/include/`. The first three come ready in the `deps/` folder of
+[longshot-oberon](https://github.com/rimidalv333/longshot-oberon)'s release; there, link
+`llvm/bin/clang` as `clang++`, `clang-cpp` and `llvm-clang++`, `llvm-ar` as `llvm-ranlib` and
+`llvm-objcopy` as `llvm-strip`.
 
 ## Supported ROMs
 

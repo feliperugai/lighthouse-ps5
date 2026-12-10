@@ -18,13 +18,13 @@ Nintendo 64.
 
 ## Situação
 
-**Em desenvolvimento. Ainda não roda no console.**
+**Em desenvolvimento. Já compila, mas ainda não foi aberto em um console.**
 
 | Etapa | Estado |
 | --- | --- |
 | Estrutura do repositório e ambiente de compilação | Pronta |
-| Renderizador Vulkan no motor do Lighthouse | Em andamento |
-| Compilar e empacotar o título | A fazer |
+| Renderizador Vulkan no motor do Lighthouse | Compila |
+| Compilar e empacotar o título | Pronto |
 | Abrir no console | A fazer |
 | Converter a ROM no console | A fazer |
 | Controle, som e saves | A fazer |
@@ -47,6 +47,25 @@ As mudanças para o PS5 ficam separadas, como patches:
 
 Para atualizar o upstream: mover `vendor/lighthouse` para a nova revisão, reaplicar os patches com
 `ps5/tools/setup-source.sh` e corrigir o que não encaixar.
+
+## Compilar
+
+Em Linux x86-64 (um contêiner serve), com `cmake`, `ninja`, `git`, `g++`, `python3` (com Pillow e
+numpy) e os cabeçalhos da zlib:
+
+```sh
+git submodule update --init --recursive
+ps5/tools/build.sh                  # eboot.bin, em dist/PPSA99464/
+ps5/tools/assets.sh                 # lighthouse.o2r e as receitas do conversor da ROM
+python3 ps5/art/make-title-art.py   # o ícone e o fundo, antes do build.sh
+```
+
+`PS5_STACK` (padrão `.deps/stack`) é uma pasta com o ferramental do PS5: `llvm/` (LLVM 18),
+`ps5-payload-sdk/` e `PS5_Vulkan/` (com o RADV compilado), todos de mihawk-99 menos o LLVM, mais
+`vulkan-headers/` e `zlib/include/`. Os três primeiros vêm prontos na pasta `deps/` da release do
+[longshot-oberon](https://github.com/rimidalv333/longshot-oberon); nela, crie os atalhos de
+`llvm/bin/clang` como `clang++`, `clang-cpp` e `llvm-clang++`, de `llvm-ar` como `llvm-ranlib` e de
+`llvm-objcopy` como `llvm-strip`.
 
 ## ROMs aceitas
 

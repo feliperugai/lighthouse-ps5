@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ghostship for the PlayStation 5 - link the title and package its folder.
+# Lighthouse for the PlayStation 5 - link the title and package its folder.
 #
 #   link-title.sh BUILD_DIR PS5_VULKAN_DIR SDK OBJECT...
 #
@@ -99,12 +99,6 @@ for name in "${shims[@]}"; do
     radv_link_flags+=("--defsym=$name=ps5dl_$name")
 done
 radv_link_flags+=(--version-script "$work/link/shims-local.map")
-# The game defines these names of the C library's itself (libultra's _Printf, its own
-# atan2f): they stay the title's own, not exports that would replace libc.prx's
-# The game's own _Printf stays local: the converter takes no application exports
-# (PS5_Ghostship also kept SM64's atan2f here; Shipwright has none)
-printf '{\n    local:\n        _Printf;\n};\n' > "$work/link/game-local.map"
-radv_link_flags+=(--version-script "$work/link/game-local.map")
 "$sdk/bin/prospero-lld" "${radv_linker_script[@]}" --eh-frame-hdr "${radv_link_flags[@]}" \
     --version-script "$native/app-symbols.map" --exclude-libs=ALL \
     -e _start -o "$work/link/llvm-pie.elf" \
@@ -176,6 +170,6 @@ dirty=$(git -C "$root" status --porcelain --ignore-submodules=all --untracked-fi
 } | paste -sd' ' > "$app/build_id.txt"
 # The licences beside eboot.bin
 mkdir -p "$app/licenses"
-cp "$root/vendor/shipwright/LICENSE" "$app/licenses/Shipwright-LICENSE.txt" 2>/dev/null || true
-cp "$root/LICENSE" "$app/licenses/PS5_Shipwright-LICENSE.txt"
+cp "$root/vendor/lighthouse/LICENSE.md" "$app/licenses/Lighthouse-LICENSE.txt" 2>/dev/null || true
+cp "$root/LICENSE" "$app/licenses/lighthouse-ps5-LICENSE.txt"
 cp "$vulkan/LICENSE" "$app/licenses/PS5_Vulkan-LICENSE.txt"

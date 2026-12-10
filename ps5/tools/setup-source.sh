@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Ship of Harkinian for the PlayStation 5 - the game's sources, with the console's changes.
+# Lighthouse for the PlayStation 5 - the game's sources, with the console's changes.
 #
-#   ps5/tools/setup-source.sh          apply ps5/patches/{shipwright,libultraship,torch}.patch
+#   ps5/tools/setup-source.sh          apply ps5/patches/{lighthouse,libultraship,torch}.patch
 #   ps5/tools/setup-source.sh --save   write the trees' changes back to the patches
 #
-# vendor/shipwright is Shipwright at an upstream revision, with libultraship and
+# vendor/lighthouse is Lighthouse at an upstream revision, with libultraship and
 # Torch as its own submodules. What the console needs changed is kept here as
 # patches, not as forks. A patch already applied is left alone, so this can run
 # before every build.
@@ -12,9 +12,9 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
-game="$root/vendor/shipwright"
-trees=(shipwright:"$game" libultraship:"$game/libultraship" torch:"$game/torch")
-[[ -f $game/libultraship/CMakeLists.txt ]] || git -C "$root" submodule update --init --recursive vendor/shipwright
+game="$root/vendor/lighthouse"
+trees=(lighthouse:"$game" libultraship:"$game/libultraship" torch:"$game/Torch")
+[[ -f $game/libultraship/CMakeLists.txt ]] || git -C "$root" submodule update --init --recursive vendor/lighthouse
 
 if [[ ${1:-} == --save ]]; then
     for entry in "${trees[@]}"; do

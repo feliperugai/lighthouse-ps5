@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ship of Harkinian for the PlayStation 5 - SDL2 at a pinned release, patched for the console.
+# Lighthouse for the PlayStation 5 - SDL2 at a pinned release, patched for the console.
 #
 #   ps5/tools/setup-sdl.sh       fetch it into .deps/SDL2 (once a release), print the path
 #
@@ -9,7 +9,7 @@
 # SPDX-License-Identifier: MIT
 set -euo pipefail
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
-sdl="$root/.deps/SDL2"
+sdl="${PS5_DEPS:-$root/.deps}/SDL2"
 tag=release-2.32.10
 patch="$root/ps5/patches/sdl.patch"
 stamp="$tag $(sha256sum "$patch" | cut -d' ' -f1)"

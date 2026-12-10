@@ -1,8 +1,8 @@
-# Ship of Harkinian for the PlayStation 5 - what the console adds to Shipwright's own build.
-# (Derived from griches/PS5_Ghostship's ps5-game.cmake.)
+# Lighthouse for the PlayStation 5 - what the console adds to Lighthouse's own build.
+# (Derived from damiantw/PS5_Lighthouse's, itself from griches/PS5_Ghostship's.)
 #
-# tools/build.sh configures vendor/ghostship itself with the payload SDK's
-# toolchain, and names this file as CMAKE_PROJECT_Ship_INCLUDE: CMake
+# tools/build.sh configures vendor/lighthouse itself with the payload SDK's
+# toolchain, and names this file as CMAKE_PROJECT_Lighthouse_INCLUDE: CMake
 # includes it right after the project() call, before the build reads its
 # options and looks for its dependencies. It provides:
 #
@@ -10,14 +10,14 @@
 #   Vulkan   RADV's headers (the driver itself is linked by tools/link-title.sh)
 #   shaderc  built from source: libultraship compiles its shaders at run time
 #   zlib     the headers of the zlib inside the RADV archive
-#   options  the console's choices among Ghostship's own
+#   options  the console's choices among Lighthouse's own
 #
 # and makes the executable's link PS5_Vulkan's (tools/link-title.sh, with RADV).
 # Only the top-level project gets this (CMAKE_PROJECT_<name>_INCLUDE).
 #
 # SPDX-License-Identifier: MIT
 
-foreach(required PS5_PORT_DIR PS5_VULKAN_DIR SDL_DIR)
+foreach(required PS5_PORT_DIR PS5_VULKAN_DIR SDL_DIR PS5_ZLIB_INCLUDE_DIR PS5_VULKAN_INCLUDE_DIR)
 	if(NOT ${required})
 		message(FATAL_ERROR "ps5-game.cmake: ${required} is not set (use ps5/tools/build.sh)")
 	endif()
@@ -41,7 +41,7 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(ps5_platform_archive ${CMAKE_BINARY_DIR}/libps5_platform.a)
 
 # zlib is in the RADV archive already (Mesa's own): its headers, and nothing to link
-set(ZLIB_INCLUDE_DIR ${PS5_VULKAN_DIR}/.deps/native/zlib/root/usr/include CACHE PATH "" FORCE)
+set(ZLIB_INCLUDE_DIR ${PS5_ZLIB_INCLUDE_DIR} CACHE PATH "" FORCE)
 set(ZLIB_LIBRARY ${ps5_platform_archive} CACHE FILEPATH "" FORCE)
 
 # The console: klog, the pad, and the libc names a title cannot import
@@ -85,7 +85,7 @@ set(SDL2_INCLUDE_DIRS ${CMAKE_BINARY_DIR}/SDL2/include ${CMAKE_BINARY_DIR}/SDL2/
 include_directories(${SDL2_INCLUDE_DIRS})
 
 # Vulkan: RADV's headers. The driver is in the RADV archive the link adds.
-set(Vulkan_INCLUDE_DIR ${PS5_VULKAN_DIR}/.deps/native/radv-release/include CACHE PATH "" FORCE)
+set(Vulkan_INCLUDE_DIR ${PS5_VULKAN_INCLUDE_DIR} CACHE PATH "" FORCE)
 set(Vulkan_LIBRARY ${ps5_platform_archive} CACHE FILEPATH "" FORCE)
 include_directories(SYSTEM ${Vulkan_INCLUDE_DIR})
 
@@ -128,7 +128,7 @@ foreach(absent HAVE_MEMCPY_S HAVE_STRNCPY_S HAVE_STRERROR_S HAVE_STRERRORLEN_S)
 	set(${absent} "" CACHE INTERNAL "" FORCE)
 endforeach()
 
-# Shipwright's dependencies, from source: the console has no packages to find
+# Lighthouse's dependencies, from source: the console has no packages to find
 # (the toolchain says FreeBSD, so libultraship includes no platform dependency file)
 set(tinyxml2_BUILD_TESTING OFF)
 FetchContent_Declare(tinyxml2 GIT_REPOSITORY https://github.com/leethomason/tinyxml2.git GIT_TAG 10.0.0 GIT_SHALLOW TRUE OVERRIDE_FIND_PACKAGE)
@@ -145,7 +145,7 @@ if(NOT TARGET libzip::zip)
 endif()
 include_directories(${libzip_SOURCE_DIR}/lib ${libzip_BINARY_DIR})
 
-# SDL2_net (Shipwright's network features include it unconditionally): BSD sockets, from source
+# SDL2_net (Lighthouse's network features include it unconditionally): BSD sockets, from source
 set(SDL2NET_INSTALL OFF CACHE BOOL "" FORCE)
 set(SDL2NET_SAMPLES OFF CACHE BOOL "" FORCE)
 set(SDL2NET_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
@@ -159,40 +159,27 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/sdl2net-include/SDL2)
 file(COPY ${sdl2_net_SOURCE_DIR}/SDL_net.h DESTINATION ${CMAKE_BINARY_DIR}/sdl2net-include/SDL2)
 include_directories(${CMAKE_BINARY_DIR}/sdl2net-include)
 
-# The audio codecs SoH's sample importer uses (ogg, vorbis, opus, opusfile)
+# The audio codecs Lighthouse uses (ogg, vorbis)
 set(INSTALL_DOCS OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
-set(OPUS_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
-set(OPUS_BUILD_TESTING OFF CACHE BOOL "" FORCE)
-set(OP_DISABLE_HTTP ON CACHE BOOL "" FORCE)
-set(OP_DISABLE_DOCS ON CACHE BOOL "" FORCE)
-set(OP_DISABLE_EXAMPLES ON CACHE BOOL "" FORCE)
+set(INSTALL_CMAKE_PACKAGE_MODULE OFF CACHE BOOL "" FORCE)
+# (ogg 1.3.6 and vorbis 1.3.7 name a CMake older than some accept)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 FetchContent_Declare(Ogg GIT_REPOSITORY https://github.com/xiph/ogg.git GIT_TAG v1.3.6 GIT_SHALLOW TRUE OVERRIDE_FIND_PACKAGE)
 FetchContent_Declare(Vorbis GIT_REPOSITORY https://github.com/xiph/vorbis.git GIT_TAG v1.3.7 GIT_SHALLOW TRUE OVERRIDE_FIND_PACKAGE)
-FetchContent_Declare(Opus GIT_REPOSITORY https://github.com/xiph/opus.git GIT_TAG v1.5.2 GIT_SHALLOW TRUE OVERRIDE_FIND_PACKAGE)
-FetchContent_MakeAvailable(Ogg Opus)
+FetchContent_MakeAvailable(Ogg)
 if(NOT TARGET Ogg::ogg)
 	add_library(Ogg::ogg ALIAS ogg)
 endif()
-if(NOT TARGET Opus::opus)
-	add_library(Opus::opus ALIAS opus)
-endif()
 FetchContent_MakeAvailable(Vorbis)
-FetchContent_Declare(OpusFile GIT_REPOSITORY https://github.com/xiph/opusfile.git GIT_TAG v0.12 GIT_SHALLOW TRUE)
-FetchContent_GetProperties(OpusFile)
-if(NOT opusfile_POPULATED)
-	FetchContent_Populate(OpusFile)
-endif()
-# opusfile, without its http and its own CMake (which wants installed packages)
-add_library(opusfile STATIC ${opusfile_SOURCE_DIR}/src/info.c ${opusfile_SOURCE_DIR}/src/internal.c
-	${opusfile_SOURCE_DIR}/src/opusfile.c ${opusfile_SOURCE_DIR}/src/stream.c)
-target_include_directories(opusfile PUBLIC ${opusfile_SOURCE_DIR}/include)
-target_link_libraries(opusfile PUBLIC ogg opus)
-target_compile_definitions(opusfile PRIVATE OP_DISABLE_HTTP OP_DISABLE_FLOAT_API=0)
-include_directories(${opusfile_SOURCE_DIR}/include ${opus_SOURCE_DIR}/include ${ogg_SOURCE_DIR}/include
-	${ogg_BINARY_DIR}/include ${vorbis_SOURCE_DIR}/include)
+foreach(library vorbis vorbisenc vorbisfile)
+	if(NOT TARGET Vorbis::${library})
+		add_library(Vorbis::${library} ALIAS ${library})
+	endif()
+endforeach()
+include_directories(${ogg_SOURCE_DIR}/include ${ogg_BINARY_DIR}/include ${vorbis_SOURCE_DIR}/include)
 
-# Shipwright's options, as the console has them
+# Lighthouse's options, as the console has them
 set(BUILD_REMOTE_CONTROL OFF CACHE BOOL "" FORCE)
 set(USE_NETWORKING OFF CACHE BOOL "" FORCE)
 set(ENABLE_SCRIPTING OFF CACHE BOOL "" FORCE)
@@ -207,7 +194,7 @@ set(CMAKE_CXX_LINK_EXECUTABLE
 # The platform archive is named by its file in the link, so the game does not
 # depend on it by itself (the game's target exists once its CMakeLists.txt has run)
 function(ps5_late_fixes)
-	add_dependencies(soh ps5_platform)
-	set_property(TARGET soh APPEND PROPERTY LINK_DEPENDS ${ps5_platform_archive})
+	add_dependencies(Lighthouse ps5_platform)
+	set_property(TARGET Lighthouse APPEND PROPERTY LINK_DEPENDS ${ps5_platform_archive})
 endfunction()
 cmake_language(DEFER DIRECTORY ${CMAKE_SOURCE_DIR} CALL ps5_late_fixes)

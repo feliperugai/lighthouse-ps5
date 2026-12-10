@@ -20,3 +20,6 @@ ps5ctl.json
 .profile.json
 mkprofile.py
 tools/ps5ctl/__pycache__/
+
+# made by ps5/art/make-title-art.py
+ps5/sce_sys/*.dds

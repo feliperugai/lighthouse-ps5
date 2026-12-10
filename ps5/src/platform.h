@@ -23,7 +23,7 @@ void say(const char *format, ...) __attribute__((format(printf, 1, 2)));
 
 double now_seconds(void);
 
-/* Where settings, saves, logs, mods and oot.o2r live (/data/soh, or
+/* Where settings, saves, logs, mods and bk.o2r live (/data/lighthouse, or
  * /app0/userdata when that cannot be written). Set before main. */
 const char *ps5_data_dir(void);
 

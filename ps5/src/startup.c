@@ -1,7 +1,7 @@
 /*
- * Ship of Harkinian for the PlayStation 5 (from PS5_Ghostship) - what runs before the game's main.
+ * Lighthouse for the PlayStation 5 (from PS5_Shipwright and PS5_Ghostship) - what runs before the game's main.
  *
- * The game's main is its own (vendor/shipwright/soh/soh/OTRGlobals.cpp), so the
+ * The game's main is its own (vendor/lighthouse/src/port/Game.cpp), so the
  * console's start-up is a constructor: standard error into klog and the
  * shell's splash dismissed, and where a title may keep its files.
  *
@@ -9,15 +9,15 @@
  * replaced on every reinstall. What is yours lives in the data folder, outside
  * it, so a reinstall or a deleted title folder leaves it alone:
  *
- *   /data/soh/                 the data folder (PS5_DATA_DIR in env.txt moves it)
- *   /data/soh/oot.o2r          the game's data, made from your own ROM
- *   /data/soh/shipofharkinian.json, Save/, logs/, mods/, imgui.ini
- *   /app0/soh.o2r              Ship of Harkinian's own assets (part of the release)
+ *   /data/lighthouse/                 the data folder (PS5_DATA_DIR in env.txt moves it)
+ *   /data/lighthouse/bk.o2r          the game's data, made from your own ROM
+ *   /data/lighthouse/lighthouse.cfg.json, saves, logs/, mods/, imgui.ini
+ *   /app0/lighthouse.o2r              Lighthouse's own assets (part of the release)
  *   /app0/env.txt              optional: NAME=value lines for the environment
  *
  * If the data folder cannot be made or written, /app0/userdata is used as
  * before. On the first start with a new data folder, what /app0/userdata holds
- * (saves, settings, oot.o2r, mods) is copied into it; files already there win.
+ * (saves, settings, bk.o2r, mods) is copied into it; files already there win.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -34,7 +34,7 @@
 #include "platform.h"
 
 #ifndef PS5_DATA_DIR_DEFAULT
-#define PS5_DATA_DIR_DEFAULT "/data/soh"
+#define PS5_DATA_DIR_DEFAULT "/data/lighthouse"
 #endif
 
 /* Both copies of the environment: the console's libc keeps what setenv sets
