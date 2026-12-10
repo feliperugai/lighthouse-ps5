@@ -30,11 +30,124 @@ index 12be7c57..8447c7a8 100644
  include(ExternalProject)
  ExternalProject_Add(TorchExternal
  	PREFIX TorchExternal
+diff --git a/src/core2/font/print.c b/src/core2/font/print.c
+index 4ff088ba..55a41aa5 100644
+--- a/src/core2/font/print.c
++++ b/src/core2/font/print.c
+@@ -1,4 +1,5 @@
+ // BanjoDecomp: core2/print.c
++#include "port/PS5.h" // [port]
+ #include <ultra64.h>
+ #include "core1/core1.h"
+ #include "functions.h"
+@@ -561,6 +562,11 @@ void *print_getCurrentFontPalette(u8 arg0){
+     return  print_sFonts[print_sCurrentFont][arg0].palette;
+ }
+ 
++#ifdef LIGHTHOUSE_PS5
++// [port] button prompts (src/port/Patches/ButtonPrompts.cpp)
++void *ButtonPrompts_Glyph(char *letter, const char **texture);
++#endif
++
+ void _printbuffer_draw_letter(char letter, f32* xPtr, f32* yPtr, f32 arg3, Gfx **gfx, Mtx **mtx, Vtx **vtx){
+     static f32 left_margin;
+     
+@@ -580,6 +586,10 @@ void _printbuffer_draw_letter(char letter, f32* xPtr, f32* yPtr, f32 arg3, Gfx *
+ 
+ 
+     valid_letter = 0;
++#ifdef LIGHTHOUSE_PS5
++    const char *prompt_texture = NULL;
++    BKSpriteTextureBlock *prompt = (print_sCurrentFont == 0 && !print_sInFontFormatMode) ? ButtonPrompts_Glyph(&letter, &prompt_texture) : NULL;
++#endif
+     x = *xPtr;
+     y = *yPtr;
+     y_offset = 0;
+@@ -594,6 +604,11 @@ void _printbuffer_draw_letter(char letter, f32* xPtr, f32* yPtr, f32 arg3, Gfx *
+                 letter_id = letter - '\x21';
+                 valid_letter = 1;
+             }
++#ifdef LIGHTHOUSE_PS5
++            if(prompt != NULL){
++                valid_letter = 1;
++            }
++#endif
+             break;
+         case 1: //L802F56A0
+             if((u8)letter < 0x80 && print_sBoldFontLetterToSpriteMap[(u8)letter] >= 0){ // [port] char is signed on MSVC; MIPS char is unsigned
+@@ -744,6 +759,13 @@ void _printbuffer_draw_letter(char letter, f32* xPtr, f32* yPtr, f32 arg3, Gfx *
+         }
+     }
+     else{//L802F5C08
++#ifdef LIGHTHOUSE_PS5
++        if(prompt != NULL){
++            letter_sprite = prompt;
++            font_type = SPRITE_TYPE_IA8;
++        }
++        else
++#endif
+         letter_sprite = print_getBoldFontLetterSprite(letter_id, &font_type);
+         if (print_sShakyModeEnabled != 0) {
+                x += randf2(-2.0f, 2.0f);
+@@ -775,6 +797,11 @@ void _printbuffer_draw_letter(char letter, f32* xPtr, f32* yPtr, f32 arg3, Gfx *
+         if (boldHdPath != NULL) {
+             sp210 = (uintptr_t)boldHdPath;
+         }
++#ifdef LIGHTHOUSE_PS5
++        if (prompt != NULL) {
++            sp210 = (uintptr_t)prompt_texture;
++        }
++#endif
+ 
+         if (font_type == SPRITE_TYPE_RGBA32) {
+             gDPLoadTextureTile((*gfx)++, sp210, G_IM_FMT_RGBA, G_IM_SIZ_32b, letter_sprite->w, letter_sprite->h, 0, 0, letter_sprite->x-1, letter_sprite->y - 1, 0, G_TX_CLAMP, G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
+diff --git a/src/core2/gc/zoombox.c b/src/core2/gc/zoombox.c
+index cabdfb95..67f7a0b8 100644
+--- a/src/core2/gc/zoombox.c
++++ b/src/core2/gc/zoombox.c
+@@ -1,4 +1,5 @@
+ // BanjoDecomp: core2/gc/zoombox.c
++#include "port/PS5.h" // [port]
+ #include <ultra64.h>
+ #include "core1/core1.h"
+ #include "core1/core1.h"
+@@ -1521,6 +1522,11 @@ GcZoombox *gczoombox_new(s32 y, GcZoomboxSprite portrait_id, s32 arg2, s32 arg3,
+  *     `str_cnt <= ZOOMBOX_MAX_STRING_COUNT`. Returns 1 on success, 0 on 
+  *     failure
+  */
++#ifdef LIGHTHOUSE_PS5
++// [port] button prompts (src/port/Patches/ButtonPrompts.cpp)
++char *ButtonPrompts_Apply(char *string);
++#endif
++
+ bool gczoombox_setStrings(GcZoombox *this, s32 str_cnt, char **str_ptrs) {
+      // assert!(str_cnt <= ZOOMBOX_MAX_STRING_COUNT)
+     s32 phi_v0;
+@@ -1531,7 +1537,11 @@ bool gczoombox_setStrings(GcZoombox *this, s32 str_cnt, char **str_ptrs) {
+     this->current_str_index = 0;
+     this->str_cnt = str_cnt;
+     for(phi_v0 = 0; phi_v0 < str_cnt; phi_v0++){
++#ifdef LIGHTHOUSE_PS5
++        this->raw_str[phi_v0] = ButtonPrompts_Apply(str_ptrs[phi_v0]);
++#else
+         this->raw_str[phi_v0] = str_ptrs[phi_v0];
++#endif
+     }
+ 
+     for(phi_v0 = str_cnt; phi_v0 < ZOOMBOX_MAX_STRING_COUNT; phi_v0++){
 diff --git a/src/port/Engine.cpp b/src/port/Engine.cpp
-index a9fe06b6..4bc98b4c 100644
+index a9fe06b6..dba48743 100644
 --- a/src/port/Engine.cpp
 +++ b/src/port/Engine.cpp
-@@ -64,7 +64,12 @@
+@@ -29,6 +29,7 @@
+ #include <ship/window/gui/resource/Font.h>
+ 
+ #include "build.h"
++#include "PS5.h"
+ #include "Extractor/ExtractFlow.h"
+ #include "Extractor/GameExtractor.h"
+ #include "GameVersion/BaseGameVersion.h"
+@@ -64,7 +65,12 @@
  #define SAMPLES_PER_FRAME (560 * 2 * 2)
  
  const float imguiScaleOptionToValue[4] = { 0.75f, 1.0f, 1.5f, 2.0f };
@@ -47,7 +160,7 @@ index a9fe06b6..4bc98b4c 100644
  
  // Engine globals
  
-@@ -140,6 +145,12 @@ GameEngine::GameEngine() {
+@@ -140,6 +146,12 @@ GameEngine::GameEngine() {
      this->context->InitWindow(lhFast3dWindow);
      this->context->InitAudio({ .SampleRate = 22000, .SampleLength = 1024, .DesiredBuffered = 2208 });
  
@@ -60,17 +173,32 @@ index a9fe06b6..4bc98b4c 100644
      LighthouseGui::SetupMenu();
  
      if (portArchiveVersionMatch) {
-@@ -329,7 +340,9 @@ void GameEngine::FinishInit() {
+@@ -292,6 +304,14 @@ void GameEngine::FinishInit() {
+     }
+     romArchive = nullptr;
+ 
++#ifdef LIGHTHOUSE_PS5
++    // PlayStation button prompts (ps5/tools/make-prompts.py)
++    if (const std::string prompts = Ship::Context::LocateFileAcrossAppDirs("ps5_prompts.o2r");
++        std::filesystem::exists(prompts)) {
++        context->GetResourceManager()->GetArchiveManager()->AddArchive(prompts);
++    }
++#endif
++
+     const std::string patches_path = Ship::Context::GetPathRelativeToAppDirectory("mods");
+     if (!patches_path.empty() && !std::filesystem::exists(patches_path)) {
+         std::filesystem::create_directories(patches_path);
+@@ -329,7 +349,9 @@ void GameEngine::FinishInit() {
      // Opt-in to memoization and mipmaps
      if (auto interpreter = lhFast3dWindow->GetInterpreterWeak().lock()) {
          interpreter->SetResolvedResourceCacheEnabled(true);
-+        #ifndef __PROSPERO__ // (the console's renderer has its own mipmaps, always on)
++        #ifndef LIGHTHOUSE_PS5 // (the port's renderer has its own mipmaps, always on)
          interpreter->SetMipmapsEnabled(CVarGetInteger(CVAR_SETTING("Mipmaps"), 1));
 +#endif
      }
  
  #ifdef USE_NETWORKING
-@@ -350,7 +363,7 @@ void GameEngine::FinishInit() {
+@@ -350,7 +372,7 @@ void GameEngine::FinishInit() {
      }
      // Instance->LoadDictionary();
      // Instance->LoadPlayerAnims();
@@ -79,7 +207,7 @@ index a9fe06b6..4bc98b4c 100644
      CVarRegisterInteger(CVAR_IMGUI_CONTROLLER_NAV, 1); // always enable controller nav on switch/wii u
  #endif
  }
-@@ -400,6 +413,13 @@ void GameEngine::ScaleImGui() {
+@@ -400,6 +422,13 @@ void GameEngine::ScaleImGui() {
      }
  
      float scale = imguiScaleOptionToValue[imGuiScaleIndex];
@@ -205,6 +333,270 @@ index 36c525c9..995ea6f3 100644
      if (target.empty() && !sLanguages.empty()) {
          target = sLanguages.front().name;
      }
+diff --git a/src/port/PS5.h b/src/port/PS5.h
+new file mode 100644
+index 00000000..a3357227
+--- /dev/null
++++ b/src/port/PS5.h
+@@ -0,0 +1,8 @@
++#pragma once
++
++// What the PlayStation 5 port changes for the player (as opposed to what the console
++// itself needs, which is behind __PROSPERO__). LIGHTHOUSE_PS5_PREVIEW builds it on a PC,
++// to look at without a console.
++#if defined(__PROSPERO__) || defined(LIGHTHOUSE_PS5_PREVIEW)
++#define LIGHTHOUSE_PS5 1
++#endif
+diff --git a/src/port/Patches/ButtonPrompts.cpp b/src/port/Patches/ButtonPrompts.cpp
+new file mode 100644
+index 00000000..486ec2ea
+--- /dev/null
++++ b/src/port/Patches/ButtonPrompts.cpp
+@@ -0,0 +1,244 @@
++// PlayStation button prompts.
++//
++// Banjo-Kazooie's text names the N64's buttons in words. Every zoombox's strings pass
++// through ButtonPrompts_Apply, which puts a byte no font has (0xE1 and up, one for each N64
++// button) where a button is named; the font's letter drawing asks ButtonPrompts_Glyph what
++// to draw for it. That is the symbol of whatever the button is mapped to at the time, so a
++// remapped pad shows its own buttons.
++
++#include "port/PS5.h"
++
++#ifdef LIGHTHOUSE_PS5
++
++#include <cstdint>
++#include <regex>
++#include <string>
++#include <unordered_map>
++#include <vector>
++
++#include <imgui.h>
++#include <libultraship/libultraship.h>
++#include <ship/Context.h>
++#include <ship/controller/controldeck/ControlDeck.h>
++#include <ship/controller/controldevice/controller/Controller.h>
++#include <ship/resource/ResourceManager.h>
++#include <ship/resource/archive/ArchiveManager.h>
++
++#include "port/UI/cvar_prefixes.h"
++
++namespace {
++
++constexpr uint8_t kFirst = 0xE1;
++
++struct Prompt {
++    CONTROLLERBUTTONS_T button; // 0: the four C buttons as one
++    const char* symbol;         // with no controller to ask
++    char letter;                // with no symbols to draw
++};
++const Prompt kPrompts[] = {
++    { BTN_A, "cross", 'A' },             // 0xE1
++    { BTN_B, "circle", 'B' },            // 0xE2
++    { BTN_Z, "l2", 'Z' },                // 0xE3
++    { BTN_R, "r2", 'R' },                // 0xE4
++    { BTN_L, "l1", 'L' },                // 0xE5
++    { BTN_START, "options", 'S' },       // 0xE6
++    { BTN_CUP, "rstick_up", 'C' },       // 0xE7
++    { BTN_CDOWN, "rstick_down", 'C' },   // 0xE8
++    { BTN_CLEFT, "rstick_left", 'C' },   // 0xE9
++    { BTN_CRIGHT, "rstick_right", 'C' }, // 0xEA
++    { 0, "rstick", 'C' },                // 0xEB
++};
++constexpr size_t kCount = sizeof(kPrompts) / sizeof(kPrompts[0]);
++
++const char* SymbolFor(ImGuiKey key) {
++    switch (key) {
++        case ImGuiKey_GamepadFaceDown:
++            return "cross";
++        case ImGuiKey_GamepadFaceRight:
++            return "circle";
++        case ImGuiKey_GamepadFaceLeft:
++            return "square";
++        case ImGuiKey_GamepadFaceUp:
++            return "triangle";
++        case ImGuiKey_GamepadL1:
++            return "l1";
++        case ImGuiKey_GamepadR1:
++            return "r1";
++        case ImGuiKey_GamepadL2:
++            return "l2";
++        case ImGuiKey_GamepadR2:
++            return "r2";
++        case ImGuiKey_GamepadL3:
++            return "l3";
++        case ImGuiKey_GamepadR3:
++            return "r3";
++        case ImGuiKey_GamepadStart:
++            return "options";
++        case ImGuiKey_GamepadBack:
++            return "touchpad";
++        case ImGuiKey_GamepadDpadUp:
++            return "dpad_up";
++        case ImGuiKey_GamepadDpadDown:
++            return "dpad_down";
++        case ImGuiKey_GamepadDpadLeft:
++            return "dpad_left";
++        case ImGuiKey_GamepadDpadRight:
++            return "dpad_right";
++        case ImGuiKey_GamepadLStickUp:
++            return "lstick_up";
++        case ImGuiKey_GamepadLStickDown:
++            return "lstick_down";
++        case ImGuiKey_GamepadLStickLeft:
++            return "lstick_left";
++        case ImGuiKey_GamepadLStickRight:
++            return "lstick_right";
++        case ImGuiKey_GamepadRStickUp:
++            return "rstick_up";
++        case ImGuiKey_GamepadRStickDown:
++            return "rstick_down";
++        case ImGuiKey_GamepadRStickLeft:
++            return "rstick_left";
++        case ImGuiKey_GamepadRStickRight:
++            return "rstick_right";
++        default:
++            return nullptr;
++    }
++}
++
++const char* MappedSymbol(const Prompt& prompt) {
++    auto context = Ship::Context::GetRawInstance();
++    auto deck = context != nullptr ? context->GetControlDeck() : nullptr;
++    auto controller = deck != nullptr ? deck->GetControllerByPort(0) : nullptr;
++    if (prompt.button == 0 || controller == nullptr) {
++        return prompt.symbol;
++    }
++    auto buttons = controller->GetAllButtons();
++    auto found = buttons.find(prompt.button);
++    if (found == buttons.end() || found->second == nullptr) {
++        return prompt.symbol;
++    }
++    // the port's own button when it is one of several; else always the same one
++    const char* symbol = nullptr;
++    std::string first;
++    for (auto& [id, mapping] : found->second->GetAllButtonMappings()) {
++        const char* s = mapping != nullptr ? SymbolFor(mapping->GetGamepadKey()) : nullptr;
++        if (s == nullptr) {
++            continue;
++        }
++        if (std::string(s) == prompt.symbol) {
++            return prompt.symbol;
++        }
++        if (symbol == nullptr || id < first) {
++            symbol = s;
++            first = id;
++        }
++    }
++    return symbol != nullptr ? symbol : prompt.symbol;
++}
++
++// The texture's path, as the display list wants it: a string that stays where it is.
++const char* TexturePath(const char* symbol) {
++    static std::unordered_map<std::string, std::string> paths; // "" when there is none
++    auto it = paths.find(symbol);
++    if (it == paths.end()) {
++        const std::string file = std::string("ps5/prompts/") + symbol;
++        auto archives = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager();
++        it = paths.emplace(symbol, archives->HasFile(file) ? "__OTR__" + file : "").first;
++    }
++    return it->second.empty() ? nullptr : it->second.c_str();
++}
++
++struct Rule {
++    std::regex from;
++    std::string to;
++};
++
++const std::vector<Rule>& Rules() {
++    auto make = [](const char* from, const char* to) {
++        return Rule{ std::regex(from, std::regex::ECMAScript | std::regex::optimize), to };
++    };
++    // The text is in the font's own letters: in the Brazilian font [ is A with a tilde and
++    // \ is O with one. What ends a word is spelled out, since \b knows neither.
++    static const std::vector<Rule> rules = {
++        // Portuguese: 'A'. The C buttons first: they carry their direction beside them.
++        make(R"(OS BOT\\ES 'C' DIREITO E ESQUERDO)", "\xE9 \xEA"),
++        make(R"(NOS BOT\\ES 'C' AMARELOS)", "NO \xEB"),
++        make(R"(OS BOT\\ES 'C' AMARELOS)", "O \xEB"),
++        make(R"((O BOT\[O )?'C' ?-? ?(DE )?CIMA)", "\xE7"),
++        make(R"((O BOT\[O )?'C' ?-? ?(DE )?BAIXO)", "\xE8"),
++        make(R"((O BOT\[O )?'C' ?-? ?ESQUERD[OA])", "\xE9"),
++        make(R"((O BOT\[O )?'C' ?-? ?DIREIT[OA])", "\xEA"),
++        make(R"(O BOT\[O 'C' PARA DISPARAR)", "\xE7 PARA DISPARAR"),
++        make(R"(APERTANDO 'C'!)", "APERTANDO \xE8!"),
++        make(R"('C')", "\xEB"),
++        make(R"('A')", "\xE1"),
++        make(R"('B')", "\xE2"),
++        make(R"('Z')", "\xE3"),
++        make(R"('R')", "\xE4"),
++        // English
++        make(R"(THE LEFT AND RIGHT C BUTTONS)", "\xE9 AND \xEA"),
++        make(R"(THE YELLOW C BUTTONS)", "\xEB"),
++        make(R"(THE (TOP|UP) C BUTTON)", "\xE7"),
++        make(R"(THE (BOTTOM|DOWN) C BUTTON)", "\xE8"),
++        make(R"(THE LEFT C BUTTON)", "\xE9"),
++        make(R"(THE RIGHT C BUTTON)", "\xEA"),
++        make(R"(PRESS THE Z )", "PRESS \xE3 "),
++        // A is a word of its own: only where it can be nothing but the button
++        make(R"((PRESS|PRESSING|TAP|AND HOLD|APERTE|APERTAR|SUR|DR\]CKE) A(?=[ ,.!?]|$))", "$1 \xE1"),
++        make(R"((^|[ ,.?])A (- YES|- SIM|- OUI|- JA|FOR YES))", "$1\xE1 $2"),
++        make(R"((^|[ ,.?!])B(?=[ ,.!?]|$))", "$1\xE2"),
++        make(R"((^|[ ,.?!])Z(?=[ ,.!?]|-TRIGGER|$))", "$1\xE3"),
++        make(R"((^|[ ,.?!])R(?=[ ,.!?]|$))", "$1\xE4"),
++        make(R"((OR|OU) START (TO QUIT|PARA SAIR))", "$1 \xE6 $2"),
++    };
++    return rules;
++}
++
++} // namespace
++
++// The zoombox's string with its buttons as prompts: the same pointer when it names none.
++extern "C" char* ButtonPrompts_Apply(char* string) {
++    if (string == nullptr || !CVarGetInteger(CVAR_SETTING("PS5.ButtonPrompts"), 1)) {
++        return string;
++    }
++    // (a Japanese string, in a font of its own)
++    if ((uint8_t)string[0] == 0xFD && string[1] == 0x6A) {
++        return string;
++    }
++    static std::unordered_map<std::string, std::string> made; // "" when nothing changes
++    auto [it, isNew] = made.try_emplace(string);
++    if (isNew) {
++        std::string text = string;
++        for (const auto& rule : Rules()) {
++            text = std::regex_replace(text, rule.from, rule.to);
++        }
++        if (text != string) {
++            it->second = text;
++        }
++    }
++    return it->second.empty() ? string : it->second.data();
++}
++
++// What to draw for a letter: the cell's size and the texture for a prompt, or nullptr. A
++// prompt with no symbol to draw becomes the button's own letter.
++extern "C" void* ButtonPrompts_Glyph(char* letter, const char** texture) {
++    const uint8_t code = (uint8_t)*letter;
++    if (code < kFirst || code >= kFirst + kCount) {
++        return nullptr;
++    }
++    const Prompt& prompt = kPrompts[code - kFirst];
++    const char* path = TexturePath(MappedSymbol(prompt));
++    if (path == nullptr) {
++        path = TexturePath(prompt.symbol);
++    }
++    if (path == nullptr) {
++        *letter = prompt.letter;
++        return nullptr;
++    }
++    // a BKSpriteTextureBlock: what is drawn of the cell, and the cell (ps5/tools/make-prompts.py)
++    static int16_t cell[4] = { 14, 13, 16, 13 };
++    *texture = path;
++    return cell;
++}
++
++#endif
 diff --git a/src/port/Resource/AssetTrace.cpp b/src/port/Resource/AssetTrace.cpp
 index dbeed251..b250a5cd 100644
 --- a/src/port/Resource/AssetTrace.cpp
@@ -219,10 +611,15 @@ index dbeed251..b250a5cd 100644
  #include <execinfo.h>
  #include <csignal>
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
-index 4de32152..ac7cdcf4 100644
+index 4de32152..88a32ee3 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp
 +++ b/src/port/UI/LighthouseMenuSettings.cpp
-@@ -322,6 +322,11 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -1,3 +1,4 @@
++#include "port/PS5.h"
+ #include "LighthouseMenu.h"
+ #include "port/build.h"
+ #include "port/Engine.h"
+@@ -322,6 +323,11 @@ void LighthouseMenu::AddMenuSettings() {
              for (const auto& name : Lighthouse::GetAvailableLanguageNames()) {
                  if (Lighthouse::LanguageKey(name) == key) {
                      Lighthouse::SetActiveLanguage(name);
@@ -234,16 +631,32 @@ index 4de32152..ac7cdcf4 100644
                      break;
                  }
              }
-@@ -491,7 +496,9 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -491,7 +497,9 @@ void LighthouseMenu::AddMenuSettings() {
          .Callback([](WidgetInfo& info) {
              auto fastWnd = dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
              if (auto interpreter = fastWnd ? fastWnd->GetInterpreterWeak().lock() : nullptr) {
-+#ifndef __PROSPERO__ // (the console's renderer has its own mipmaps, always on)
++#ifndef LIGHTHOUSE_PS5
                  interpreter->SetMipmapsEnabled(CVarGetInteger(CVAR_SETTING("Mipmaps"), 1));
 +#endif
              }
          })
          .Options(CheckboxOptions()
+@@ -542,6 +550,15 @@ void LighthouseMenu::AddMenuSettings() {
+ 
+     path.column = SECTION_COLUMN_2;
+     AddWidget(path, "Additional Control Settings", WIDGET_SEPARATOR_TEXT);
++#ifdef LIGHTHOUSE_PS5
++    AddWidget(path, "PlayStation Button Prompts", WIDGET_CVAR_CHECKBOX)
++        .CVar(CVAR_SETTING("PS5.ButtonPrompts"))
++        .RaceDisable(false)
++        .Options(CheckboxOptions()
++                     .Tooltip("Shows the controller's own buttons where the game's text names the Nintendo 64's. "
++                              "Follows the controller bindings.")
++                     .DefaultValue(true));
++#endif
+     AddWidget(path, "Control Scheme", WIDGET_CVAR_COMBOBOX)
+         .CVar(CVAR_SETTING("Controls.Scheme"))
+         .RaceDisable(false)
 diff --git a/src/port/UI/LighthouseModals.cpp b/src/port/UI/LighthouseModals.cpp
 index 2f6d0263..d79a6ef0 100644
 --- a/src/port/UI/LighthouseModals.cpp
