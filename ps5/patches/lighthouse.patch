@@ -243,6 +243,56 @@ index cabdfb95..da695452 100644
      }
  
      for(phi_v0 = str_cnt; phi_v0 < ZOOMBOX_MAX_STRING_COUNT; phi_v0++){
+diff --git a/src/port/DevTools/PS5Preview.cpp b/src/port/DevTools/PS5Preview.cpp
+new file mode 100644
+index 00000000..30fe1b91
+--- /dev/null
++++ b/src/port/DevTools/PS5Preview.cpp
+@@ -0,0 +1,44 @@
++// The PC preview's remote control, for trying things from a script. Files in the data folder:
++//   theme-test.txt    the name of the theme to put on
++//   dialog-test.txt   a dialog's asset id, in hexadecimal: shown once
++
++#include "port/PS5.h"
++
++#ifdef LIGHTHOUSE_PS5_PREVIEW
++
++#include <cstdlib>
++#include <filesystem>
++#include <fstream>
++#include <string>
++
++#include <libultraship/libultraship.h>
++#include <ship/Context.h>
++
++#include "port/FrameHost.h"
++#include "port/Localization/Language.h"
++#include "port/UI/cvar_prefixes.h"
++
++extern "C" int gcdialog_showDialog(int text_id, int arg1, float* pos, void* marker, void* callback, void* trigger);
++
++static std::string Line(const char* name) {
++    std::ifstream file(Ship::Context::GetPathRelativeToAppDirectory(name));
++    std::string line;
++    std::getline(file, line);
++    return line;
++}
++
++void PS5Preview_Poll() {
++    if (static unsigned calls = 0; ++calls % 30 != 0) {
++        return;
++    }
++    if (const std::string name = Line("theme-test.txt"); !name.empty()) {
++        CVarSetInteger(CVAR_SETTING("PS5.Theme"), name == "Original" ? 0 : Lighthouse::LanguageKey(name));
++    }
++    if (const std::string id = Line("dialog-test.txt"); !id.empty()) {
++        std::filesystem::remove(Ship::Context::GetPathRelativeToAppDirectory("dialog-test.txt"));
++        Lighthouse::RunOnGameThread(
++            [id] { gcdialog_showDialog(std::strtol(id.c_str(), nullptr, 16), 0xE, nullptr, nullptr, nullptr, nullptr); });
++    }
++}
++
++#endif
 diff --git a/src/port/Engine.cpp b/src/port/Engine.cpp
 index a9fe06b6..10ba15b2 100644
 --- a/src/port/Engine.cpp
@@ -377,7 +427,7 @@ index 2cb6ff82..de718bc9 100644
  #else
  #define LIGHTHOUSE_NATIVE_FILE_DIALOG 1
 diff --git a/src/port/Interpolation/FramePacing.cpp b/src/port/Interpolation/FramePacing.cpp
-index b70a9ad4..1fd38876 100644
+index b70a9ad4..da50b0cd 100644
 --- a/src/port/Interpolation/FramePacing.cpp
 +++ b/src/port/Interpolation/FramePacing.cpp
 @@ -15,6 +15,7 @@
@@ -388,10 +438,20 @@ index b70a9ad4..1fd38876 100644
  #include "port/OS/OS.h"
  #include "port/Patches/Patches.h"
  #include "port/UI/cvar_prefixes.h"
-@@ -37,6 +38,9 @@ inline long long NsSince(Clock::time_point t0) {
+@@ -36,7 +37,19 @@ inline long long NsSince(Clock::time_point t0) {
+     return std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - t0).count();
  }
  
++#ifdef LIGHTHOUSE_PS5_PREVIEW
++} // namespace
++void PS5Preview_Poll(); // src/port/DevTools/PS5Preview.cpp
++namespace {
++#endif
++
  void SyncAltAssets() {
++#ifdef LIGHTHOUSE_PS5_PREVIEW
++    PS5Preview_Poll();
++#endif
 +#ifdef LIGHTHOUSE_PS5
 +    Themes::Sync();
 +#endif
@@ -869,10 +929,10 @@ index 68ddb7d2..a5777642 100644
          return nullptr;
 diff --git a/src/port/Resource/Alt/Themes.cpp b/src/port/Resource/Alt/Themes.cpp
 new file mode 100644
-index 00000000..ea5f8ba5
+index 00000000..35874016
 --- /dev/null
 +++ b/src/port/Resource/Alt/Themes.cpp
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,234 @@
 +#include "Themes.h"
 +
 +#include <atomic>
@@ -887,7 +947,6 @@ index 00000000..ea5f8ba5
 +
 +#include <algorithm>
 +#include <filesystem>
-+#include <fstream>
 +#include <memory>
 +#include <unordered_map>
 +
@@ -1079,15 +1138,6 @@ index 00000000..ea5f8ba5
 +}
 +
 +void Themes::Sync() {
-+#ifdef LIGHTHOUSE_PS5_PREVIEW
-+    // to try themes from a script: the name of one in theme-test.txt
-+    if (static unsigned calls = 0; ++calls % 30 == 0) {
-+        std::ifstream file(Ship::Context::GetPathRelativeToAppDirectory("theme-test.txt"));
-+        if (std::string name; file && std::getline(file, name)) {
-+            CVarSetInteger(CVAR_SETTING("PS5.Theme"), name == "Original" ? 0 : Lighthouse::LanguageKey(name));
-+        }
-+    }
-+#endif
 +    // the bold letters were made again, on the game's thread: what was drawn meanwhile goes
 +    static std::atomic<bool> lettersMade{ false };
 +    if (lettersMade.exchange(false)) {
