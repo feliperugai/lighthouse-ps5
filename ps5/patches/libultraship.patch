@@ -1396,7 +1396,7 @@ index 00000000..7423510e
 +
 +#endif
 diff --git a/include/fast/interpreter.h b/include/fast/interpreter.h
-index 270a86cb..f90a7acc 100644
+index 270a86cb..aed607f0 100644
 --- a/include/fast/interpreter.h
 +++ b/include/fast/interpreter.h
 @@ -81,8 +81,15 @@ enum class ShaderOpts {
@@ -1568,7 +1568,17 @@ index 270a86cb..f90a7acc 100644
      void EndFrame();
      void HandleWindowEvents();
      bool IsFrameReady();
-@@ -434,6 +475,11 @@ class Interpreter {
+@@ -425,6 +466,9 @@ class Interpreter {
+     // When ImportTexture encounters this address, it uses SelectTextureFb instead
+     // of reading from CPU memory — giving full GPU resolution with no readback.
+     void RegisterFbTexture(const void* cpuAddr, int fbId);
++    bool IsFbTexture(uintptr_t cpuAddr) const {
++        return mFbTextures.contains(cpuAddr);
++    }
+     void UnregisterFbTexture(const void* cpuAddr);
+ 
+     void SetNativeDimensions(float width, float height);
+@@ -434,6 +478,11 @@ class Interpreter {
  
      // private: TODO make these private
      void Flush();
@@ -1580,7 +1590,7 @@ index 270a86cb..f90a7acc 100644
      ShaderProgram* LookupOrCreateShaderProgram(uint64_t id0, uint64_t id1);
      ColorCombiner* LookupOrCreateColorCombiner(const ColorCombinerKey& key);
      void ShaderCacheClear();
-@@ -441,6 +487,7 @@ class Interpreter {
+@@ -441,6 +490,7 @@ class Interpreter {
      std::shared_ptr<Ship::IResource> ResolveResourceCached(const char* path);
      bool TextureCacheLookup(int i, const TextureCacheKey& key);
      void TextureCacheDelete(const uint8_t* origAddr);
@@ -1588,7 +1598,7 @@ index 270a86cb..f90a7acc 100644
      void ImportTextureRgba16(int tile, bool importReplacement);
      void ImportTextureRgba32(int tile, bool importReplacement);
      void ImportTextureIA4(int tile, bool importReplacement);
-@@ -452,18 +499,19 @@ class Interpreter {
+@@ -452,18 +502,19 @@ class Interpreter {
      void ImportTextureCi8(int tile, bool importReplacement);
      void ImportTextureRaw(int tile, bool importReplacement);
      void ImportTextureImg(int tile, bool importReplacement);
@@ -1613,7 +1623,7 @@ index 270a86cb..f90a7acc 100644
  
      void GfxSpMatrix(uint8_t params, const int32_t* addr);
      void GfxSpPopMatrix(uint32_t count);
-@@ -532,23 +580,64 @@ class Interpreter {
+@@ -532,23 +583,64 @@ class Interpreter {
      GfxTextureCache mTextureCache{};
      std::unordered_map<const void*, std::shared_ptr<Ship::IResource>> mResolvedResourceCache;
      bool mResolvedResourceCacheEnabled = false;
@@ -1692,7 +1702,7 @@ index 270a86cb..f90a7acc 100644
  
      GfxDimensions mGfxCurrentWindowDimensions{}; // gfx_current_window_dimensions;
      int32_t mCurWindowPosX{};
-@@ -585,6 +674,7 @@ class Interpreter {
+@@ -585,6 +677,7 @@ class Interpreter {
      std::unordered_map<uintptr_t, int> mFbTextures; // CPU addr -> GPU FB id
  
      const std::unordered_map<Mtx*, MtxF>* mCurMtxReplacements;
@@ -1700,7 +1710,7 @@ index 270a86cb..f90a7acc 100644
      bool mMarkerOn; // This was originally a debug feature. Now it seems to control s2dex?
      std::unordered_map<size_t, const char*> mShaders;
  
-@@ -600,6 +690,7 @@ class Interpreter {
+@@ -600,6 +693,7 @@ class Interpreter {
  };
  
  void gfx_set_target_ucode(UcodeHandlers ucode);
@@ -6547,7 +6557,7 @@ index 00000000..e63fc5f4
 +}
 +#endif
 diff --git a/src/fast/interpreter.cpp b/src/fast/interpreter.cpp
-index 34d8ce96..89bd7256 100644
+index 34d8ce96..f489a6ab 100644
 --- a/src/fast/interpreter.cpp
 +++ b/src/fast/interpreter.cpp
 @@ -1,5 +1,9 @@
@@ -6560,7 +6570,15 @@ index 34d8ce96..89bd7256 100644
  #include <math.h>
  #include <stdint.h>
  #include <stdlib.h>
-@@ -52,11 +56,11 @@ std::stack<std::string> currentDir;
+@@ -15,6 +19,7 @@
+ #include <map>
+ #include <set>
+ #include <unordered_map>
++#include <unordered_set>
+ #include <vector>
+ #include <list>
+ #include <stack>
+@@ -52,11 +57,11 @@ std::stack<std::string> currentDir;
  #define SUPPORT_CHECK(x) assert(x)
  
  // SCALE_M_N: upscale/downscale M-bit integer to N-bit
@@ -6575,7 +6593,7 @@ index 34d8ce96..89bd7256 100644
  #define SCALE_8_3(VAL_) ((VAL_) / 0x24)
  
  // Based off the current set native dimensions or active framebuffer
-@@ -117,6 +121,8 @@ Interpreter::Interpreter() {
+@@ -117,6 +122,8 @@ Interpreter::Interpreter() {
      mRsp = new RSP();
      mRdp = new RDP();
      mBufVbo = new float[MAX_TRI_BUFFER * (32 * 3)];
@@ -6584,7 +6602,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  Interpreter::~Interpreter() {
-@@ -137,10 +143,153 @@ static constexpr float N64_PRIM_DEPTH_MAX = 32767.0f;
+@@ -137,10 +144,153 @@ static constexpr float N64_PRIM_DEPTH_MAX = 32767.0f;
  void Interpreter::Flush() {
      if (mBufVboLen > 0) {
          mRapi->SetCurrentPrimDepth((float)mRdp->prim_depth / N64_PRIM_DEPTH_MAX);
@@ -6617,7 +6635,7 @@ index 34d8ce96..89bd7256 100644
 +    }
 +    if (mMtxCurrentValid && slot == mMtxHistoryCurrent) {
 +        mMtxCurrentValid = false;
-     }
++    }
 +    // A new entry at this slot invalidates any palette mapping that pointed here
 +    if (mBatchSlotForHistory[slot] >= 0) {
 +        Flush();
@@ -6732,13 +6750,13 @@ index 34d8ce96..89bd7256 100644
 +                u.inputs[j][3] = color->a / 255.0f;
 +            }
 +        }
-+    }
+     }
 +
 +    mRapi->SetCombinerUniforms(u);
  }
  
  ShaderProgram* Interpreter::LookupOrCreateShaderProgram(uint64_t id0, uint64_t id1) {
-@@ -201,6 +350,7 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -201,6 +351,7 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
      uint64_t shaderId1 = key.options;
      uint8_t shaderInputMapping[2][7] = { { 0 } };
      bool usedTextures[2]{};
@@ -6746,7 +6764,7 @@ index 34d8ce96..89bd7256 100644
      for (uint32_t i = 0; i < 2 && (i == 0 || is2Cyc); i++) {
          uint32_t rgbA = (key.combine_mode >> (i * 28)) & 0xf;
          uint32_t rgbB = (key.combine_mode >> (i * 28 + 4)) & 0xf;
-@@ -339,15 +489,20 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -339,15 +490,20 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                          val = SHADER_NOISE;
                          break;
                      case G_CCMUX_LOD_FRACTION:
@@ -6773,7 +6791,7 @@ index 34d8ce96..89bd7256 100644
                      case G_CCMUX_ENVIRONMENT:
                      case G_CCMUX_ENV_ALPHA:
                      case G_CCMUX_KEY_CENTER:
-@@ -355,6 +510,12 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -355,6 +511,12 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                      case G_CCMUX_CONVERT_K4:
                      case G_CCMUX_CONVERT_K5:
                          if (inputNumber[c[i][0][j]] == 0) {
@@ -6786,7 +6804,7 @@ index 34d8ce96..89bd7256 100644
                              shaderInputMapping[0][nextInputNumber - 1] = c[i][0][j];
                              inputNumber[c[i][0][j]] = nextInputNumber++;
                          }
-@@ -404,12 +565,15 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -404,12 +566,15 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                              val = SHADER_COMBINED;
                              break;
                          }
@@ -6808,7 +6826,7 @@ index 34d8ce96..89bd7256 100644
                      case G_ACMUX_1:
                          // case G_ACMUX_PRIM_LOD_FRAC: same numerical value
                          if (j != 2) {
-@@ -418,9 +582,11 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -418,9 +583,11 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
                          }
                          [[fallthrough]]; // for G_ACMUX_PRIM_LOD_FRAC
                      case G_ACMUX_PRIMITIVE:
@@ -6821,7 +6839,7 @@ index 34d8ce96..89bd7256 100644
                              shaderInputMapping[1][nextInputNumber - 1] = c[i][1][j];
                              inputNumber[c[i][1][j]] = nextInputNumber++;
                          }
-@@ -431,14 +597,18 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
+@@ -431,14 +598,18 @@ void Interpreter::GenerateCC(ColorCombiner* comb, const ColorCombinerKey& key) {
              }
          }
      }
@@ -6841,7 +6859,7 @@ index 34d8ce96..89bd7256 100644
      // comb->prg = gfx_lookup_or_create_mShaderProgram(shader_id0, shader_id1);
      memcpy(comb->shader_input_mapping, shaderInputMapping, sizeof(shaderInputMapping));
  }
-@@ -457,24 +627,67 @@ ColorCombiner* Interpreter::LookupOrCreateColorCombiner(const ColorCombinerKey&
+@@ -457,24 +628,67 @@ ColorCombiner* Interpreter::LookupOrCreateColorCombiner(const ColorCombinerKey&
      return &mPrevCombiner->second;
  }
  
@@ -6921,7 +6939,7 @@ index 34d8ce96..89bd7256 100644
  std::shared_ptr<Ship::IResource> Interpreter::ResolveResourceCached(const char* path) {
      if (path == nullptr) {
          return nullptr;
-@@ -510,8 +723,17 @@ void Interpreter::TextureCacheClear() {
+@@ -510,8 +724,17 @@ void Interpreter::TextureCacheClear() {
      std::fill(std::begin(mRenderingState.mTextures), std::end(mRenderingState.mTextures), nullptr);
  }
  
@@ -6939,7 +6957,7 @@ index 34d8ce96..89bd7256 100644
      mPrevCombiner = mColorCombinerPool.end();
      mRenderingState.mShaderProgram = nullptr;
      mRapi->ClearShaderCache();
-@@ -592,6 +814,25 @@ void Interpreter::TextureCacheDelete(const uint8_t* origAddr) {
+@@ -592,6 +815,25 @@ void Interpreter::TextureCacheDelete(const uint8_t* origAddr) {
      }
  }
  
@@ -6965,7 +6983,7 @@ index 34d8ce96..89bd7256 100644
  // Pick the per-line byte width for texture decode. Prefer the DRAM stride from
  // loaded_texture when it looks like real per-line info (differs from total size).
  // Fall back to the TMEM tile stride when loaded sizes match total (LoadBlock with
-@@ -1012,13 +1253,16 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
+@@ -1012,13 +1254,16 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
      uint32_t lineSizeBytes = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].line_size_bytes;
      uint32_t palIdx = mRdp->texture_tile[tile].palette; // 0-15
  
@@ -6987,7 +7005,7 @@ index 34d8ce96..89bd7256 100644
  
      uint32_t baseLineSizeBytes = GetEffectiveLineSize(lineSizeBytes, fullImageLineSizeBytes, sizeBytes,
                                                        mRdp->texture_tile[tile].line_size_bytes);
-@@ -1067,6 +1311,15 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
+@@ -1067,6 +1312,15 @@ void Interpreter::ImportTextureCi4(int tile, bool importReplacement) {
              uint32_t srcPixelIdx = y * (fullImageLineSizeBytes * 2) + x;
              uint8_t byte = addr[srcPixelIdx / 2];
              uint8_t idx = (byte >> (4 - (srcPixelIdx % 2) * 4)) & 0xf;
@@ -7003,7 +7021,7 @@ index 34d8ce96..89bd7256 100644
              uint16_t col16 = (palette[idx * 2] << 8) | palette[idx * 2 + 1]; // Big endian load
              uint8_t a = col16 & 1;
              uint8_t r = col16 >> 11;
-@@ -1100,7 +1353,8 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
+@@ -1100,7 +1354,8 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
          mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].full_image_line_size_bytes;
      uint32_t lineSizeBytes = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].line_size_bytes;
  
@@ -7013,7 +7031,7 @@ index 34d8ce96..89bd7256 100644
          SPDLOG_WARN("CI8: null palette (pal0={}, pal1={})", static_cast<const void*>(mRdp->palettes[0]),
                      static_cast<const void*>(mRdp->palettes[1]));
          return;
-@@ -1109,6 +1363,14 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
+@@ -1109,6 +1364,14 @@ void Interpreter::ImportTextureCi8(int tile, bool importReplacement) {
      for (uint32_t i = 0, j = 0; i < sizeBytes; j += fullImageLineSizeBytes - lineSizeBytes) {
          for (uint32_t k = 0; k < lineSizeBytes; i++, k++, j++) {
              uint8_t idx = addr[j];
@@ -7028,7 +7046,7 @@ index 34d8ce96..89bd7256 100644
              uint16_t col16 = (mRdp->palettes[idx / 128][(idx % 128) * 2] << 8) |
                               mRdp->palettes[idx / 128][(idx % 128) * 2 + 1]; // Big endian load
              uint8_t a = col16 & 1;
-@@ -1174,7 +1436,7 @@ void Interpreter::ImportTextureImg(int tile, bool importReplacement) {
+@@ -1174,7 +1437,7 @@ void Interpreter::ImportTextureImg(int tile, bool importReplacement) {
  
      uint16_t width = metadata->width;
      uint16_t height = metadata->height;
@@ -7037,7 +7055,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
-@@ -1221,7 +1483,7 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
+@@ -1221,7 +1484,7 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
  
      if (resultNewLineSize == 4 * width && resultNewHeight == height) {
          // Can use the texture directly since it has the correct dimensions
@@ -7046,7 +7064,7 @@ index 34d8ce96..89bd7256 100644
          return;
      }
  
-@@ -1269,10 +1531,11 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
+@@ -1269,10 +1532,11 @@ void Interpreter::ImportTextureRaw(int tile, bool importReplacement) {
              uploadHeight = resultNewHeight;
          }
      }
@@ -7059,7 +7077,7 @@ index 34d8ce96..89bd7256 100644
      for (size_t k = 0; k < RDP::TMEM_JOURNAL_SIZE; k++) {
          size_t idx = (mRdp->tmem_load_head + RDP::TMEM_JOURNAL_SIZE - 1 - k) % RDP::TMEM_JOURNAL_SIZE;
          const RDP::TmemLoadEntry& entry = mRdp->tmem_loads[idx];
-@@ -1284,74 +1547,96 @@ const RDP::TmemLoadEntry* Interpreter::FindTmemLoad(uint16_t tmemWord) const {
+@@ -1284,74 +1548,96 @@ const RDP::TmemLoadEntry* Interpreter::FindTmemLoad(uint16_t tmemWord) const {
      return nullptr;
  }
  
@@ -7181,7 +7199,7 @@ index 34d8ce96..89bd7256 100644
          levels++;
          prevLine = t.line_size_bytes;
          prevTmem = t.tmem;
-@@ -1359,7 +1644,10 @@ uint8_t Interpreter::DetectMipChain(uint32_t baseTile) const {
+@@ -1359,7 +1645,10 @@ uint8_t Interpreter::DetectMipChain(uint32_t baseTile) const {
      return levels;
  }
  
@@ -7193,7 +7211,7 @@ index 34d8ce96..89bd7256 100644
                                 uint32_t height, const uint8_t* const palettes[2], uint8_t paletteIndex, uint8_t* dst) {
      uint32_t i = 0;
      if (fmt == G_IM_FMT_RGBA && siz == G_IM_SIZ_16b) {
-@@ -1373,14 +1661,19 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+@@ -1373,14 +1662,19 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
                  dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
              }
          }
@@ -7217,7 +7235,7 @@ index 34d8ce96..89bd7256 100644
      }
      if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_4b) {
          for (uint32_t y = 0; y < height; y++) {
-@@ -1394,7 +1687,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+@@ -1394,7 +1688,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
                  dst[4 * i + 3] = (part & 1) ? 255 : 0;
              }
          }
@@ -7226,7 +7244,7 @@ index 34d8ce96..89bd7256 100644
      }
      if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_8b) {
          for (uint32_t y = 0; y < height; y++) {
-@@ -1407,7 +1700,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+@@ -1407,7 +1701,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
                  dst[4 * i + 3] = SCALE_4_8(row[x] & 0xf);
              }
          }
@@ -7235,7 +7253,7 @@ index 34d8ce96..89bd7256 100644
      }
      if (fmt == G_IM_FMT_IA && siz == G_IM_SIZ_16b) {
          for (uint32_t y = 0; y < height; y++) {
-@@ -1419,7 +1712,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+@@ -1419,7 +1713,7 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
                  dst[4 * i + 3] = row[2 * x + 1];
              }
          }
@@ -7244,7 +7262,7 @@ index 34d8ce96..89bd7256 100644
      }
      if (fmt == G_IM_FMT_I && siz == G_IM_SIZ_4b) {
          for (uint32_t y = 0; y < height; y++) {
-@@ -1432,22 +1725,27 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+@@ -1432,22 +1726,27 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
                  dst[4 * i + 3] = intensity;
              }
          }
@@ -7279,7 +7297,7 @@ index 34d8ce96..89bd7256 100644
          for (uint32_t y = 0; y < height; y++) {
              const uint8_t* row = src + y * strideBytes;
              for (uint32_t x = 0; x < width; x++, i++) {
-@@ -1459,9 +1757,12 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+@@ -1459,9 +1758,12 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
                  dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
              }
          }
@@ -7293,7 +7311,7 @@ index 34d8ce96..89bd7256 100644
          for (uint32_t y = 0; y < height; y++) {
              const uint8_t* row = src + y * strideBytes;
              for (uint32_t x = 0; x < width; x++, i++) {
-@@ -1474,84 +1775,59 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
+@@ -1474,84 +1776,59 @@ static void DecodeTileToRgba32(uint8_t fmt, uint8_t siz, const uint8_t* src, uin
                  dst[4 * i + 3] = (col16 & 1) ? 255 : 0;
              }
          }
@@ -7413,7 +7431,7 @@ index 34d8ce96..89bd7256 100644
      uint8_t fmt = mRdp->texture_tile[tile].fmt;
      uint8_t siz = mRdp->texture_tile[tile].siz;
      uint32_t texFlags = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].tex_flags;
-@@ -1615,6 +1891,14 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
+@@ -1615,6 +1892,14 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
          key = { origAddr, {}, fmt, siz, paletteIndex, origSizeBytes };
      }
      key.mip_levels = mCurrentMipExtraLevels;
@@ -7428,7 +7446,7 @@ index 34d8ce96..89bd7256 100644
  
      if (TextureCacheLookup(i, key)) {
          return;
-@@ -1693,6 +1977,10 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
+@@ -1693,6 +1978,10 @@ void Interpreter::ImportTexture(int i, int tile, bool importReplacement) {
              SPDLOG_ERROR("Invalid texture format. Fmt = {}", fmt);
              break;
      }
@@ -7439,7 +7457,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  void Interpreter::ImportTextureMask(int i, int tile) {
-@@ -1753,7 +2041,7 @@ void Interpreter::ImportTextureMask(int i, int tile) {
+@@ -1753,7 +2042,7 @@ void Interpreter::ImportTextureMask(int i, int tile) {
          }
      }
  
@@ -7448,7 +7466,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  void Interpreter::NormalizeVector(float v[3]) {
-@@ -1842,6 +2130,8 @@ void Interpreter::GfxSpMatrix(uint8_t parameters, const int32_t* addr) {
+@@ -1842,6 +2131,8 @@ void Interpreter::GfxSpMatrix(uint8_t parameters, const int32_t* addr) {
          mRsp->lights_changed = 1;
      }
      MatrixMul(mRsp->MP_matrix, mRsp->modelview_matrix_stack[mRsp->modelview_matrix_stack_size - 1], mRsp->P_matrix);
@@ -7457,7 +7475,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  void Interpreter::GfxSpPopMatrix(uint32_t count) {
-@@ -1855,6 +2145,7 @@ void Interpreter::GfxSpPopMatrix(uint32_t count) {
+@@ -1855,6 +2146,7 @@ void Interpreter::GfxSpPopMatrix(uint32_t count) {
          }
      }
      mRsp->lights_changed = true;
@@ -7465,7 +7483,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  float Interpreter::AdjXForAspectRatio(float x) const {
-@@ -1883,6 +2174,16 @@ void Interpreter::AdjustWidthHeightForScale(uint32_t& width, uint32_t& height, u
+@@ -1883,6 +2175,16 @@ void Interpreter::AdjustWidthHeightForScale(uint32_t& width, uint32_t& height, u
  }
  
  void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx* vertices) {
@@ -7482,7 +7500,7 @@ index 34d8ce96..89bd7256 100644
      for (size_t i = 0; i < n_vertices; i++, dest_index++) {
          const F3DVtx_t* v = &vertices[i].v;
          const F3DVtx_tn* vn = &vertices[i].n;
-@@ -1892,131 +2193,31 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
+@@ -1892,131 +2194,31 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
              return;
          }
  
@@ -7625,7 +7643,7 @@ index 34d8ce96..89bd7256 100644
          } else {
              d->color.r = v->cn[0];
              d->color.g = v->cn[1];
-@@ -2026,47 +2227,13 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
+@@ -2026,47 +2228,13 @@ void Interpreter::GfxSpVertex(size_t n_vertices, size_t dest_index, const F3DVtx
          d->u = U;
          d->v = V;
  
@@ -7647,15 +7665,15 @@ index 34d8ce96..89bd7256 100644
 -        if (z > w) {
 -            d->clip_rej |= 32; // CLIP_FAR
 -        }
-+        // Clip rejection and backface culling are handled by the GPU now (it
-+        // clips natively, and face culling is set per draw from the geometry
-+        // mode), so no per-vertex clip flags are computed here.
- 
+-
 -        d->x = x;
 -        d->y = y;
 -        d->z = z;
 -        d->w = w;
--
++        // Clip rejection and backface culling are handled by the GPU now (it
++        // clips natively, and face culling is set per draw from the geometry
++        // mode), so no per-vertex clip flags are computed here.
+ 
 -        if (mRsp->geometry_mode & G_FOG) {
 -            if (fabsf(w) < 0.001f) {
 -                // To avoid division by zero
@@ -7679,7 +7697,7 @@ index 34d8ce96..89bd7256 100644
      }
  }
  
-@@ -2081,16 +2248,127 @@ void Interpreter::GfxSpModifyVertex(uint16_t vtx_idx, uint8_t where, uint32_t va
+@@ -2081,16 +2249,127 @@ void Interpreter::GfxSpModifyVertex(uint16_t vtx_idx, uint8_t where, uint32_t va
      v->v = t;
  }
  
@@ -7810,7 +7828,7 @@ index 34d8ce96..89bd7256 100644
          return;
      }
  
-@@ -2098,39 +2376,30 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2098,39 +2377,30 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
      const uint32_t cull_front = get_attr(CULL_FRONT);
      const uint32_t cull_back = get_attr(CULL_BACK);
  
@@ -7874,7 +7892,7 @@ index 34d8ce96..89bd7256 100644
      }
  
      // depth_test is set when the fragment has a depth value to compare (either from vertex Z via
-@@ -2220,21 +2489,11 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2220,21 +2490,11 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
      if (use_prim_depth) {
          cc_options |= SHADER_OPT(PRIM_DEPTH);
      }
@@ -7897,7 +7915,7 @@ index 34d8ce96..89bd7256 100644
      }
  
      if (mRdp->loaded_texture[0].masked) {
-@@ -2250,12 +2509,81 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2250,12 +2510,81 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
          cc_options |= SHADER_OPT(TEXEL1_BLEND);
      }
  
@@ -7979,7 +7997,7 @@ index 34d8ce96..89bd7256 100644
      uint32_t tm = 0;
      uint32_t tex_width[2], tex_height[2], tex_width2[2], tex_height2[2];
      uint32_t effective_tile[2];
-@@ -2263,22 +2591,43 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2263,22 +2592,43 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
      for (int i = 0; i < 2; i++) {
          uint32_t tile = mRdp->first_tile_index + i;
  
@@ -8029,7 +8047,7 @@ index 34d8ce96..89bd7256 100644
                  mCurrentMipExtraLevels = 0;
                  if (mRdp->loaded_texture[i].masked) {
                      ImportTextureMask(SHADER_FIRST_MASK_TEXTURE + i, tile);
-@@ -2380,6 +2729,11 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2380,6 +2730,11 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
              }
  
              bool linear_filter = (mRdp->other_mode_h & (3U << G_MDSFT_TEXTFILT)) != G_TF_POINT;
@@ -8041,7 +8059,7 @@ index 34d8ce96..89bd7256 100644
              if (linear_filter != mRenderingState.mTextures[i]->second.linear_filter ||
                  cms != mRenderingState.mTextures[i]->second.cms || cmt != mRenderingState.mTextures[i]->second.cmt) {
                  Flush();
-@@ -2397,6 +2751,18 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2397,6 +2752,18 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
          }
      }
  
@@ -8060,7 +8078,7 @@ index 34d8ce96..89bd7256 100644
      struct ShaderProgram* prg = comb->prg[tm];
      if (prg == NULL) {
          comb->prg[tm] = prg =
-@@ -2413,209 +2779,238 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
+@@ -2413,209 +2780,238 @@ void Interpreter::GfxSpTri1(uint8_t vtx1_idx, uint8_t vtx2_idx, uint8_t vtx3_idx
          mRapi->SetUseAlpha(use_alpha);
          mRenderingState.alpha_blend = use_alpha;
      }
@@ -8467,7 +8485,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  void Interpreter::GfxSpGeometryMode(uint32_t clear, uint32_t set) {
-@@ -2778,8 +3173,8 @@ void Interpreter::GfxSpTexture(uint16_t sc, uint16_t tc, uint8_t level, uint8_t
+@@ -2778,8 +3174,8 @@ void Interpreter::GfxSpTexture(uint16_t sc, uint16_t tc, uint8_t level, uint8_t
          mRdp->textures_changed[1] = true;
      }
  
@@ -8477,7 +8495,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  void Interpreter::GfxDpSetScissor(uint32_t mode, uint32_t ulx, uint32_t uly, uint32_t lrx, uint32_t lry) {
-@@ -2838,7 +3233,6 @@ void Interpreter::GfxDpSetTile(uint8_t fmt, uint32_t siz, uint32_t line, uint32_
+@@ -2838,7 +3234,6 @@ void Interpreter::GfxDpSetTile(uint8_t fmt, uint32_t siz, uint32_t line, uint32_
  
      mRdp->texture_tile[tile].tmem_index =
          tmem != 0; // assume one texture is loaded at address 0 and another texture at any other address
@@ -8485,7 +8503,7 @@ index 34d8ce96..89bd7256 100644
  
      mRdp->textures_changed[0] = true;
      mRdp->textures_changed[1] = true;
-@@ -2851,12 +3245,14 @@ void Interpreter::GfxDpSetTileSize(uint8_t tile, uint16_t uls, uint16_t ult, uin
+@@ -2851,12 +3246,14 @@ void Interpreter::GfxDpSetTileSize(uint8_t tile, uint16_t uls, uint16_t ult, uin
      mRdp->texture_tile[tile].lrt = lrt;
      mRdp->textures_changed[0] = true;
      mRdp->textures_changed[1] = true;
@@ -8501,7 +8519,7 @@ index 34d8ce96..89bd7256 100644
      uint16_t tmem = mRdp->texture_tile[tile].tmem;
      const uint8_t* src = mRdp->texture_to_load.addr;
      uint32_t entryCount = high_index + 1;
-@@ -2895,25 +3291,6 @@ void Interpreter::GfxDpLoadTlut(uint8_t tile, uint32_t high_index) {
+@@ -2895,25 +3292,6 @@ void Interpreter::GfxDpLoadTlut(uint8_t tile, uint32_t high_index) {
      }
  }
  
@@ -8527,7 +8545,7 @@ index 34d8ce96..89bd7256 100644
  void Interpreter::GfxDpLoadBlock(uint8_t tile, uint32_t uls, uint32_t ult, uint32_t lrs, uint32_t dxt) {
      SUPPORT_CHECK(uls == 0);
      SUPPORT_CHECK(ult == 0);
-@@ -2983,12 +3360,20 @@ void Interpreter::GfxDpLoadBlock(uint8_t tile, uint32_t uls, uint32_t ult, uint3
+@@ -2983,12 +3361,20 @@ void Interpreter::GfxDpLoadBlock(uint8_t tile, uint32_t uls, uint32_t ult, uint3
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].tex_flags = mRdp->texture_to_load.tex_flags;
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].raw_tex_metadata = mRdp->texture_to_load.raw_tex_metadata;
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].addr = mRdp->texture_to_load.addr;
@@ -8550,7 +8568,7 @@ index 34d8ce96..89bd7256 100644
      const std::string_view texPath =
          mRdp->texture_to_load.raw_tex_metadata.resource != nullptr
              ? GetBaseTexturePath(mRdp->texture_to_load.raw_tex_metadata.resource->GetInitData()->Path)
-@@ -3058,10 +3443,19 @@ void Interpreter::GfxDpLoadTile(uint8_t tile, uint32_t uls, uint32_t ult, uint32
+@@ -3058,10 +3444,19 @@ void Interpreter::GfxDpLoadTile(uint8_t tile, uint32_t uls, uint32_t ult, uint32
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].tex_flags = mRdp->texture_to_load.tex_flags;
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].raw_tex_metadata = mRdp->texture_to_load.raw_tex_metadata;
      mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index].addr = mRdp->texture_to_load.addr + start_offset_bytes;
@@ -8574,7 +8592,7 @@ index 34d8ce96..89bd7256 100644
  
      const std::string_view texPath =
          mRdp->texture_to_load.raw_tex_metadata.resource != nullptr
-@@ -3134,7 +3528,16 @@ static inline int16_t sign_extend_9(uint32_t v) {
+@@ -3134,7 +3529,16 @@ static inline int16_t sign_extend_9(uint32_t v) {
      return (int16_t)((v & 0x100) ? (int32_t)(v | 0xFFFFFE00u) : (int32_t)v);
  }
  
@@ -8591,7 +8609,7 @@ index 34d8ce96..89bd7256 100644
      mRdp->grayscale_color.r = r;
      mRdp->grayscale_color.g = g;
      mRdp->grayscale_color.b = b;
-@@ -3142,6 +3545,7 @@ void Interpreter::GfxDpSetGrayscaleColor(uint8_t r, uint8_t g, uint8_t b, uint8_
+@@ -3142,6 +3546,7 @@ void Interpreter::GfxDpSetGrayscaleColor(uint8_t r, uint8_t g, uint8_t b, uint8_
  }
  
  void Interpreter::GfxDpSetEnvColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8599,7 +8617,7 @@ index 34d8ce96..89bd7256 100644
      mRdp->env_color.r = r;
      mRdp->env_color.g = g;
      mRdp->env_color.b = b;
-@@ -3149,6 +3553,10 @@ void Interpreter::GfxDpSetEnvColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
+@@ -3149,6 +3554,10 @@ void Interpreter::GfxDpSetEnvColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
  }
  
  void Interpreter::GfxDpSetPrimColor(uint8_t m, uint8_t l, uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8610,7 +8628,7 @@ index 34d8ce96..89bd7256 100644
      mRdp->prim_lod_fraction = l;
      mRdp->prim_lod_min = m;
      mRdp->prim_color.r = r;
-@@ -3158,6 +3566,7 @@ void Interpreter::GfxDpSetPrimColor(uint8_t m, uint8_t l, uint8_t r, uint8_t g,
+@@ -3158,6 +3567,7 @@ void Interpreter::GfxDpSetPrimColor(uint8_t m, uint8_t l, uint8_t r, uint8_t g,
  }
  
  void Interpreter::GfxDpSetFogColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8618,7 +8636,7 @@ index 34d8ce96..89bd7256 100644
      mRdp->fog_color.r = r;
      mRdp->fog_color.g = g;
      mRdp->fog_color.b = b;
-@@ -3165,6 +3574,7 @@ void Interpreter::GfxDpSetFogColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
+@@ -3165,6 +3575,7 @@ void Interpreter::GfxDpSetFogColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
  }
  
  void Interpreter::GfxDpSetBlendColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
@@ -8626,7 +8644,7 @@ index 34d8ce96..89bd7256 100644
      mRdp->blend_color.r = r;
      mRdp->blend_color.g = g;
      mRdp->blend_color.b = b;
-@@ -3210,25 +3620,32 @@ void Interpreter::GfxDrawRectangle(int32_t ulx, int32_t uly, int32_t lrx, int32_
+@@ -3210,25 +3621,32 @@ void Interpreter::GfxDrawRectangle(int32_t ulx, int32_t uly, int32_t lrx, int32_
      struct LoadedVertex* lr = &mRsp->loaded_vertices[MAX_VERTICES + 2];
      struct LoadedVertex* ur = &mRsp->loaded_vertices[MAX_VERTICES + 3];
  
@@ -8659,7 +8677,7 @@ index 34d8ce96..89bd7256 100644
  
      // The coordinates for texture rectangle shall bypass the viewport setting
      struct XYWidthHeight default_viewport;
-@@ -3354,7 +3771,6 @@ void Interpreter::GfxDpImageRectangle(int32_t tile, int32_t w, int32_t h, int32_
+@@ -3354,7 +3772,6 @@ void Interpreter::GfxDpImageRectangle(int32_t tile, int32_t w, int32_t h, int32_
      mRdp->texture_tile[tile].lrs = w * 4;
      mRdp->texture_tile[tile].lrt = h * 4;
      mRdp->texture_tile[tile].line_size_bytes = w << (mRdp->texture_tile[tile].siz >> 1);
@@ -8667,7 +8685,7 @@ index 34d8ce96..89bd7256 100644
  
      auto& loadtex = mRdp->loaded_texture[mRdp->texture_tile[tile].tmem_index];
      loadtex.raw_tex_metadata = {};
-@@ -3498,7 +3914,7 @@ void Interpreter::Gfxs2dexBgCopy(F3DuObjBg* bg) {
+@@ -3498,7 +3915,7 @@ void Interpreter::Gfxs2dexBgCopy(F3DuObjBg* bg) {
          rawTexMetadata.v_pixel_scale = tex->VPixelScale;
          rawTexMetadata.type = tex->Type;
          rawTexMetadata.resource = tex;
@@ -8676,7 +8694,7 @@ index 34d8ce96..89bd7256 100644
      }
  
      s16 dsdx = 4 << 10;
-@@ -3535,7 +3951,7 @@ void Interpreter::Gfxs2dexBg1cyc(F3DuObjBg* bg) {
+@@ -3535,7 +3952,7 @@ void Interpreter::Gfxs2dexBg1cyc(F3DuObjBg* bg) {
          rawTexMetadata.v_pixel_scale = tex->VPixelScale;
          rawTexMetadata.type = tex->Type;
          rawTexMetadata.resource = tex;
@@ -8685,7 +8703,7 @@ index 34d8ce96..89bd7256 100644
      }
  
      // TODO: Implement bg scaling correctly
-@@ -4084,6 +4500,14 @@ bool gfx_dl_handler_common(F3DGfx** cmd0) {
+@@ -4084,6 +4501,14 @@ bool gfx_dl_handler_common(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
      F3DGfx* subGFX = (F3DGfx*)gfx->SegAddr(cmd->words.w1);
@@ -8700,7 +8718,7 @@ index 34d8ce96..89bd7256 100644
      if (C0(16, 1) == 0) {
          // Push return address
          if (subGFX != nullptr) {
-@@ -4381,7 +4805,7 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
+@@ -4381,7 +4806,7 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
                  return false;
              }
  
@@ -8709,7 +8727,24 @@ index 34d8ce96..89bd7256 100644
              texFlags = tex->Flags;
              rawTexMetdata.width = tex->Width;
              rawTexMetdata.height = tex->Height;
-@@ -4496,6 +4920,80 @@ bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
+@@ -4392,7 +4817,15 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
+         }
+     }
+ 
+-    if (!IsValidResolvedAddress(i)) {
++    // A title on the PlayStation 5 is loaded at 0x400000, where a static's address looks like a
++    // segmented one: what stands for a framebuffer (the falling puzzle pieces') is known.
++    if (!gfx->IsFbTexture(i) && !IsValidResolvedAddress(i)) {
++#ifdef __PROSPERO__
++        static std::unordered_set<uintptr_t> refused;
++        if ((i & 1) == 0 && refused.size() < 32 && refused.insert(i).second) {
++            SPDLOG_WARN("texture address {:#x} taken for a segmented one: not drawn", i);
++        }
++#endif
+         return false;
+     }
+ 
+@@ -4496,6 +4929,80 @@ bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
      return false;
  }
  
@@ -8790,7 +8825,7 @@ index 34d8ce96..89bd7256 100644
  bool gfx_set_fb_handler_custom(F3DGfx** cmd0) {
      F3DGfx* cmd = *cmd0;
      Interpreter* gfx = mInstance.lock().get();
-@@ -4547,6 +5045,7 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
+@@ -4547,6 +5054,7 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
      uint16_t* rgba16Buffer = (uint16_t*)cmd->words.w1;
      int fbId = C0(0, 8);
      bool bswap = C0(8, 1);
@@ -8798,7 +8833,7 @@ index 34d8ce96..89bd7256 100644
      ++(*cmd0);
      cmd = *cmd0;
      // Specifying the upper left origin value is unused and unsupported at the renderer level
-@@ -4567,6 +5066,16 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
+@@ -4567,6 +5075,16 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
      }
  #endif
  
@@ -8815,7 +8850,7 @@ index 34d8ce96..89bd7256 100644
      return false;
  }
  
-@@ -4764,6 +5273,10 @@ bool gfx_set_key_r_handler_rdp(F3DGfx** cmd0) {
+@@ -4764,6 +5282,10 @@ bool gfx_set_key_r_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8826,7 +8861,7 @@ index 34d8ce96..89bd7256 100644
      gfx->mRdp->key_center.r = C1(8, 8);
      gfx->mRdp->key_scale.r = C1(0, 8);
      return false;
-@@ -4774,6 +5287,11 @@ bool gfx_set_key_gb_handler_rdp(F3DGfx** cmd0) {
+@@ -4774,6 +5296,11 @@ bool gfx_set_key_gb_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8838,7 +8873,7 @@ index 34d8ce96..89bd7256 100644
      gfx->mRdp->key_center.g = C1(24, 8);
      gfx->mRdp->key_scale.g = C1(16, 8);
      gfx->mRdp->key_center.b = C1(8, 8);
-@@ -4787,6 +5305,10 @@ bool gfx_set_convert_handler_rdp(F3DGfx** cmd0) {
+@@ -4787,6 +5314,10 @@ bool gfx_set_convert_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8849,7 +8884,7 @@ index 34d8ce96..89bd7256 100644
      gfx->mRdp->convert_k[0] = sign_extend_9(C0(13, 9));
      gfx->mRdp->convert_k[1] = sign_extend_9(C0(4, 9));
      // k2 is split across w0 and w1
-@@ -5096,12 +5618,15 @@ static constexpr UcodeHandler otrHandlers = {
+@@ -5096,12 +5627,15 @@ static constexpr UcodeHandler otrHandlers = {
      { OTR_G_REGBLENDEDTEX,
        { "G_REGBLENDEDTEX", gfx_register_blended_texture_handler_custom } },         // G_REGBLENDEDTEX (0x3f)
      { OTR_G_SETINTENSITY, { "G_SETINTENSITY", gfx_set_intensity_handler_custom } }, // G_SETINTENSITY (0x40)
@@ -8865,7 +8900,7 @@ index 34d8ce96..89bd7256 100644
  };
  
  static constexpr UcodeHandler f3dex2Handlers = {
-@@ -5263,6 +5788,24 @@ static void gfx_step() {
+@@ -5263,6 +5797,24 @@ static void gfx_step() {
          // Instead of having a handler for each ucode for switching ucode, just check for it early and return.
      }
  
@@ -8890,7 +8925,7 @@ index 34d8ce96..89bd7256 100644
      if (otrHandlers.contains(opcode)) {
          // OTR filepath handlers expect w1 to be a valid string pointer.
          // Guard against null or N64-segment addresses that would crash in strlen/strncmp.
-@@ -5303,12 +5846,14 @@ static void gfx_step() {
+@@ -5303,12 +5855,14 @@ static void gfx_step() {
  }
  
  void Interpreter::SpReset() {
@@ -8905,7 +8940,7 @@ index 34d8ce96..89bd7256 100644
      // Transposed from the SDK basis on purpose: lookat[0] is LOOKATX and drives S.
      // Only games that never send a lookat see these, and MK64 matches output with them.
      // TODO: Use ucode DMEM defaults from hardware.
-@@ -5508,13 +6053,15 @@ void Interpreter::RunGuiOnly() {
+@@ -5508,13 +6062,15 @@ void Interpreter::RunGuiOnly() {
      }
  }
  
@@ -8922,7 +8957,7 @@ index 34d8ce96..89bd7256 100644
  
      mRapi->UpdateFramebufferParameters(0, mGfxCurrentWindowDimensions.width, mGfxCurrentWindowDimensions.height, 1,
                                         false, true, true, !mRendersToFb);
-@@ -5525,6 +6072,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
+@@ -5525,6 +6081,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
      mRenderingState.viewport = {};
      mRenderingState.scissor = {};
  
@@ -8932,7 +8967,7 @@ index 34d8ce96..89bd7256 100644
      auto dbg = mGfxDebugger;
      g_exec_stack.start((F3DGfx*)commands);
      while (!g_exec_stack.cmd_stack.empty()) {
-@@ -5548,6 +6098,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
+@@ -5548,6 +6107,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
      }
  
      Flush();
@@ -8942,7 +8977,7 @@ index 34d8ce96..89bd7256 100644
      mGfxFrameBuffer = 0;
      currentDir = std::stack<std::string>();
  
-@@ -5693,7 +6246,8 @@ uint16_t Interpreter::GetPixelDepth(float x, float y) {
+@@ -5693,7 +6255,8 @@ uint16_t Interpreter::GetPixelDepth(float x, float y) {
      mGetPixelDepthCached.merge(res);
      mGetPixelDepthPending.clear();
  
@@ -8952,7 +8987,7 @@ index 34d8ce96..89bd7256 100644
  }
  
  void gfx_push_current_dir(char* path) {
-@@ -5792,7 +6346,12 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5792,7 +6355,12 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
      cc_features->opt_invisible = (shader_id1 & SHADER_OPT(INVISIBLE)) != 0;
      cc_features->opt_grayscale = (shader_id1 & SHADER_OPT(GRAYSCALE)) != 0;
      cc_features->opt_prim_depth = (shader_id1 & SHADER_OPT(PRIM_DEPTH)) != 0;
@@ -8965,7 +9000,7 @@ index 34d8ce96..89bd7256 100644
  
      cc_features->clamp[0][0] = shader_id1 & SHADER_OPT(TEXEL0_CLAMP_S);
      cc_features->clamp[0][1] = shader_id1 & SHADER_OPT(TEXEL0_CLAMP_T);
-@@ -5806,15 +6365,21 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5806,15 +6374,21 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
      cc_features->used_blend[0] = false;
      cc_features->used_blend[1] = false;
      cc_features->numInputs = 0;
@@ -8988,7 +9023,7 @@ index 34d8ce96..89bd7256 100644
                  if (cc_features->c[c][i][j] == SHADER_TEXEL0 || cc_features->c[c][i][j] == SHADER_TEXEL0A) {
                      cc_features->usedTextures[0] = true;
                      if (cc_features->opt_2cyc) {
-@@ -5827,11 +6392,16 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5827,11 +6401,16 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
                          cc_features->usedTextures[0] = true;
                      }
                  }
@@ -9006,7 +9041,7 @@ index 34d8ce96..89bd7256 100644
          cc_features->usedTextures[0] = true;
          cc_features->usedTextures[1] = false;
      }
-@@ -5860,6 +6430,9 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5860,6 +6439,9 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
          cc_features->used_blend[1] = true;
      }
  
@@ -9016,7 +9051,7 @@ index 34d8ce96..89bd7256 100644
      cc_features->shader_id = Fast::ShaderIdUnmask(shader_id1);
  }
  
-@@ -5883,4 +6456,4 @@ extern "C" void gfx_register_fb_texture(const void* cpuAddr, int fbId) {
+@@ -5883,4 +6465,4 @@ extern "C" void gfx_register_fb_texture(const void* cpuAddr, int fbId) {
  
  extern "C" void gfx_unregister_fb_texture(const void* cpuAddr) {
      Fast::mInstance.lock().get()->UnregisterFbTexture(cpuAddr);
