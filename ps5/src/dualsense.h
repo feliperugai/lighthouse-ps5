@@ -4,7 +4,7 @@
  *
  * Each turns itself off, for good, if the title did not survive its first use: a file in the
  * data folder is there while it is being tried.
- * SPDX-License-Identifier: GPL-3.0-or-later
+ * SPDX-License-Identifier: MIT
  */
 #pragma once
 

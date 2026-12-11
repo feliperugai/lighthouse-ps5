@@ -1,100 +1,72 @@
-# Lighthouse para PlayStation 5
+<div align="center">
 
-[English](README.md) | **Português (Brasil)**
+<img src="docs/images/banner.png" alt="Lighthouse para PlayStation 5" width="100%">
 
-Port não oficial do **[Lighthouse](https://github.com/HarbourMasters/Lighthouse)**, o port de
-*Banjo-Kazooie* (Nintendo 64) para PC feito pelo HarbourMasters, para rodar de forma nativa em um
-PS5 desbloqueado.
+**Banjo-Kazooie rodando de forma nativa em um PS5 desbloqueado.** 🐻🐦
 
-> **Upstream: [HarbourMasters/Lighthouse](https://github.com/HarbourMasters/Lighthouse)**
->
-> O jogo é o Lighthouse. Todo o trabalho de levar Banjo-Kazooie para plataformas modernas
-> (widescreen, taxa de quadros, melhorias, randomizer, mods) é da equipe dele: Malkierian, JeodC,
-> Caladius, aMannus e demais contribuidores. Este repositório só acrescenta o que falta para ele
-> rodar no PS5. Não é um projeto do HarbourMasters: problemas daqui não devem ser levados a eles.
+[English](README.md) · **Português (Brasil)**
 
-**Nenhum dado do jogo está incluído.** É preciso ter a sua própria cópia de Banjo-Kazooie de
-Nintendo 64.
+[Instalar](docs/pt-br/instalar.md) · [Recursos](docs/pt-br/recursos.md) · [DualSense](docs/pt-br/dualsense.md) · [Temas e idiomas](docs/pt-br/mods.md) · [Compilar](docs/pt-br/compilar.md)
 
-## Situação
+</div>
 
-**Em desenvolvimento. Já compila, mas ainda não foi aberto em um console.**
+> [!IMPORTANT]
+> **Upstream: [HarbourMasters/Lighthouse](https://github.com/HarbourMasters/Lighthouse).** O jogo é o
+> Lighthouse: todo o trabalho de levar Banjo-Kazooie para plataformas modernas é da equipe dele (Malkierian,
+> JeodC, Caladius, aMannus e demais contribuidores). Este é um port não oficial, que só acrescenta o que falta
+> para rodar no PS5. Problemas daqui não devem ser levados a eles.
 
-| Etapa | Estado |
+> [!NOTE]
+> **Nenhum dado do jogo está incluído.** É preciso ter a sua própria cópia de Banjo-Kazooie de Nintendo 64.
+
+## 📸 Como fica
+
+| | |
+| :---: | :---: |
+| ![Spiral Mountain](docs/images/level.jpg) | ![Escolha de jogo, com os botões do PlayStation](docs/images/select-pt.jpg) |
+| **A casa do Banjo** | **Botões do PlayStation nos textos do jogo** |
+| ![O menu](docs/images/menu-pt.jpg) | ![A primeira abertura](docs/images/first-pt.jpg) |
+| **O menu, de madeira e mel** | **A primeira abertura** |
+
+<sub>Imagens da versão de PC, com as texturas originais do jogo.</sub>
+
+## ✨ O que este port acrescenta
+
+| | |
 | --- | --- |
-| Estrutura do repositório e ambiente de compilação | Pronta |
-| Renderizador Vulkan no motor do Lighthouse | Compila |
-| Compilar e empacotar o título | Pronto |
-| Abrir no console | A fazer |
-| Converter a ROM no console | A fazer |
-| Controle, som e saves | A fazer |
-| Botões do PlayStation nos textos, temas, campo de visão | Prontos, vistos só no PC |
+| 🚀 **4K nativo** | Renderizador Vulkan: cerca de 60 quadros por segundo em 4K na primeira abertura |
+| 🎮 **Botões do PlayStation** | As falas mostram ✕ e L2 em vez de A e Z, e acompanham a sua configuração |
+| 🍯 **Um menu próprio** | Madeira, mel e favos, usado com o controle |
+| 🎨 **Temas** | Troque texturas, letras e ícones sem sair do jogo |
+| 💡 **DualSense** | Luz, gatilhos adaptáveis, som no controle, giroscópio e vibração fina |
+| 🌎 **Idiomas** | Acompanha o idioma do console; o menu também está em português |
+| 🔭 **Extras** | Campo de visão de 80% a 150% e transições mais rápidas |
 
-## Como o upstream é usado
+Além de tudo o que o Lighthouse já tem: widescreen, melhorias, randomizer e mods.
+Veja [todos os recursos](docs/pt-br/recursos.md).
 
-O código do Lighthouse não é copiado para cá. Ele entra como submódulo em `vendor/lighthouse`,
-preso a uma revisão, com os submódulos dele (o motor, libultraship, e o conversor da ROM, Torch).
-As mudanças para o PS5 ficam separadas, como patches:
+## 🧩 Situação
 
-| Caminho | O que é |
+Funciona: a primeira abertura em um console foi em 10 de dezembro de 2026, em um PS5 Slim.
+
+| | Estado |
 | --- | --- |
-| `vendor/lighthouse` | O Lighthouse original (upstream), sem alterações gravadas |
-| `ps5/patches/lighthouse.patch` | O que muda no Lighthouse |
-| `ps5/patches/libultraship.patch` | O que muda no motor, principalmente o renderizador Vulkan |
-| `ps5/patches/torch.patch` | O que muda no conversor da ROM |
-| `ps5/src`, `ps5/sdl` | A camada do console: vídeo, controle, som e arquivos |
-| `ps5/tools` | Os scripts de compilação e empacotamento |
+| Abrir, converter a ROM, imagem em 4K | ✅ Visto no console |
+| Botões do PlayStation, menu, campo de visão | 🖥️ Visto só no PC |
+| Temas, português | 🖥️ Visto só no PC |
+| Recursos do DualSense | 🧪 Ainda não testados em um controle |
+| Transição de quebra-cabeça ao pular a abertura | 🐞 Sai com defeito no PS5 |
 
-Para atualizar o upstream: mover `vendor/lighthouse` para a nova revisão, reaplicar os patches com
-`ps5/tools/setup-source.sh` e corrigir o que não encaixar.
+## ⚡ Começo rápido
 
-## Idiomas e mods
+1. [Compile](docs/pt-br/compilar.md) o título: ainda não há download.
+2. Copie a pasta `PPSA99464` para `/data/homebrew/` no console.
+3. Copie a sua ROM `.z64` para `/data/lighthouse/`.
+4. Abra o jogo. Na primeira vez, ele converte a ROM em cerca de um minuto.
 
-Os mods, os diálogos personalizados e os pacotes de idioma do Lighthouse funcionam como no original
-([guias em inglês](https://github.com/HarbourMasters/Lighthouse/tree/main/docs/modding)): os mods
-vão em `/data/lighthouse/mods/` no console, e os pacotes de idioma em `/data/lighthouse/mods/~lang/`.
+Aperte o **touchpad** para abrir o menu. Os detalhes estão em [Instalar](docs/pt-br/instalar.md).
 
-O idioma do jogo acompanha o do console quando há um pacote instalado para ele, até que um seja
-escolhido no menu (Settings > General > Languages). O menu do Lighthouse também está em português (`ps5/lang/`). Ainda
-não testado em um console.
-
-Os **temas** (Configurações > Temas) trocam as texturas, as letras e os ícones sem sair do jogo: coloque
-um `.o2r` de recursos alternativos, ou uma pasta com vários, em `/data/lighthouse/themes/`.
-
-O Lighthouse recusa pacotes do formato antigo (langinfo versão 1). O `ps5/tools/convert-langpack.py`
-atualiza um deles; a licença do pacote é do autor, então nenhum está incluído aqui.
-
-## Compilar
-
-Em Linux x86-64 (um contêiner serve), com `cmake`, `ninja`, `git`, `g++`, `python3` (com Pillow e
-numpy) e os cabeçalhos da zlib:
-
-```sh
-git submodule update --init --recursive
-ps5/tools/build.sh                  # eboot.bin, em dist/PPSA99464/
-ps5/tools/assets.sh                 # lighthouse.o2r e as receitas do conversor da ROM
-python3 ps5/art/make-title-art.py   # o ícone e o fundo, antes do build.sh
-```
-
-`PS5_STACK` (padrão `.deps/stack`) é uma pasta com o ferramental do PS5: `llvm/` (LLVM 18),
-`ps5-payload-sdk/` e `PS5_Vulkan/` (com o RADV compilado), todos de mihawk-99 menos o LLVM, mais
-`vulkan-headers/` e `zlib/include/`. Os três primeiros vêm prontos na pasta `deps/` da release do
-[longshot-oberon](https://github.com/rimidalv333/longshot-oberon); nela, crie os atalhos de
-`llvm/bin/clang` como `clang++`, `clang-cpp` e `llvm-clang++`, de `llvm-ar` como `llvm-ranlib` e de
-`llvm-objcopy` como `llvm-strip`.
-
-## ROMs aceitas
-
-As mesmas do Lighthouse, em formato `.z64`:
-
-| Versão | SHA-1 |
-| --- | --- |
-| Americana 1.0 | `1fe1632098865f639e22c11b9a81ee8f29c75d7a` |
-| Americana 1.1 | `ded6ee166e740ad1bc810fd678a84b48e245ab80` |
-| Japonesa | `90726d7e7cd5bf6cdfd38f45c9acbf4d45bd9fd8` |
-| Europeia | `bb359a75941df74bf7290212c89fbc6e2c5601fe` |
-
-## Créditos
+## 🙏 Créditos
 
 - **[HarbourMasters/Lighthouse](https://github.com/HarbourMasters/Lighthouse)**: o jogo (upstream),
   sobre a descompilação de Banjo-Kazooie.
@@ -105,8 +77,10 @@ As mesmas do Lighthouse, em formato `.z64`:
 - [griches/PS5_Ghostship](https://github.com/griches/PS5_Ghostship) (Gary Riches): a origem dessa camada.
 - [mihawk-99](https://github.com/mihawk-99) (Mihawk): PS5_Vulkan, PS5_Mesa e PS5_PayloadSDK.
 - [ps5-payload-dev/sdk](https://github.com/ps5-payload-dev/sdk) (John Törnblom).
+- [Ícones de botões do Kenney](https://github.com/tanuki-billie/kenney-input-prompts) (CC0) e a fonte
+  [Grandstander](https://github.com/Etcetera-Type-Co/Grandstander) (SIL OFL 1.1).
 
-## Licença
+## ⚖️ Licença
 
 GPL-3.0 para o conjunto e para o título compilado; cada arquivo mantém a licença de origem. Ver
 [`LICENSING.md`](LICENSING.md). O código próprio do Lighthouse é CC0 1.0.

@@ -1,4 +1,4 @@
-/* See dualsense.h. SPDX-License-Identifier: GPL-3.0-or-later */
+/* See dualsense.h. SPDX-License-Identifier: MIT */
 #include "dualsense.h"
 
 #include "platform.h"
