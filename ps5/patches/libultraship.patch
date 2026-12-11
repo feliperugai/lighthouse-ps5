@@ -441,7 +441,7 @@ index 7e5c4b6a..60c7841c 100644
      if(APPLE)
          set_target_properties(libtcc libtcc1 PROPERTIES
 diff --git a/cmake/dependencies/patches/imgui-fixes-and-config.patch b/cmake/dependencies/patches/imgui-fixes-and-config.patch
-index 6d890e90..829ba623 100644
+index 6d890e90..59ebf71b 100644
 --- a/cmake/dependencies/patches/imgui-fixes-and-config.patch
 +++ b/cmake/dependencies/patches/imgui-fixes-and-config.patch
 @@ -1,17 +1,5 @@
@@ -527,10 +527,24 @@ index 6d890e90..829ba623 100644
  --- a/imconfig.h
  +++ b/imconfig.h
  @@ -110,7 +110,7 @@
-@@ -110,3 +78,39 @@ index a1e29e849bc8..ee64116ff0cf 100644
+@@ -110,3 +78,53 @@ index a1e29e849bc8..ee64116ff0cf 100644
  +
  +// handle https://github.com/ocornut/imgui/issues/1641 the old way
  +#define ImTextureID void*
++diff --git a/imgui.cpp b/imgui.cpp
++index 573efe244..88fcf3ffe 100644
++--- a/imgui.cpp
+++++ b/imgui.cpp
++@@ -13255,7 +13255,8 @@ static bool ImGui::NavScoreItem(ImGuiNavItemData* result)
++     // 2017/09/29: FIXME: This now currently only enabled inside menu bars, ideally we'd disable it everywhere. Menus in particular need to catch failure. For general navigation it feels awkward.
++     // Disabling it may lead to disconnected graphs when nodes are very spaced out on different axis. Perhaps consider offering this as an option?
++     if (result->DistBox == FLT_MAX && dist_axial < result->DistAxial)  // Check axial match
++-        if (g.NavLayer == ImGuiNavLayer_Menu && !(g.NavWindow->Flags & ImGuiWindowFlags_ChildMenu))
+++        if ((g.NavLayer == ImGuiNavLayer_Menu && !(g.NavWindow->Flags & ImGuiWindowFlags_ChildMenu)) ||
+++            (window != g.NavWindow && window->ParentWindow == g.NavWindow->ParentWindow && (move_dir == ImGuiDir_Left || move_dir == ImGuiDir_Right) && window->Pos.y < g.NavWindow->Pos.y + g.NavWindow->Size.y && window->Pos.y + window->Size.y > g.NavWindow->Pos.y)) // libultraship: to the nearest row of the panel at that side
++             if ((move_dir == ImGuiDir_Left && dax < 0.0f) || (move_dir == ImGuiDir_Right && dax > 0.0f) || (move_dir == ImGuiDir_Up && day < 0.0f) || (move_dir == ImGuiDir_Down && day > 0.0f))
++             {
++                 result->DistAxial = dist_axial;
 +diff --git a/imgui_draw.cpp b/imgui_draw.cpp
 +index 7c4eaa4b3..56057f611 100644
 +--- a/imgui_draw.cpp
@@ -11754,7 +11768,7 @@ index 8235c8ad..9eb40462 100644
  
      loader.Init(temp);
 diff --git a/src/ship/window/gui/Gui.cpp b/src/ship/window/gui/Gui.cpp
-index fb90ac39..610e949e 100644
+index fb90ac39..9c893f48 100644
 --- a/src/ship/window/gui/Gui.cpp
 +++ b/src/ship/window/gui/Gui.cpp
 @@ -1,5 +1,14 @@
@@ -11826,7 +11840,7 @@ index fb90ac39..610e949e 100644
                     GetMenuBar()) {
              GetMenuBar()->ToggleVisibility();
          }
-@@ -245,6 +292,73 @@ void Gui::DrawMenu() {
+@@ -245,6 +292,95 @@ void Gui::DrawMenu() {
              mImGuiIo->ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;
          }
      }
@@ -11850,8 +11864,11 @@ index fb90ac39..610e949e 100644
 +        if (nav && g.NavWindow != nullptr && g.NavId != 0 && g.NavCursorVisible) {
 +            ImRect rect = ImGui::WindowRectRelToAbs(g.NavWindow, g.NavWindow->NavRectRel[g.NavLayer]);
 +            float pad = 6.0f;
++            // (dark around it, to be seen on yellow too)
 +            ImGui::GetForegroundDrawList()->AddRect(rect.Min - ImVec2(pad, pad), rect.Max + ImVec2(pad, pad),
-+                                                    IM_COL32(255, 200, 0, 255), 8.0f, 0, 6.0f);
++                                                    IM_COL32(40, 14, 0, 255), 8.0f, 0, 12.0f);
++            ImGui::GetForegroundDrawList()->AddRect(rect.Min - ImVec2(pad, pad), rect.Max + ImVec2(pad, pad),
++                                                    IM_COL32(255, 225, 90, 255), 8.0f, 0, 6.0f);
 +        }
 +        // Circle backs out of an open list or popup (ImGui's own cancel) and,
 +        // with nothing open or being edited, closes the menu
@@ -11897,10 +11914,29 @@ index fb90ac39..610e949e 100644
 +        }
 +    }
 +#endif
++
++#ifdef LIGHTHOUSE_PS5_PREVIEW
++    // the PC preview's arrow keys do what the pad's do in the menu
++    if (GetMenuOrMenubarVisible()) {
++        mImGuiIo->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
++        ImGuiContext& g = *GImGui;
++        if (g.NavWindow != nullptr && g.NavId != 0 && g.NavCursorVisible) {
++            ImRect rect = ImGui::WindowRectRelToAbs(g.NavWindow, g.NavWindow->NavRectRel[g.NavLayer]);
++            float pad = 6.0f;
++            // (dark around it, to be seen on yellow too)
++            ImGui::GetForegroundDrawList()->AddRect(rect.Min - ImVec2(pad, pad), rect.Max + ImVec2(pad, pad),
++                                                    IM_COL32(40, 14, 0, 255), 8.0f, 0, 12.0f);
++            ImGui::GetForegroundDrawList()->AddRect(rect.Min - ImVec2(pad, pad), rect.Max + ImVec2(pad, pad),
++                                                    IM_COL32(255, 225, 90, 255), 8.0f, 0, 6.0f);
++        }
++    } else {
++        mImGuiIo->ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;
++    }
++#endif
  
      // Mac interprets this as cmd+r when io.ConfigMacOSXBehavior is on (on by default)
      if ((ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl)) &&
-@@ -295,7 +409,24 @@ void Gui::StartFrame() {
+@@ -295,7 +431,24 @@ void Gui::StartFrame() {
      ImGui::NewFrame();
  }
  
