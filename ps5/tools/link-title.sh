@@ -177,3 +177,7 @@ mkdir -p "$app/licenses"
 cp "$root/vendor/lighthouse/LICENSE.md" "$app/licenses/Lighthouse-LICENSE.txt" 2>/dev/null || true
 cp "$root/LICENSE" "$app/licenses/lighthouse-ps5-LICENSE.txt"
 cp "$vulkan/LICENSE" "$app/licenses/PS5_Vulkan-LICENSE.txt"
+cp "$root/LICENSING.md" "$root"/licenses/*.txt "$app/licenses/"
+cp "$ps5/art/font/OFL.txt" "$app/licenses/Grandstander-OFL.txt"
+cp "$ps5/art/prompts/LICENSE.txt" "$app/licenses/Kenney-Input-Prompts-LICENSE.txt"
+cp "$root/vendor/lighthouse/libultraship/LICENSE" "$app/licenses/libultraship-LICENSE.txt" 2>/dev/null || true
