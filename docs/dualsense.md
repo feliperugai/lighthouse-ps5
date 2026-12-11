@@ -2,8 +2,9 @@
 
 [← Back](../README.md) · [Português](pt-br/dualsense.md)
 
-> [!WARNING]
-> Not yet tried on a real controller.
+> [!NOTE]
+> Tried on a real controller: the heavier L2, the light following your health, and the damage sound from the
+> speaker. The rest has not been tried yet.
 
 <img src="images/dualsense-en.jpg" alt="The DualSense page in the menu" width="720">
 

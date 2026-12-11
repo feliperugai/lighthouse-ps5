@@ -52,10 +52,12 @@ Funciona: a primeira abertura em um console foi em 10 de dezembro de 2026, em um
 | | Estado |
 | --- | --- |
 | Abrir, converter a ROM, imagem em 4K | ✅ Visto no console |
-| Botões do PlayStation, menu, campo de visão | 🖥️ Visto só no PC |
-| Temas, português | 🖥️ Visto só no PC |
-| Recursos do DualSense | 🧪 Ainda não testados em um controle |
-| Transição de quebra-cabeça ao pular a abertura | 🐞 Sai com defeito no PS5 |
+| Português, pelo idioma do console | ✅ Visto no console |
+| DualSense: L2 mais pesado, luz conforme a vida, som de dano | ✅ Testado no controle |
+| DualSense: o restante (giroscópio, vibração fina, outros efeitos) | 🧪 Ainda não testado em um controle |
+| Escolher opções do menu com o controle | 🔧 Falhou no console; corrigido, falta testar de novo |
+| Transição de quebra-cabeça ao pular a abertura, linhas de fala que sobem | 🔧 Saíam com defeito no console; corrigido, falta testar de novo |
+| Botões do PlayStation, temas, campo de visão | 🖥️ Visto só no PC |
 
 ## ⚡ Começo rápido
 
