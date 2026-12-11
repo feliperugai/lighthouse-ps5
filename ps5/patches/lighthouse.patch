@@ -1479,7 +1479,7 @@ index cb2e68db..a22f3bcd 100644
      // Alt assets can be turned on at any time, so the rebuild checks them itself.
      COND_HOOK(OnDialogFontLoad, EVENT_PRIORITY_NORMAL, true, [](IEvent*) { AltDialogFont_RebuildHd(); });
 diff --git a/src/port/Resource/Alt/AltSprites.cpp b/src/port/Resource/Alt/AltSprites.cpp
-index 68ddb7d2..a5777642 100644
+index 68ddb7d2..db93253c 100644
 --- a/src/port/Resource/Alt/AltSprites.cpp
 +++ b/src/port/Resource/Alt/AltSprites.cpp
 @@ -22,6 +22,7 @@
@@ -1490,7 +1490,20 @@ index 68ddb7d2..a5777642 100644
  #include "port/Enhancements/Events/Hooks/Events.h"
  #include "port/Resource/Alt/AltPathPool.h"
  #include "port/ShipInit.hpp"
-@@ -86,6 +87,12 @@ const char* resolvePath(const void* chunkAddr) {
+@@ -68,8 +69,10 @@ bool altFilePresent(const char* path) {
+     }
+     bool present = false;
+     if (std::string(path).rfind("__OTR__", 0) == 0) {
+-        present = Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->HasFile(
+-            "alt/" + std::string(path + 7));
++        // in a pack, or made while the game runs: AltDialogFont's letters for a language pack's font
++        const std::string alt = "alt/" + std::string(path + 7);
++        auto resources = Ship::Context::GetRawInstance()->GetResourceManager();
++        present = resources->GetArchiveManager()->HasFile(alt) || resources->GetCachedResource(alt, true) != nullptr;
+     }
+     sAltPresentCache.emplace(path, present);
+     return present;
+@@ -86,6 +89,12 @@ const char* resolvePath(const void* chunkAddr) {
          return nullptr;
      }
      std::lock_guard<std::mutex> lock(sMutex);

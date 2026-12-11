@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Lighthouse for the PlayStation 5 - bring an old language pack up to the current format.
 #
-#   python3 ps5/tools/convert-langpack.py OLD.o2r NEW.o2r BK.o2r [pal|jp|us]
+#   python3 ps5/tools/convert-langpack.py OLD.o2r NEW.o2r BK.o2r FOLDER [pal|jp|us]
 #
 # Packs with a langinfo of version 1 number their assets as the ROM they came from did,
 # and today's Lighthouse refuses those that are not US 1.0. This renumbers them with the
 # table Torch itself uses (vendor/lighthouse/assets/yaml/<region>/*/assets.yaml, `ids`),
-# takes each asset's name from your own bk.o2r, writes langinfo as version 2 and drops
+# takes each asset's name from your own bk.o2r, moves them under assets/lang/FOLDER/ ("pt-br",
+# say: at the game's own paths they would stand in for its texts in every language), writes langinfo as version 2 and drops
 # the Lighthouse version it was made for. The texts are not changed. The region defaults to pal.
 #
 # SPDX-License-Identifier: MIT
@@ -48,12 +49,14 @@ def main_names(archive):
 
 
 def main():
-    if len(sys.argv) not in (4, 5):
-        sys.exit("usage: convert-langpack.py OLD.o2r NEW.o2r BK.o2r [pal|jp|us]")
+    if len(sys.argv) not in (5, 6):
+        sys.exit("usage: convert-langpack.py OLD.o2r NEW.o2r BK.o2r FOLDER [pal|jp|us]")
+    if not re.fullmatch(r"[a-z0-9-]+", sys.argv[4]):
+        sys.exit("FOLDER: small letters, digits and hyphens, like pt-br")
     old, new = zipfile.ZipFile(sys.argv[1]), sys.argv[2]
     if Path(new).exists():
         sys.exit(f"{new} exists already")
-    region = REVISION[sys.argv[4] if len(sys.argv) == 5 else "pal"]
+    region = REVISION[sys.argv[5] if len(sys.argv) == 6 else "pal"]
     yaml = Path(__file__).resolve().parents[2] / "vendor/lighthouse/assets/yaml" / region / "assets.yaml"
     ids, base, pack = read_ids(yaml), main_names(zipfile.ZipFile(sys.argv[3])), main_names(old)
     info = old.read("langinfo")
@@ -74,6 +77,7 @@ def main():
                 dropped.append(name)
                 continue
             name = base[target] + name[len(pack[i]):]
+            name = f"assets/lang/{sys.argv[4]}/" + name.removeprefix("assets/")
         if name in out:
             sys.exit(f"two entries want to be {name}")
         out[name] = data
