@@ -53,6 +53,12 @@ string(JSON PS5_TITLE_NAME GET "${param_json}" localizedParameters en-US titleNa
 target_compile_definitions(ps5_platform PRIVATE "PS5_TITLE_NAME=\"${PS5_TITLE_NAME}\"")
 string(JSON PS5_TITLE_ID GET "${param_json}" titleId)
 add_compile_definitions("PS5_TITLE_ID=\"${PS5_TITLE_ID}\"")
+# The port's version, as its screens show it: 00.001.000 is 0.1.0
+string(JSON PS5_VERSION GET "${param_json}" contentVersion)
+string(REGEX REPLACE "(^|\\.)0+([0-9])" "\\1\\2" PS5_VERSION "${PS5_VERSION}")
+set_property(DIRECTORY ${CMAKE_SOURCE_DIR} APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${ps5}/sce_sys/param.json)
+set_source_files_properties(${CMAKE_SOURCE_DIR}/src/port/UI/MenuSkin.cpp PROPERTIES COMPILE_DEFINITIONS
+	"LIGHTHOUSE_PS5_VERSION=\"${PS5_VERSION}\"")
 target_include_directories(ps5_platform PRIVATE ${ZLIB_INCLUDE_DIR})
 set_target_properties(ps5_platform PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 

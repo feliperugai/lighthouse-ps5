@@ -2,11 +2,6 @@
 
 [← Voltar](../../README.ptbr.md) · [English](../dualsense.md)
 
-> [!NOTE]
-> Testados em um controle de verdade: o L2 mais pesado, a luz conforme a vida, e o som de dano e os sininhos no
-> controle.
-> O restante ainda não foi testado.
-
 <img src="../images/dualsense-pt.jpg" alt="A página do DualSense no menu" width="720">
 
 Tudo fica em *Configurações > DualSense*, cada item com a sua opção.

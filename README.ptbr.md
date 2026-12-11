@@ -51,15 +51,13 @@ Funciona: a primeira abertura em um console foi em 10 de dezembro de 2026, em um
 
 | | Estado |
 | --- | --- |
-| Abrir, converter a ROM, imagem em 4K | ✅ Visto no console |
-| Português, pelo idioma do console | ✅ Visto no console |
-| DualSense: L2 mais pesado, luz conforme a vida, som de dano, sininhos | ✅ Testado no controle |
-| DualSense: o restante (giroscópio, vibração fina, outros efeitos) | 🧪 Ainda não testado em um controle |
-| O menu: controle, card de descrição | ✅ Visto no console |
-| Transição de quebra-cabeça ao pular a abertura | ✅ Visto no console |
-| Botões do PlayStation nas falas, linhas de fala que sobem | ✅ Visto no console |
-| Campo de visão, transições mais rápidas | ✅ Visto no console |
-| Temas | 🖥️ Visto só no PC |
+| Abrir, converter a ROM, imagem em 4K | ✅ Funciona |
+| Botões do PlayStation nas falas | ✅ Funciona |
+| O menu: controle, card de descrição | ✅ Funciona |
+| Temas; português, pelo idioma do console | ✅ Funciona |
+| Campo de visão, transições mais rápidas | ✅ Funciona |
+| DualSense: luz, gatilhos, som no controle, giroscópio | ✅ Funciona |
+| DualSense: vibração fina | 🧪 Experimental, desligada de início |
 
 ## ⚡ Começo rápido
 

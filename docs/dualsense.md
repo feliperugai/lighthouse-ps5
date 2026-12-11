@@ -2,10 +2,6 @@
 
 [← Back](../README.md) · [Português](pt-br/dualsense.md)
 
-> [!NOTE]
-> Tried on a real controller: the heavier L2, the light following your health, and the damage sound and the
-> chimes from the speaker. The rest has not been tried yet.
-
 <img src="images/dualsense-en.jpg" alt="The DualSense page in the menu" width="720">
 
 All of it is in *Settings > DualSense*, each with its own switch.

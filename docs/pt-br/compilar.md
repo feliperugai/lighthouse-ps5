@@ -54,7 +54,7 @@ As mudanças para o PS5 ficam separadas, como patches:
 
 Uma versão é `MAIOR.MENOR.CORREÇÃO`: correções aumentam o último número, recursos novos o do meio, e a 1.0.0 fica
 para quando estiver estável. O mesmo número vai em `contentVersion` de `ps5/sce_sys/param.json` (0.1.0 é
-`00.001.000`), no [`CHANGELOG.md`](../../CHANGELOG.md) e na etiqueta (`v0.1.0`). Compile a release a partir de um
+`00.001.000`), que o jogo mostra, no [`CHANGELOG.md`](../../CHANGELOG.md) e na etiqueta (`v0.1.0`). Compile a release a partir de um
 commit limpo: `build_id.txt` não pode dizer `-dirty`.
 
 ## ⬆️ Atualizar o upstream

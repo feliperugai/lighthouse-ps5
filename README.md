@@ -51,15 +51,13 @@ It runs: the first start on a console was on 10 December 2026, on a PS5 Slim.
 
 | | State |
 | --- | --- |
-| Starting, converting the ROM, 4K picture | ✅ Seen on the console |
-| Portuguese, from the console's language | ✅ Seen on the console |
-| DualSense: heavier L2, light that follows your health, damage sound, chimes | ✅ Tried on the controller |
-| DualSense: the rest (gyroscope, haptics, other effects) | 🧪 Not yet tried on a controller |
-| The menu: controller, description card | ✅ Seen on the console |
-| Jigsaw transition when skipping the intro | ✅ Seen on the console |
-| PlayStation buttons in dialog, dialog lines scrolling up | ✅ Seen on the console |
-| Field of view, faster transitions | ✅ Seen on the console |
-| Themes | 🖥️ Seen on a PC only |
+| Starting, converting the ROM, 4K picture | ✅ Working |
+| PlayStation buttons in dialog | ✅ Working |
+| The menu: controller, description card | ✅ Working |
+| Themes; Portuguese, from the console's language | ✅ Working |
+| Field of view, faster transitions | ✅ Working |
+| DualSense: light, triggers, speaker, gyroscope | ✅ Working |
+| DualSense: haptics | 🧪 Experimental, off at first |
 
 ## ⚡ Quick start
 

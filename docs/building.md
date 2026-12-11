@@ -54,7 +54,7 @@ changes for the PS5 are kept apart, as patches:
 
 A version is `MAJOR.MINOR.PATCH`: fixes raise the last number, new features the one before it, and 1.0.0 is for
 when it is stable. The same number goes in `contentVersion` of `ps5/sce_sys/param.json` (0.1.0 is `00.001.000`),
-in [`CHANGELOG.md`](../CHANGELOG.md) and in the tag (`v0.1.0`). Build a release from a clean commit:
+which the game shows, in [`CHANGELOG.md`](../CHANGELOG.md) and in the tag (`v0.1.0`). Build a release from a clean commit:
 `build_id.txt` must not say `-dirty`.
 
 ## ⬆️ Updating the upstream
