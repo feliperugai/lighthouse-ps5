@@ -55,8 +55,9 @@ It runs: the first start on a console was on 10 December 2026, on a PS5 Slim.
 | Portuguese, from the console's language | ✅ Seen on the console |
 | DualSense: heavier L2, light that follows your health, damage sound | ✅ Tried on the controller |
 | DualSense: the rest (gyroscope, haptics, other effects) | 🧪 Not yet tried on a controller |
-| Choosing options in the menu with the controller | 🔧 Failed on the console; fixed, not yet retested |
-| Jigsaw transition when skipping the intro, dialog lines scrolling up | 🔧 Drew wrong on the console; fixed, not yet retested |
+| The menu, worked with the controller | ✅ Seen on the console |
+| Jigsaw transition when skipping the intro | ✅ Seen on the console |
+| Dialog lines scrolling up | 🔧 Drew wrong on the console; fixed, not yet retested |
 | PlayStation buttons, themes, field of view | 🖥️ Seen on a PC only |
 
 ## ⚡ Quick start

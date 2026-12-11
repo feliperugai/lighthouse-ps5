@@ -55,8 +55,9 @@ Funciona: a primeira abertura em um console foi em 10 de dezembro de 2026, em um
 | Português, pelo idioma do console | ✅ Visto no console |
 | DualSense: L2 mais pesado, luz conforme a vida, som de dano | ✅ Testado no controle |
 | DualSense: o restante (giroscópio, vibração fina, outros efeitos) | 🧪 Ainda não testado em um controle |
-| Escolher opções do menu com o controle | 🔧 Falhou no console; corrigido, falta testar de novo |
-| Transição de quebra-cabeça ao pular a abertura, linhas de fala que sobem | 🔧 Saíam com defeito no console; corrigido, falta testar de novo |
+| O menu, usado com o controle | ✅ Visto no console |
+| Transição de quebra-cabeça ao pular a abertura | ✅ Visto no console |
+| Linhas de fala que sobem | 🔧 Saíam com defeito no console; corrigido, falta testar de novo |
 | Botões do PlayStation, temas, campo de visão | 🖥️ Visto só no PC |
 
 ## ⚡ Começo rápido
