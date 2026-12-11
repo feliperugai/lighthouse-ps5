@@ -10,10 +10,10 @@ cd /src
 trap 'chown -R "${OWNER:-0:0}" /src/dist 2>/dev/null || true' EXIT
 title=$(python3 -c 'import json; print(json.load(open("ps5/sce_sys/param.json"))["titleId"])')
 
-# the home screen's pictures are made, not kept in git
+# the home screen's backgrounds are made, not kept in git
 art=ps5/sce_sys/pic0.dds
-if [[ ! -f $art || ps5/art/title/background.png -nt $art || ps5/art/title/avatar.png -nt $art ]]; then
-    python3 ps5/art/make-title-art.py
+if [[ ! -f $art || ps5/art/title/background.png -nt $art ]]; then
+    python3 ps5/art/make-title-art.py --backgrounds
     chown "${OWNER:-0:0}" ps5/sce_sys/*
 fi
 

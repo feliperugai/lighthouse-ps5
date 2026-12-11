@@ -2,7 +2,26 @@
 
 [← Back](../README.md) · [Português](pt-br/compilar.md)
 
-On x86-64 Linux (a container will do), with `cmake`, `ninja`, `git`, `g++`, `python3` (with Pillow
+With [Docker](https://docs.docker.com/get-docker/), and nothing else to set up:
+
+```sh
+./build.sh            # the title, into dist/PPSA99464/
+./build.sh --zip      # and the release's ZIP
+./build.sh --clean    # forget what was built before
+```
+
+It works on a Mac, on Linux, and on Windows in WSL; on a Mac with an Apple chip it should, but slowly (it has not
+been tried). The first run downloads about 1.5 GB and took a bit over half an hour on an Intel Mac; after that, only
+what changed is built.
+
+The compiler comes from [LLVM's official release](https://github.com/llvm/llvm-project/releases/tag/llvmorg-18.1.8).
+The PS5's SDK and driver, by mihawk-99, come already built from this repository's
+[`ps5-toolchain-1`](../../../releases/tag/ps5-toolchain-1) release, whose `SOURCES.md` says from what. While this
+repository is private, that download needs the [GitHub CLI](https://cli.github.com), signed in.
+
+## 🧰 Without Docker
+
+On x86-64 Linux, with `cmake`, `ninja`, `git`, `g++`, `python3` (with Pillow
 and numpy) and zlib's headers:
 
 ```sh
@@ -14,10 +33,7 @@ ps5/tools/assets.sh                 # lighthouse.o2r and the ROM converter's rec
 
 `PS5_STACK` (default `.deps/stack`) is a folder with the PS5 toolchain: `llvm/` (LLVM 18),
 `ps5-payload-sdk/` and `PS5_Vulkan/` (with RADV built), all by mihawk-99 but LLVM, plus
-`vulkan-headers/` and `zlib/include/`. The first three come ready in the `deps/` folder of
-[longshot-oberon](https://github.com/rimidalv333/longshot-oberon)'s release; there, link
-`llvm/bin/clang` as `clang++`, `clang-cpp` and `llvm-clang++`, `llvm-ar` as `llvm-ranlib` and
-`llvm-objcopy` as `llvm-strip`.
+`vulkan-headers/` and `zlib/include/`. [`docker/Dockerfile`](../docker/Dockerfile) shows how to put it together.
 
 ## 🧭 How the upstream is used
 
