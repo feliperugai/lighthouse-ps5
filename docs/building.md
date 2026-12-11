@@ -16,8 +16,7 @@ what changed is built.
 
 The compiler comes from [LLVM's official release](https://github.com/llvm/llvm-project/releases/tag/llvmorg-18.1.8).
 The PS5's SDK and driver, by mihawk-99, come already built from this repository's
-[`ps5-toolchain-1`](../../../releases/tag/ps5-toolchain-1) release, whose `SOURCES.md` says from what. While this
-repository is private, that download needs the [GitHub CLI](https://cli.github.com), signed in.
+[`ps5-toolchain-1`](../../../releases/tag/ps5-toolchain-1) release, whose `SOURCES.md` says from what.
 
 ## 🧰 Without Docker
 

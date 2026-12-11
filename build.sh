@@ -36,9 +36,7 @@ archive=.deps/toolchain/$toolchain.tar.xz
 if [[ ! -f $archive || $(sha256 "$archive") != "$toolchain_sha256" ]]; then
     mkdir -p .deps/toolchain
     echo "==> Downloading $toolchain"
-    # (gh can read the repository while it is private)
-    gh release download "$toolchain" -R "$repository" -p "$toolchain.tar.xz" -O "$archive" --clobber 2> /dev/null ||
-        curl -fL -o "$archive" "https://github.com/$repository/releases/download/$toolchain/$toolchain.tar.xz"
+    curl -fL -o "$archive" "https://github.com/$repository/releases/download/$toolchain/$toolchain.tar.xz"
     [[ $(sha256 "$archive") == "$toolchain_sha256" ]] || { echo "$archive is not what it should be." >&2; exit 1; }
 fi
 

@@ -17,7 +17,7 @@ mudou é compilado.
 O compilador vem da [release oficial do LLVM](https://github.com/llvm/llvm-project/releases/tag/llvmorg-18.1.8). O
 SDK e o driver do PS5, de mihawk-99, vêm já compilados da release
 [`ps5-toolchain-1`](../../../../releases/tag/ps5-toolchain-1) deste repositório; o `SOURCES.md` dela diz a partir de
-quê. Enquanto este repositório for privado, esse download precisa do [GitHub CLI](https://cli.github.com) conectado.
+quê.
 
 ## 🧰 Sem o Docker
 
