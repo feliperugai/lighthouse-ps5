@@ -32,7 +32,10 @@ RUN apt-get update -qq \
 COPY --from=toolchain ps5-toolchain-1.tar.xz /tmp/
 RUN tar -xJf /tmp/ps5-toolchain-1.tar.xz -C /opt && rm /tmp/ps5-toolchain-1.tar.xz
 COPY --from=llvm /llvm /opt/ps5-toolchain/llvm
-# (LLVM's release is made for an older Ubuntu, which had this)
+# (LLVM's release is made for an older Ubuntu, which had libtinfo5; the link looks for the builtins where LLVM used to
+# have them)
+RUN cd /opt/ps5-toolchain/llvm/lib/clang/18/lib && mkdir linux \
+    && cp x86_64-unknown-linux-gnu/libclang_rt.builtins.a linux/libclang_rt.builtins-x86_64.a
 RUN cp /opt/ps5-toolchain/lib/libtinfo.so.5 /usr/local/lib/ && ldconfig \
     && /opt/ps5-toolchain/llvm/bin/clang --version && /opt/ps5-toolchain/llvm/bin/ld.lld --version
 ENV PS5_STACK=/opt/ps5-toolchain PS5_DEPS=/w/deps PS5_BUILD_DIR=/w/build/game PS5_DIST_DIR=/w/dist
