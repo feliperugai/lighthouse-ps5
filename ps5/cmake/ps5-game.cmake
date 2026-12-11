@@ -45,7 +45,7 @@ set(ZLIB_INCLUDE_DIR ${PS5_ZLIB_INCLUDE_DIR} CACHE PATH "" FORCE)
 set(ZLIB_LIBRARY ${ps5_platform_archive} CACHE FILEPATH "" FORCE)
 
 # The console: klog, the pad, and the libc names a title cannot import
-add_library(ps5_platform STATIC ${ps5}/src/platform.c ${ps5}/src/shims.c ${ps5}/src/startup.c
+add_library(ps5_platform STATIC ${ps5}/src/platform.c ${ps5}/src/dualsense.c ${ps5}/src/shims.c ${ps5}/src/startup.c
 	${ps5}/src/devloop_shot.c)
 target_include_directories(ps5_platform PUBLIC ${ps5}/src)
 file(READ ${ps5}/sce_sys/param.json param_json)

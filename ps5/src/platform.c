@@ -106,7 +106,11 @@ catchReturnFromMain(int status)
 struct pad_sample {
    uint32_t buttons;
    uint8_t left_x, left_y, right_x, right_y, l2, r2;
-   uint8_t reserved[66];
+   uint8_t reserved[2];
+   float orientation[4];
+   float acceleration[3];
+   float turning[3]; /* radians a second */
+   uint8_t touch[24];
    int32_t connected;
    uint64_t timestamp_us;
    uint8_t extension[16];
@@ -114,6 +118,7 @@ struct pad_sample {
    uint8_t remaining[15];
 };
 _Static_assert(sizeof(struct pad_sample) == 120, "the console's pad samples are 120 bytes");
+_Static_assert(offsetof(struct pad_sample, turning) == 0x28, "the gyroscope sits at 0x28");
 _Static_assert(offsetof(struct pad_sample, connected) == 0x4c, "connection state sits at 0x4c");
 _Static_assert(offsetof(struct pad_sample, timestamp_us) == 0x50, "the timestamp sits at 0x50");
 
@@ -230,6 +235,52 @@ pad_scan(void)
    }
 }
 
+int32_t
+pad_player_handle(int player)
+{
+   const struct pad_player_state *state = pad_state(player);
+   return state != NULL ? state->handle : -1;
+}
+
+int32_t
+pad_player_user(int player)
+{
+   const struct pad_player_state *state = pad_state(player);
+   return state != NULL ? state->user : -1;
+}
+
+/* Player 0's turns, added up as the readings come. */
+static pthread_mutex_t pad_turn_lock = PTHREAD_MUTEX_INITIALIZER;
+static float pad_turn[3];
+static uint64_t pad_turn_until;
+
+static void
+pad_turn_add(const struct pad_sample *s)
+{
+   const uint64_t before = pad_turn_until;
+   pad_turn_until = s->timestamp_us;
+   if (before == 0 || s->timestamp_us <= before || s->timestamp_us - before > 100000)
+      return;
+   const float seconds = (float)(s->timestamp_us - before) / 1000000.0f;
+   pthread_mutex_lock(&pad_turn_lock);
+   for (int i = 0; i < 3; i++) {
+      const float rate = s->turning[i];
+      if (rate > -40.0f && rate < 40.0f) /* (and not NaN) */
+         pad_turn[i] += rate * seconds;
+   }
+   pthread_mutex_unlock(&pad_turn_lock);
+}
+
+bool
+pad_turned(float turned[3])
+{
+   pthread_mutex_lock(&pad_turn_lock);
+   memcpy(turned, pad_turn, sizeof(pad_turn));
+   memset(pad_turn, 0, sizeof(pad_turn));
+   pthread_mutex_unlock(&pad_turn_lock);
+   return pad_state(0) != NULL;
+}
+
 bool
 pad_open(void)
 {
@@ -296,6 +347,8 @@ pad_poll(struct pad *pad)
          state->connected = s->connected != 0;
          if (s->connected && !(s->buttons & PAD_INTERCEPTED))
             state->last = *s;
+         if (player == 0 && s->connected)
+            pad_turn_add(s);
       }
    }
    (void)pad_player(0, pad);

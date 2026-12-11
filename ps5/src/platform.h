@@ -102,6 +102,13 @@ void pad_player_vibrate(int player, float large, float small);
 void pad_light_bar(uint8_t r, uint8_t g, uint8_t b);
 void pad_player_light_bar(int player, uint8_t r, uint8_t g, uint8_t b);
 
+/* A player's controller and user as the console numbers them, or -1. */
+int32_t pad_player_handle(int player);
+int32_t pad_player_user(int player);
+/* How far player 0's controller has turned since the last call, in radians, about the axes
+ * to its right, up from it and towards the player (dualsense.h). */
+bool pad_turned(float turned[3]);
+
 /* A USB or Bluetooth mouse (libSceMouse), the first user's. */
 enum {
    MOUSE_LEFT = 0x01,
