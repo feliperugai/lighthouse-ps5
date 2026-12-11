@@ -441,7 +441,7 @@ index 7e5c4b6a..60c7841c 100644
      if(APPLE)
          set_target_properties(libtcc libtcc1 PROPERTIES
 diff --git a/cmake/dependencies/patches/imgui-fixes-and-config.patch b/cmake/dependencies/patches/imgui-fixes-and-config.patch
-index 6d890e90..59ebf71b 100644
+index 6d890e90..991ac5c3 100644
 --- a/cmake/dependencies/patches/imgui-fixes-and-config.patch
 +++ b/cmake/dependencies/patches/imgui-fixes-and-config.patch
 @@ -1,17 +1,5 @@
@@ -527,12 +527,12 @@ index 6d890e90..59ebf71b 100644
  --- a/imconfig.h
  +++ b/imconfig.h
  @@ -110,7 +110,7 @@
-@@ -110,3 +78,53 @@ index a1e29e849bc8..ee64116ff0cf 100644
+@@ -110,3 +78,77 @@ index a1e29e849bc8..ee64116ff0cf 100644
  +
  +// handle https://github.com/ocornut/imgui/issues/1641 the old way
  +#define ImTextureID void*
 +diff --git a/imgui.cpp b/imgui.cpp
-+index 573efe244..88fcf3ffe 100644
++index 573efe244..41531fd86 100644
 +--- a/imgui.cpp
 ++++ b/imgui.cpp
 +@@ -13255,7 +13255,8 @@ static bool ImGui::NavScoreItem(ImGuiNavItemData* result)
@@ -545,6 +545,30 @@ index 6d890e90..59ebf71b 100644
 +             if ((move_dir == ImGuiDir_Left && dax < 0.0f) || (move_dir == ImGuiDir_Right && dax > 0.0f) || (move_dir == ImGuiDir_Up && day < 0.0f) || (move_dir == ImGuiDir_Down && day > 0.0f))
 +             {
 +                 result->DistAxial = dist_axial;
++@@ -13821,7 +13822,7 @@ static void ImGui::NavUpdate()
++         // Next movement request will clamp the NavId reference rectangle to the visible area, so navigation will resume within those bounds.
++         if (nav_gamepad_active)
++         {
++-            const ImVec2 scroll_dir = GetKeyMagnitude2d(ImGuiKey_GamepadLStickLeft, ImGuiKey_GamepadLStickRight, ImGuiKey_GamepadLStickUp, ImGuiKey_GamepadLStickDown);
+++            const ImVec2 scroll_dir = GetKeyMagnitude2d(ImGuiKey_GamepadRStickLeft, ImGuiKey_GamepadRStickRight, ImGuiKey_GamepadRStickUp, ImGuiKey_GamepadRStickDown);
++             const float tweak_factor = IsKeyDown(ImGuiKey_NavGamepadTweakSlow) ? 1.0f / 10.0f : IsKeyDown(ImGuiKey_NavGamepadTweakFast) ? 10.0f : 1.0f;
++             if (scroll_dir.x != 0.0f && window->ScrollbarX)
++                 SetScrollX(window, ImTrunc(window->Scroll.x + scroll_dir.x * scroll_speed * tweak_factor));
++@@ -13933,10 +13934,10 @@ void ImGui::NavUpdateCreateMoveRequest()
++         if (window && !g.NavWindowingTarget && !(window->Flags & ImGuiWindowFlags_NoNavInputs))
++         {
++             const ImGuiInputFlags repeat_mode = ImGuiInputFlags_Repeat | (ImGuiInputFlags)ImGuiInputFlags_RepeatRateNavMove;
++-            if (!IsActiveIdUsingNavDir(ImGuiDir_Left)  && ((nav_gamepad_active && IsKeyPressed(ImGuiKey_GamepadDpadLeft,  repeat_mode, ImGuiKeyOwner_NoOwner)) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_LeftArrow,  repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Left; }
++-            if (!IsActiveIdUsingNavDir(ImGuiDir_Right) && ((nav_gamepad_active && IsKeyPressed(ImGuiKey_GamepadDpadRight, repeat_mode, ImGuiKeyOwner_NoOwner)) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_RightArrow, repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Right; }
++-            if (!IsActiveIdUsingNavDir(ImGuiDir_Up)    && ((nav_gamepad_active && IsKeyPressed(ImGuiKey_GamepadDpadUp,    repeat_mode, ImGuiKeyOwner_NoOwner)) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_UpArrow,    repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Up; }
++-            if (!IsActiveIdUsingNavDir(ImGuiDir_Down)  && ((nav_gamepad_active && IsKeyPressed(ImGuiKey_GamepadDpadDown,  repeat_mode, ImGuiKeyOwner_NoOwner)) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_DownArrow,  repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Down; }
+++            if (!IsActiveIdUsingNavDir(ImGuiDir_Left)  && ((nav_gamepad_active && (IsKeyPressed(ImGuiKey_GamepadDpadLeft,  repeat_mode, ImGuiKeyOwner_NoOwner) || IsKeyPressed(ImGuiKey_GamepadLStickLeft, repeat_mode, ImGuiKeyOwner_NoOwner))) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_LeftArrow,  repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Left; }
+++            if (!IsActiveIdUsingNavDir(ImGuiDir_Right) && ((nav_gamepad_active && (IsKeyPressed(ImGuiKey_GamepadDpadRight, repeat_mode, ImGuiKeyOwner_NoOwner) || IsKeyPressed(ImGuiKey_GamepadLStickRight, repeat_mode, ImGuiKeyOwner_NoOwner))) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_RightArrow, repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Right; }
+++            if (!IsActiveIdUsingNavDir(ImGuiDir_Up)    && ((nav_gamepad_active && (IsKeyPressed(ImGuiKey_GamepadDpadUp,    repeat_mode, ImGuiKeyOwner_NoOwner) || IsKeyPressed(ImGuiKey_GamepadLStickUp, repeat_mode, ImGuiKeyOwner_NoOwner))) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_UpArrow,    repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Up; }
+++            if (!IsActiveIdUsingNavDir(ImGuiDir_Down)  && ((nav_gamepad_active && (IsKeyPressed(ImGuiKey_GamepadDpadDown,  repeat_mode, ImGuiKeyOwner_NoOwner) || IsKeyPressed(ImGuiKey_GamepadLStickDown, repeat_mode, ImGuiKeyOwner_NoOwner))) || (nav_keyboard_active && IsKeyPressed(ImGuiKey_DownArrow,  repeat_mode, ImGuiKeyOwner_NoOwner)))) { g.NavMoveDir = ImGuiDir_Down; }
++         }
++         g.NavMoveClipDir = g.NavMoveDir;
++         g.NavScoringNoClipRect = ImRect(+FLT_MAX, +FLT_MAX, -FLT_MAX, -FLT_MAX);
 +diff --git a/imgui_draw.cpp b/imgui_draw.cpp
 +index 7c4eaa4b3..56057f611 100644
 +--- a/imgui_draw.cpp
@@ -11768,13 +11792,15 @@ index 8235c8ad..9eb40462 100644
  
      loader.Init(temp);
 diff --git a/src/ship/window/gui/Gui.cpp b/src/ship/window/gui/Gui.cpp
-index fb90ac39..9c893f48 100644
+index fb90ac39..037da543 100644
 --- a/src/ship/window/gui/Gui.cpp
 +++ b/src/ship/window/gui/Gui.cpp
-@@ -1,5 +1,14 @@
+@@ -1,5 +1,16 @@
  #define NOMINMAX
  
-+#ifdef __PROSPERO__
++#if defined(__PROSPERO__) || defined(LIGHTHOUSE_PS5_PREVIEW)
++#define PS5_MENU // PlayStation 5, or the PC preview of it: the menu is worked with the pad
++#include <cstdio>
 +#include <unistd.h>
 +#include <imgui.h>
 +#include <imgui_impl_sdl2.h>
@@ -11786,11 +11812,49 @@ index fb90ac39..9c893f48 100644
  #include "ship/window/gui/Gui.h"
  
  #include <cstring>
-@@ -228,12 +237,50 @@ void Gui::DrawMenu() {
+@@ -186,7 +197,37 @@ void Gui::UpdateGamepadNavigation() {
+     }
+ }
+ 
++#ifdef LIGHTHOUSE_PS5_PREVIEW
++// The PC preview's pad, for tests: "pad-test.txt" holds its buttons (a hexadecimal mask of SDL's) and its left stick.
++static void PreviewPad() {
++    static SDL_Joystick* pad = nullptr;
++    FILE* file = fopen("pad-test.txt", "r");
++    if (file == nullptr) {
++        return;
++    }
++    unsigned buttons = 0;
++    int x = 0, y = 0;
++    if (fscanf(file, "%x %d %d", &buttons, &x, &y) >= 1) {
++        if (pad == nullptr) {
++            pad = SDL_JoystickOpen(
++                SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, SDL_CONTROLLER_AXIS_MAX, 15, 0));
++        }
++        for (int i = 0; i < 15; i++) {
++            SDL_JoystickSetVirtualButton(pad, i, (buttons >> i) & 1);
++        }
++        SDL_JoystickSetVirtualAxis(pad, 0, (Sint16)x);
++        SDL_JoystickSetVirtualAxis(pad, 1, (Sint16)y);
++        SDL_JoystickSetVirtualAxis(pad, 4, -32768);
++        SDL_JoystickSetVirtualAxis(pad, 5, -32768);
++    }
++    fclose(file);
++}
++#endif
++
+ void Gui::DrawMenu() {
++#ifdef LIGHTHOUSE_PS5_PREVIEW
++    PreviewPad();
++#endif
+     // Per frame: popups (boot prompts, the file browser) have no open/close event to hook.
+     UpdateGamepadNavigation();
+ 
+@@ -228,12 +269,50 @@ void Gui::DrawMenu() {
  
      ImGui::DockSpace(dockId, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None | ImGuiDockNodeFlags_NoDockingInCentralNode);
  
-+#ifdef __PROSPERO__
++#ifdef PS5_MENU
 +    // PlayStation 5: ImGui's SDL backend may look for a controller before the pad is known: look again
 +    if (!(ImGui::GetIO().BackendFlags & ImGuiBackendFlags_HasGamepad)) {
 +        static unsigned frames;
@@ -11801,7 +11865,7 @@ index fb90ac39..9c893f48 100644
 +#endif
 +
 +    bool padToggle = ImGui::IsKeyPressed(TOGGLE_PAD_BTN, false);
-+#ifdef __PROSPERO__
++#ifdef PS5_MENU
 +    // PlayStation 5: the touch pad's click (SDL "back") opens and closes the menu,
 +    // read from SDL itself so it works before ImGui has found the pad and while
 +    // controller navigation is off.
@@ -11840,11 +11904,11 @@ index fb90ac39..9c893f48 100644
                     GetMenuBar()) {
              GetMenuBar()->ToggleVisibility();
          }
-@@ -245,6 +292,95 @@ void Gui::DrawMenu() {
+@@ -245,6 +324,106 @@ void Gui::DrawMenu() {
              mImGuiIo->ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;
          }
      }
-+#ifdef __PROSPERO__
++#ifdef PS5_MENU
 +    // PlayStation 5: the pad is the only input, so gamepad navigation follows the
 +    // menu's visibility every frame (a toggle's visibility can settle a frame late).
 +    {
@@ -11869,6 +11933,17 @@ index fb90ac39..9c893f48 100644
 +                                                    IM_COL32(40, 14, 0, 255), 8.0f, 0, 12.0f);
 +            ImGui::GetForegroundDrawList()->AddRect(rect.Min - ImVec2(pad, pad), rect.Max + ImVec2(pad, pad),
 +                                                    IM_COL32(255, 225, 90, 255), 8.0f, 0, 6.0f);
++        }
++        // (in the log, what the first presses of the cursor's keys did, for a pad that moves nothing)
++        static int told = 0;
++        for (ImGuiKey key : { ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadDpadDown, ImGuiKey_GamepadLStickUp,
++                              ImGuiKey_GamepadLStickDown }) {
++            if (nav && told < 12 && ImGui::IsKeyPressed(key, false)) {
++                SPDLOG_INFO("PS5 menu {}: window {} item {:x} active {:x} cursor {}", ImGui::GetKeyName(key),
++                            g.NavWindow != nullptr ? g.NavWindow->Name : "none", g.NavId, g.ActiveId,
++                            g.NavCursorVisible);
++                told++;
++            }
 +        }
 +        // Circle backs out of an open list or popup (ImGui's own cancel) and,
 +        // with nothing open or being edited, closes the menu
@@ -11917,7 +11992,7 @@ index fb90ac39..9c893f48 100644
 +
 +#ifdef LIGHTHOUSE_PS5_PREVIEW
 +    // the PC preview's arrow keys do what the pad's do in the menu
-+    if (GetMenuOrMenubarVisible()) {
++    if (GetMenuOrMenubarVisible() && access("pad-test.txt", F_OK) != 0) {
 +        mImGuiIo->ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 +        ImGuiContext& g = *GImGui;
 +        if (g.NavWindow != nullptr && g.NavId != 0 && g.NavCursorVisible) {
@@ -11936,7 +12011,7 @@ index fb90ac39..9c893f48 100644
  
      // Mac interprets this as cmd+r when io.ConfigMacOSXBehavior is on (on by default)
      if ((ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl)) &&
-@@ -295,7 +431,24 @@ void Gui::StartFrame() {
+@@ -295,7 +474,24 @@ void Gui::StartFrame() {
      ImGui::NewFrame();
  }
  
