@@ -36,14 +36,14 @@
 | --- | --- |
 | 🚀 **4K nativo** | Renderizador Vulkan: cerca de 60 quadros por segundo em 4K na primeira abertura |
 | 🎮 **Botões do PlayStation** | As falas mostram ✕ e L2 em vez de A e Z, e acompanham a sua configuração |
-| 🍯 **Um menu próprio** | Madeira, mel e favos, usado com o controle |
+| 🍯 **Um menu próprio** | Madeira, mel e favos, feito para o controle, com um card que explica cada opção |
 | 🎨 **Temas** | Troque texturas, letras e ícones sem sair do jogo |
 | 💡 **DualSense** | Luz, gatilhos adaptáveis, som no controle, giroscópio e vibração fina |
 | 🌎 **Idiomas** | Acompanha o idioma do console; o menu também está em português |
 | 🔭 **Extras** | Campo de visão de 80% a 150% e transições mais rápidas |
 
 Além de tudo o que o Lighthouse já tem: widescreen, melhorias, randomizer e mods.
-Veja [todos os recursos](docs/pt-br/recursos.md).
+Veja [todos os recursos](docs/pt-br/recursos.md) e [o que mudou em cada versão](CHANGELOG.md) (em inglês).
 
 ## 🧩 Situação
 
@@ -55,14 +55,14 @@ Funciona: a primeira abertura em um console foi em 10 de dezembro de 2026, em um
 | Português, pelo idioma do console | ✅ Visto no console |
 | DualSense: L2 mais pesado, luz conforme a vida, som de dano | ✅ Testado no controle |
 | DualSense: o restante (giroscópio, vibração fina, outros efeitos) | 🧪 Ainda não testado em um controle |
-| O menu, usado com o controle | ✅ Visto no console |
+| O menu: controle, card de descrição | ✅ Visto no console |
 | Transição de quebra-cabeça ao pular a abertura | ✅ Visto no console |
 | Linhas de fala que sobem | 🔧 Saíam com defeito no console; corrigido, falta testar de novo |
 | Botões do PlayStation, temas, campo de visão | 🖥️ Visto só no PC |
 
 ## ⚡ Começo rápido
 
-1. [Compile](docs/pt-br/compilar.md) o título: ainda não há download.
+1. Baixe o título em [Releases](../../releases) ou [compile](docs/pt-br/compilar.md).
 2. Copie a pasta `PPSA99464` para `/data/homebrew/` no console.
 3. Copie a sua ROM `.z64` para `/data/lighthouse/`.
 4. Abra o jogo. Na primeira vez, ele converte a ROM em cerca de um minuto.

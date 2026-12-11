@@ -36,14 +36,14 @@
 | --- | --- |
 | 🚀 **Native 4K** | A Vulkan renderer: about 60 frames a second in 4K on the first run |
 | 🎮 **PlayStation buttons** | Dialog says ✕ and L2, not A and Z, and follows your bindings |
-| 🍯 **A menu of its own** | Wood, honey and honeycombs, worked with the controller |
+| 🍯 **A menu of its own** | Wood, honey and honeycombs, made for the controller, with a card that explains each option |
 | 🎨 **Themes** | Change textures, letters and icons without leaving the game |
 | 💡 **DualSense** | Light, adaptive triggers, speaker, gyroscope and haptics |
 | 🌎 **Languages** | Follows the console's language; the menu is also in Brazilian Portuguese |
 | 🔭 **Extras** | Field of view from 80% to 150%, and faster transitions |
 
 On top of everything Lighthouse has: widescreen, enhancements, randomizer and mods.
-See [all the features](docs/features.md).
+See [all the features](docs/features.md) and [what changed in each version](CHANGELOG.md).
 
 ## 🧩 Status
 
@@ -55,14 +55,14 @@ It runs: the first start on a console was on 10 December 2026, on a PS5 Slim.
 | Portuguese, from the console's language | ✅ Seen on the console |
 | DualSense: heavier L2, light that follows your health, damage sound | ✅ Tried on the controller |
 | DualSense: the rest (gyroscope, haptics, other effects) | 🧪 Not yet tried on a controller |
-| The menu, worked with the controller | ✅ Seen on the console |
+| The menu: controller, description card | ✅ Seen on the console |
 | Jigsaw transition when skipping the intro | ✅ Seen on the console |
 | Dialog lines scrolling up | 🔧 Drew wrong on the console; fixed, not yet retested |
 | PlayStation buttons, themes, field of view | 🖥️ Seen on a PC only |
 
 ## ⚡ Quick start
 
-1. [Build](docs/building.md) the title: there is no download yet.
+1. Get the title from [Releases](../../releases), or [build](docs/building.md) it.
 2. Copy `PPSA99464` to `/data/homebrew/` on the console.
 3. Copy your `.z64` ROM to `/data/lighthouse/`.
 4. Open the game. The first time, it converts the ROM in about a minute.

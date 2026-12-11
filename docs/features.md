@@ -23,14 +23,27 @@ symbols follow your bindings, and work with translated text too. *Settings > Con
 Wooden boards, honey and honeycombs, also in the prompts and on the first start, where **✕** answers yes and
 **○** no. For Lighthouse's own look, choose a color in *Settings > General > Menu Theme*.
 
+| Press | To |
+| --- | --- |
+| Touch pad | Open and close the menu |
+| Left stick or D-pad | Move the cursor; each page opens as the cursor reaches it in the side list |
+| Right, left | Go to the page's options, and back to the list |
+| ✕, ○ | Choose; go back |
+| L1, R1 | Change tab |
+| L2, R2 | Change page |
+| Right stick | Scroll |
+
+The card at the foot says what the option under the cursor does. What only a PC has a use for (search, windows,
+the mouse's cursor, online play) is left out.
+
 ## 💡 DualSense
 
 Light, adaptive triggers, speaker, gyroscope and haptics: [a page of their own](dualsense.md).
 
 ## 🌎 Languages
 
-The game follows the console's language when there is a pack for it, and the menu is also in Brazilian
-Portuguese. See [Themes and languages](mods.md).
+The game follows the console's language when there is a pack for it, and the menu, the randomizer's
+included, is also in Brazilian Portuguese. See [Themes and languages](mods.md).
 
 ## 🏠 From Lighthouse
 

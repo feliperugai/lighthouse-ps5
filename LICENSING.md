@@ -41,8 +41,7 @@ project, under that project's licence.
 
 A built `eboot.bin` links the GPL-3.0 platform layer with everything above, so
 a title as distributed is under **GPL-3.0**. It holds no game data: the player
-supplies their own ROM. This is my reading of the licences, not a review; no
-release has been made.
+supplies their own ROM. This is my reading of the licences, not a review.
 
 ## Origin
 

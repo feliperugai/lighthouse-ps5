@@ -7,7 +7,7 @@
 - A jailbroken PS5 that opens titles from `/data/homebrew`, with
   [ShadowMount+](https://github.com/drakmor/ShadowMountPlus) for instance. Tried on a PS5 Slim, firmware 13.20.
 - An FTP connection to it.
-- The title, [built](building.md): the `PPSA99464` folder, about 65 MB.
+- The title, from [Releases](../../../releases) or [built](building.md): the `PPSA99464` folder, about 68 MB.
 - Your own Banjo-Kazooie ROM.
 
 ## Steps
