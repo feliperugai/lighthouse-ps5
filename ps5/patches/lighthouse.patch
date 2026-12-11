@@ -3014,10 +3014,10 @@ index 00000000..eb1694b5
 +#endif
 diff --git a/src/port/UI/MenuSkin.cpp b/src/port/UI/MenuSkin.cpp
 new file mode 100644
-index 00000000..7e0c7166
+index 00000000..01824ec4
 --- /dev/null
 +++ b/src/port/UI/MenuSkin.cpp
-@@ -0,0 +1,439 @@
+@@ -0,0 +1,442 @@
 +#include "MenuSkin.h"
 +
 +#ifdef LIGHTHOUSE_PS5
@@ -3402,11 +3402,14 @@ index 00000000..7e0c7166
 +    list->PushClipRect(view->Pos, view->Pos + view->Size, false);
 +    list->AddRectFilled(view->Pos, view->Pos + view->Size, Paint(kDark));
 +    Panel(list, view->Pos, view->Pos + view->Size, view->Pos.y + view->Size.y * 0.07f);
-+    ImFont* font = ImGui::GetFont();
++    // the port's name and version, on the honey
++    ImFont* font = GameEngine::Instance->fontSkinLargest != nullptr ? GameEngine::Instance->fontSkinLargest : ImGui::GetFont();
 +    const std::string name = std::string("Lighthouse PS5 ") + Version();
-+    const float size = ImGui::GetFontSize(), margin = size * 1.2f;
-+    const ImVec2 took = font->CalcTextSizeA(size, FLT_MAX, 0, name.c_str());
-+    list->AddText(font, size, view->Pos + view->Size - took - ImVec2(margin, margin), Paint(Fade(kCream, 0.75f)), name.c_str());
++    ImGui::PushFont(font);
++    const ImVec2 took = ImGui::CalcTextSize(name.c_str());
++    DrawLabel(list, view->Pos + ImVec2((view->Size.x - took.x) / 2, (view->Size.y * 0.07f - took.y) / 2), name.c_str(),
++              ImVec4(0.25f, 0.11f, 0.02f, 1.0f), ImVec4(1.0f, 0.90f, 0.55f, 0.8f));
++    ImGui::PopFont();
 +    list->PopClipRect();
 +    ImGui::End();
 +}
