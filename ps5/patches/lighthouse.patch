@@ -1931,16 +1931,17 @@ index 552dbdfb..5079abb2 100644
      path = { "Enhancements", "Camera", SECTION_COLUMN_1 };
      AddSidebarEntry("Enhancements", path.sidebarName, 2);
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
-index 4de32152..44950c38 100644
+index 4de32152..408d68dc 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp
 +++ b/src/port/UI/LighthouseMenuSettings.cpp
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
++#include "MenuSkin.h"
 +#include "port/PS5.h"
 +#include "port/Resource/Alt/Themes.h"
  #include "LighthouseMenu.h"
  #include "port/build.h"
  #include "port/Engine.h"
-@@ -33,6 +35,9 @@ static std::unordered_map<int32_t, const char*> imguiScaleOptions = {
+@@ -33,6 +36,9 @@ static std::unordered_map<int32_t, const char*> imguiScaleOptions = {
  };
  
  static const std::unordered_map<int32_t, const char*> menuThemeOptions = {
@@ -1950,7 +1951,20 @@ index 4de32152..44950c38 100644
      { UIWidgets::Colors::Red, "Red" },
      { UIWidgets::Colors::DarkRed, "Dark Red" },
      { UIWidgets::Colors::Orange, "Orange" },
-@@ -119,7 +124,7 @@ static void DrawResetAll(WidgetInfo& info) {
+@@ -104,7 +110,11 @@ static void DrawResetAll(WidgetInfo& info) {
+         }
+     }
+     if (ImGui::IsItemHovered()) {
+-        if (ImGui::BeginTooltip()) {
++        if (MenuSkin::Help("Resets all menu options to their default state.\nPress twice to activate.")) {
++            if (lastPressed) {
++                MenuSkin::Help("PRESSED ONCE. PRESS AGAIN TO RESET EVERYTHING.\nTHIS IS UNRECOVERABLE WITHOUT PRESETS.");
++            }
++        } else if (ImGui::BeginTooltip()) {
+             ImGui::Text("Resets all menu options to their default state.\nPress twice to activate.");
+             if (lastPressed) {
+                 ImGui::TextColored(
+@@ -119,7 +129,7 @@ static void DrawResetAll(WidgetInfo& info) {
  }
  
  static void DrawAbout(WidgetInfo& info) {
@@ -1959,7 +1973,7 @@ index 4de32152..44950c38 100644
      if (gGitCommitTag[0] == 0) {
          ImGui::Text("%s | %s | %s", (char*)gBuildVersion, (char*)gGitBranch, (char*)gGitCommitHash);
      } else {
-@@ -176,8 +181,13 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -176,8 +186,13 @@ void LighthouseMenu::AddMenuSettings() {
          .Options(ComboboxOptions()
                       .Tooltip("Changes the Theme of the Menu Widgets.")
                       .ComboMap(menuThemeOptions)
@@ -1973,7 +1987,7 @@ index 4de32152..44950c38 100644
      AddWidget(path, "Menu Controller Navigation", WIDGET_CVAR_CHECKBOX)
          .CVar(CVAR_IMGUI_CONTROLLER_NAV)
          .RaceDisable(false)
-@@ -185,6 +195,7 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -185,6 +200,7 @@ void LighthouseMenu::AddMenuSettings() {
              "Allows controller navigation of the port menu (Settings, Enhancements,...)\nCAUTION: "
              "This will disable game inputs while the menu is visible.\n\nD-pad to move between "
              "items, A to select, B to move up in scope."));
@@ -1981,7 +1995,7 @@ index 4de32152..44950c38 100644
      AddWidget(path, "Menu Background Opacity", WIDGET_CVAR_SLIDER_FLOAT)
          .CVar(CVAR_SETTING("Menu.BackgroundOpacity"))
          .RaceDisable(false)
-@@ -193,6 +204,7 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -193,6 +209,7 @@ void LighthouseMenu::AddMenuSettings() {
  
      AddWidget(path, "General Settings", WIDGET_SEPARATOR_TEXT);
      AddWidget(path, "Reset All Options", WIDGET_CUSTOM).CustomFunction(DrawResetAll);
@@ -1989,7 +2003,7 @@ index 4de32152..44950c38 100644
      AddWidget(path, "Cursor Always Visible", WIDGET_CVAR_CHECKBOX)
          .CVar(CVAR_SETTING("CursorVisibility"))
          .RaceDisable(false)
-@@ -202,6 +214,8 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -202,6 +219,8 @@ void LighthouseMenu::AddMenuSettings() {
          })
          .Options(CheckboxOptions().Tooltip("Makes the cursor always visible, even in full screen."));
  #endif
@@ -1998,7 +2012,7 @@ index 4de32152..44950c38 100644
      AddWidget(path, "Search In Sidebar", WIDGET_CVAR_CHECKBOX)
          .CVar(CVAR_SETTING("Menu.SidebarSearch"))
          .RaceDisable(false)
-@@ -226,6 +240,7 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -226,6 +245,7 @@ void LighthouseMenu::AddMenuSettings() {
              SDL_OpenURL(std::string("file:///" + std::filesystem::absolute(filesPath).string()).c_str());
          })
          .Options(ButtonOptions().Tooltip("Opens the folder that contains the save and mods folders, etc."));
@@ -2006,7 +2020,7 @@ index 4de32152..44950c38 100644
  
      AddWidget(path, "Boot", WIDGET_SEPARATOR_TEXT);
      AddWidget(path, "Boot Sequence", WIDGET_CVAR_COMBOBOX)
-@@ -322,6 +337,11 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -322,6 +342,11 @@ void LighthouseMenu::AddMenuSettings() {
              for (const auto& name : Lighthouse::GetAvailableLanguageNames()) {
                  if (Lighthouse::LanguageKey(name) == key) {
                      Lighthouse::SetActiveLanguage(name);
@@ -2018,7 +2032,7 @@ index 4de32152..44950c38 100644
                      break;
                  }
              }
-@@ -331,6 +351,21 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -331,6 +356,21 @@ void LighthouseMenu::AddMenuSettings() {
                                "\"Add Language Pack from ROM\" button.")
                       .LabelPosition(LabelPositions::Far)
                       .ComponentAlignment(ComponentAlignments::Right));
@@ -2040,7 +2054,7 @@ index 4de32152..44950c38 100644
      AddWidget(path, "Add Language Pack from ROM", WIDGET_BUTTON)
          .RaceDisable(false)
          .Callback([](WidgetInfo& info) {
-@@ -370,6 +405,33 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -370,6 +410,33 @@ void LighthouseMenu::AddMenuSettings() {
      // Audio Settings
      path.sidebarName = "Audio";
      path.column = SECTION_COLUMN_1;
@@ -2074,7 +2088,7 @@ index 4de32152..44950c38 100644
      AddSidebarEntry("Settings", "Audio", 3);
  
      AddWidget(path, "Master Volume", WIDGET_CVAR_SLIDER_INT)
-@@ -491,7 +553,9 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -491,7 +558,9 @@ void LighthouseMenu::AddMenuSettings() {
          .Callback([](WidgetInfo& info) {
              auto fastWnd = dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
              if (auto interpreter = fastWnd ? fastWnd->GetInterpreterWeak().lock() : nullptr) {
@@ -2084,7 +2098,7 @@ index 4de32152..44950c38 100644
              }
          })
          .Options(CheckboxOptions()
-@@ -542,6 +606,15 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -542,6 +611,15 @@ void LighthouseMenu::AddMenuSettings() {
  
      path.column = SECTION_COLUMN_2;
      AddWidget(path, "Additional Control Settings", WIDGET_SEPARATOR_TEXT);
@@ -2100,7 +2114,7 @@ index 4de32152..44950c38 100644
      AddWidget(path, "Control Scheme", WIDGET_CVAR_COMBOBOX)
          .CVar(CVAR_SETTING("Controls.Scheme"))
          .RaceDisable(false)
-@@ -587,6 +660,59 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -587,6 +665,59 @@ void LighthouseMenu::AddMenuSettings() {
                                             "Off: tap R2 to toggle tip-toe on/off.\nOn: tip-toe only "
                                             "while R2 is held."));
  
@@ -2269,7 +2283,7 @@ index 2f6d0263..0a2cf34d 100644
                          curModal.button2callback_();
                      }
 diff --git a/src/port/UI/Menu.cpp b/src/port/UI/Menu.cpp
-index 83bade58..0def50fc 100644
+index 83bade58..126a7d59 100644
 --- a/src/port/UI/Menu.cpp
 +++ b/src/port/UI/Menu.cpp
 @@ -1,4 +1,5 @@
@@ -2315,7 +2329,7 @@ index 83bade58..0def50fc 100644
  static bool freshOpen = true;
  void Menu::DrawElement() {
      for (auto& [reason, info] : disabledMap) {
-@@ -648,18 +662,60 @@ void Menu::DrawElement() {
+@@ -648,18 +662,61 @@ void Menu::DrawElement() {
      windowHeight = window->WorkRect.GetHeight();
      windowWidth = window->WorkRect.GetWidth();
  
@@ -2330,6 +2344,7 @@ index 83bade58..0def50fc 100644
          CVarSetString(headerCvar, headerIndex.c_str());
      }
 +#ifdef LIGHTHOUSE_PS5
++    MenuSkin::OpenHelp();
 +    // The cursor starts on the page that is open, in the list at the side: when the menu opens, and when it turns
 +    static int drawnAt = -1;
 +    static int focusPage = 0;
@@ -2377,7 +2392,7 @@ index 83bade58..0def50fc 100644
      if (headerSearch) {
          headerWidth += 200.0f + style.ItemSpacing.x + style.FramePadding.x;
      }
-@@ -686,7 +742,7 @@ void Menu::DrawElement() {
+@@ -686,7 +743,7 @@ void Menu::DrawElement() {
      pos += window->WorkRect.GetSize() / 2 - menuSize / 2;
      ImGui::SetNextWindowPos(pos);
      ImGui::BeginChild("Menu Block", menuSize,
@@ -2386,7 +2401,7 @@ index 83bade58..0def50fc 100644
                        ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar);
  
      std::unordered_map<std::string, SidebarEntry>* sidebar;
-@@ -704,7 +760,7 @@ void Menu::DrawElement() {
+@@ -704,7 +761,7 @@ void Menu::DrawElement() {
      }
      bool autoFocus = CVarGetInteger(CVAR_SETTING("Menu.SearchAutofocus"), 0);
      ImGui::BeginChild("Header Selection", headerSelSize,
@@ -2395,7 +2410,7 @@ index 83bade58..0def50fc 100644
                        ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_HorizontalScrollbar);
      uint8_t curIndex = 0;
      for (auto& label : menuOrder) {
-@@ -745,6 +801,9 @@ void Menu::DrawElement() {
+@@ -745,6 +802,9 @@ void Menu::DrawElement() {
          }
          auto color = UIWidgets::ColorValues.at(menuThemeIndex);
          color.w = 0.6f;
@@ -2405,7 +2420,7 @@ index 83bade58..0def50fc 100644
          ImGui::PushStyleColor(ImGuiCol_FrameBg, color);
          ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
          menuSearch.Draw("##search", 200.0f);
-@@ -826,10 +885,18 @@ void Menu::DrawElement() {
+@@ -826,11 +886,20 @@ void Menu::DrawElement() {
  
      pos.y += headerHeight + style.ItemSpacing.y;
      pos.x = centerX - menuSize.x / 2 + (style.ItemSpacing.x * (menuEntries.size() + 1));
@@ -2425,9 +2440,11 @@ index 83bade58..0def50fc 100644
 -    float sectionHeight = menuSize.y - headerHeight - 4 - style.ItemSpacing.y * 2;
 +    float sectionHeight = menuSize.y - headerHeight - 4 - style.ItemSpacing.y * 2 - honey;
      float columnHeight = sectionHeight - style.ItemSpacing.y * 4;
++    float contentHeight = columnHeight; // of the page's options: beside the sidebar, above the card
      ImGui::SetNextWindowPos(pos + style.ItemSpacing * 2);
  
-@@ -839,6 +906,10 @@ void Menu::DrawElement() {
+     // Increase sidebar width on larger screens to accomodate people scaling their menus.
+@@ -839,6 +908,10 @@ void Menu::DrawElement() {
          sidebarWidth = menuSize.x * 0.15f;
      }
  
@@ -2438,7 +2455,7 @@ index 83bade58..0def50fc 100644
      const char* sidebarCvar = menuEntries.at(headerIndex).sidebarCvar;
  
      std::string sectionIndex = CVarGetString(sidebarCvar, "");
-@@ -849,21 +920,49 @@ void Menu::DrawElement() {
+@@ -849,21 +922,49 @@ void Menu::DrawElement() {
      float topY = pos.y;
      ImGui::SetNextWindowSizeConstraints({ sidebarWidth, 0 }, { sidebarWidth, columnHeight });
      ImGui::BeginChild((menuEntries.at(headerIndex).label + " Section").c_str(), { sidebarWidth, columnHeight * 3 },
@@ -2491,7 +2508,7 @@ index 83bade58..0def50fc 100644
          if (sectionIndex != sidebarLabel) {
              ImGui::PopStyleColor();
          }
-@@ -876,11 +975,18 @@ void Menu::DrawElement() {
+@@ -876,11 +977,23 @@ void Menu::DrawElement() {
      ImGui::PopFont();
  
      pos = ImVec2{ sectionCenterX + (sidebarWidth / 2), topY } + style.ItemSpacing * 2;
@@ -2504,6 +2521,11 @@ index 83bade58..0def50fc 100644
 +                                        ImGui::GetColorU32({ 255, 255, 255, 255 }), style.WindowRounding);
 +    }
      pos.x += 4 + style.ItemSpacing.x;
++#ifdef LIGHTHOUSE_PS5
++    const float cardBottom = topY + sectionHeight - style.ItemSpacing.y * 2;
++    const ImVec2 cardAt = { pos.x + style.ItemSpacing.x, cardBottom - MenuSkin::HelpHeight() };
++    contentHeight = cardAt.y - style.ItemSpacing.y - (pos.y + style.ItemSpacing.y);
++#endif
      ImGui::SetNextWindowPos(pos + style.ItemSpacing);
      float sectionWidth = menuSize.x - sidebarWidth - 4 - style.ItemSpacing.x * 4;
 +    if (MenuSkin::On()) {
@@ -2512,16 +2534,18 @@ index 83bade58..0def50fc 100644
      std::string sectionMenuId = sectionIndex + " Settings";
      int columns = sidebar->at(sectionIndex).columnCount;
      size_t columnFuncs = sidebar->at(sectionIndex).columnWidgets.size();
-@@ -892,7 +998,7 @@ void Menu::DrawElement() {
+@@ -891,8 +1004,8 @@ void Menu::DrawElement() {
+     bool useColumns = columns > 1;
      if (!useColumns || (headerSearch && menuSearchText.length() > 0)) {
          ImGui::SameLine();
-         ImGui::SetNextWindowSizeConstraints({ sectionWidth, 0 }, { sectionWidth, columnHeight });
+-        ImGui::SetNextWindowSizeConstraints({ sectionWidth, 0 }, { sectionWidth, columnHeight });
 -        ImGui::BeginChild(sectionMenuId.c_str(), { sectionWidth, windowHeight * 4 }, ImGuiChildFlags_AutoResizeY,
++        ImGui::SetNextWindowSizeConstraints({ sectionWidth, 0 }, { sectionWidth, contentHeight });
 +        ImGui::BeginChild(sectionMenuId.c_str(), { sectionWidth, windowHeight * 4 }, kPanel | ImGuiChildFlags_AutoResizeY,
                            ImGuiWindowFlags_NoTitleBar);
      }
      if (headerSearch && menuSearchText.length() > 0) {
-@@ -907,7 +1013,7 @@ void Menu::DrawElement() {
+@@ -907,7 +1020,7 @@ void Menu::DrawElement() {
              menuSearch.Clear();
          }
          ImGui::BeginChild("searchSeparator", ImVec2(ImGui::GetContentRegionAvail().x / 2, 20),
@@ -2530,15 +2554,46 @@ index 83bade58..0def50fc 100644
          UIWidgets::Separator(true, true, 0, 10);
          ImGui::EndChild();
          uint32_t searchCount = DrawSearchResults(menuSearchText);
-@@ -929,7 +1035,7 @@ void Menu::DrawElement() {
+@@ -928,13 +1041,27 @@ void Menu::DrawElement() {
+         for (int i = 0; i < columnFuncs; i++) {
              std::string sectionId = fmt::format("{} Column {}", sectionMenuId, i);
              if (useColumns) {
-                 ImGui::SetNextWindowSizeConstraints({ columnWidth, 0 }, { columnWidth, columnHeight });
+-                ImGui::SetNextWindowSizeConstraints({ columnWidth, 0 }, { columnWidth, columnHeight });
 -                ImGui::BeginChild(sectionId.c_str(), { columnWidth, windowHeight * 4 }, ImGuiChildFlags_AutoResizeY,
++                ImGui::SetNextWindowSizeConstraints({ columnWidth, 0 }, { columnWidth, contentHeight });
 +                ImGui::BeginChild(sectionId.c_str(), { columnWidth, windowHeight * 4 }, kPanel | ImGuiChildFlags_AutoResizeY,
                                    ImGuiWindowFlags_NoTitleBar);
              }
              // for (auto& entryName : sidebar->at(sectionIndex).sidebarOrder) {
+             for (auto& entry : sidebar->at(sectionIndex).columnWidgets.at(i)) {
++#ifdef LIGHTHOUSE_PS5
++                const bool cursorSeen = g.NavIdIsAlive;
++#endif
+                 MenuDrawItem(entry, 90 / sidebar->at(sectionIndex).columnCount, menuThemeIndex);
++#ifdef LIGHTHOUSE_PS5
++                // the cursor is on something this entry drew
++                if (!cursorSeen && g.NavIdIsAlive && g.NavCursorVisible && entry.options != nullptr &&
++                    !MenuSkin::HasHelp()) {
++                    const char* why = entry.options->disabledTooltip;
++                    const char* help = entry.options->disabled && !Ship_IsCStringEmpty(why) ? why : entry.options->tooltip;
++                    if (!Ship_IsCStringEmpty(help)) {
++                        MenuSkin::Help(help);
++                    }
++                }
++#endif
+             }
+             //}
+             if (useColumns) {
+@@ -949,6 +1076,9 @@ void Menu::DrawElement() {
+         ImGui::EndChild();
+     }
+ 
++#ifdef LIGHTHOUSE_PS5
++    MenuSkin::HelpCard(ImGui::GetWindowDrawList(), cardAt, { cardAt.x + sectionWidth - style.ItemSpacing.x, cardBottom });
++#endif
+     if (!popout) {
+         ImGui::PopStyleVar();
+     }
 diff --git a/src/port/UI/Menu.h b/src/port/UI/Menu.h
 index b1b8378e..5515e0e5 100644
 --- a/src/port/UI/Menu.h
@@ -2873,10 +2928,10 @@ index 00000000..eb1694b5
 +#endif
 diff --git a/src/port/UI/MenuSkin.cpp b/src/port/UI/MenuSkin.cpp
 new file mode 100644
-index 00000000..20975d5e
+index 00000000..19537274
 --- /dev/null
 +++ b/src/port/UI/MenuSkin.cpp
-@@ -0,0 +1,367 @@
+@@ -0,0 +1,424 @@
 +#include "MenuSkin.h"
 +
 +#ifdef LIGHTHOUSE_PS5
@@ -2885,6 +2940,7 @@ index 00000000..20975d5e
 +#include <imgui_internal.h>
 +
 +#include <algorithm>
++#include <cstring>
 +#include <memory>
 +#include <string>
 +#include <utility>
@@ -2898,6 +2954,8 @@ index 00000000..20975d5e
 +#include "UIWidgets.hpp"
 +#include "port/Engine.h"
 +#include "cvar_prefixes.h"
++
++extern const char* (*ImGuiTextFilter)(const char* text, const char** text_end); // (MenuLanguage.cpp)
 +
 +namespace {
 +
@@ -3141,6 +3199,60 @@ index 00000000..20975d5e
 +    return pressed;
 +}
 +
++static bool sHelpOpen = false;
++static std::string sHelp;
++
++void MenuSkin::OpenHelp() {
++    sHelpOpen = true;
++    sHelp.clear();
++}
++
++bool MenuSkin::Help(const char* text, bool add) {
++    if (!sHelpOpen) {
++        return false;
++    }
++    // in the menu's language, and with no blank lines: the card has few
++    const char* end = text + std::strlen(text);
++    if (ImGuiTextFilter != nullptr) {
++        text = ImGuiTextFilter(text, &end);
++    }
++    std::string shown(text, end);
++    for (size_t at; (at = shown.find("\n\n")) != std::string::npos;) {
++        shown.erase(at, 1);
++    }
++    sHelp = add && !sHelp.empty() ? sHelp + "\n" + shown : shown;
++    return true;
++}
++
++bool MenuSkin::HasHelp() {
++    return !sHelp.empty();
++}
++
++float MenuSkin::HelpHeight() {
++    return ImGui::GetFontSize() * 5.0f;
++}
++
++void MenuSkin::HelpCard(ImDrawList* list, const ImVec2& min, const ImVec2& max) {
++    sHelpOpen = false;
++    const float font = ImGui::GetFontSize(), rounding = font * 0.45f, line = std::max(2.0f, font / 10.0f);
++    list->AddRectFilled(min, max, Paint(Fade(kDark, 0.75f)), rounding);
++    list->AddRect(min, max, Paint(sHelp.empty() ? Fade(kAmber, 0.45f) : kAmber), rounding, 0, line);
++    const bool idle = sHelp.empty();
++    const char* text = idle ? "L1/R1: change tab. L2/R2: change page." : sHelp.c_str();
++    const ImVec2 pad(font * 0.8f, font * 0.4f), room = max - min - pad * 2;
++    // (a long one, in smaller letters)
++    float size = font;
++    ImVec2 took = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, room.x, text);
++    while (took.y > room.y && size > font * 0.6f) {
++        size -= font * 0.05f;
++        took = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, room.x, text);
++    }
++    const ImVec2 at(min.x + pad.x, min.y + std::max(pad.y, (max.y - min.y - took.y) / 2));
++    list->PushClipRect(min, max, true);
++    list->AddText(ImGui::GetFont(), size, at, Paint(idle ? Fade(kCream, 0.45f) : kCream), text, nullptr, room.x);
++    list->PopClipRect();
++}
++
 +bool MenuSkin::BeginModal(const char* title, ImGuiWindowFlags flags) {
 +    if (!On()) {
 +        return ImGui::BeginPopupModal(title, nullptr, flags);
@@ -3246,10 +3358,10 @@ index 00000000..20975d5e
 +#endif
 diff --git a/src/port/UI/MenuSkin.h b/src/port/UI/MenuSkin.h
 new file mode 100644
-index 00000000..dc49c28c
+index 00000000..8c09f17b
 --- /dev/null
 +++ b/src/port/UI/MenuSkin.h
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,82 @@
 +#pragma once
 +
 +#include <imgui.h>
@@ -3282,6 +3394,13 @@ index 00000000..dc49c28c
 +void Progress(float fraction, const char* label);
 +// A button with a PlayStation symbol ("cross", "circle": ps5/menu) before its words.
 +bool PromptButton(const char* label, const char* prompt);
++// The card at the foot of the menu, that says what the cursor is on (there are no tooltips then). While
++// the menu is being drawn, from OpenHelp to HelpCard, Help takes what to say: false if it is not.
++void OpenHelp();
++bool Help(const char* text, bool add = false);
++bool HasHelp();
++float HelpHeight();
++void HelpCard(ImDrawList* list, const ImVec2& min, const ImVec2& max);
 +#else
 +inline bool On() {
 +    return false;
@@ -3320,6 +3439,9 @@ index 00000000..dc49c28c
 +inline bool PromptButton(const char* label, const char*) {
 +    return ImGui::Button(label);
 +}
++inline bool Help(const char*, bool = false) {
++    return false;
++}
 +#endif
 +} // namespace MenuSkin
 diff --git a/src/port/UI/MenuTypes.h b/src/port/UI/MenuTypes.h
@@ -3335,7 +3457,7 @@ index a5334194..46b997a9 100644
  
  struct MenuInit {
 diff --git a/src/port/UI/UIWidgets.cpp b/src/port/UI/UIWidgets.cpp
-index 0ffe9c3e..921353fd 100644
+index 0ffe9c3e..2810290d 100644
 --- a/src/port/UI/UIWidgets.cpp
 +++ b/src/port/UI/UIWidgets.cpp
 @@ -11,6 +11,7 @@
@@ -3346,7 +3468,22 @@ index 0ffe9c3e..921353fd 100644
  
  namespace UIWidgets {
  
-@@ -78,6 +79,11 @@ void Tooltip(const char* text) {
+@@ -61,7 +62,7 @@ void WidgetTooltip(const char* tooltip, bool disabled, const char* disabledToolt
+     if (hasError && !Ship_IsCStringEmpty(errorText)) {
+         text = errorText;
+     }
+-    if (!Ship_IsCStringEmpty(text)) {
++    if (!Ship_IsCStringEmpty(text) && !MenuSkin::Help(text)) {
+         ImGui::SetTooltip("%s", WrappedText(text).c_str());
+     }
+ }
+@@ -73,11 +74,16 @@ void CommitCVar(const char* cvarName) {
+ }
+ 
+ void Tooltip(const char* text) {
+-    if (ImGui::IsItemHovered()) {
++    if (ImGui::IsItemHovered() && !MenuSkin::Help(text)) {
+         ImGui::SetTooltip("%s", WrappedText(text).c_str());
      }
  }
  
