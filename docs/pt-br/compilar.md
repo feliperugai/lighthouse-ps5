@@ -7,9 +7,9 @@ numpy) e os cabeçalhos da zlib:
 
 ```sh
 git submodule update --init --recursive
+python3 ps5/art/make-title-art.py   # prepara o ícone e os fundos 4K de ps5/art/title/
 ps5/tools/build.sh                  # eboot.bin, em dist/PPSA99464/
 ps5/tools/assets.sh                 # lighthouse.o2r e as receitas do conversor da ROM
-python3 ps5/art/make-title-art.py   # o ícone e o fundo, antes do build.sh
 ```
 
 `PS5_STACK` (padrão `.deps/stack`) é uma pasta com o ferramental do PS5: `llvm/` (LLVM 18),
