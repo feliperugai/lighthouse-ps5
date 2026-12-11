@@ -1396,7 +1396,7 @@ index 00000000..7423510e
 +
 +#endif
 diff --git a/include/fast/interpreter.h b/include/fast/interpreter.h
-index 270a86cb..aed607f0 100644
+index 270a86cb..f90a7acc 100644
 --- a/include/fast/interpreter.h
 +++ b/include/fast/interpreter.h
 @@ -81,8 +81,15 @@ enum class ShaderOpts {
@@ -1568,17 +1568,7 @@ index 270a86cb..aed607f0 100644
      void EndFrame();
      void HandleWindowEvents();
      bool IsFrameReady();
-@@ -425,6 +466,9 @@ class Interpreter {
-     // When ImportTexture encounters this address, it uses SelectTextureFb instead
-     // of reading from CPU memory — giving full GPU resolution with no readback.
-     void RegisterFbTexture(const void* cpuAddr, int fbId);
-+    bool IsFbTexture(uintptr_t cpuAddr) const {
-+        return mFbTextures.contains(cpuAddr);
-+    }
-     void UnregisterFbTexture(const void* cpuAddr);
- 
-     void SetNativeDimensions(float width, float height);
-@@ -434,6 +478,11 @@ class Interpreter {
+@@ -434,6 +475,11 @@ class Interpreter {
  
      // private: TODO make these private
      void Flush();
@@ -1590,7 +1580,7 @@ index 270a86cb..aed607f0 100644
      ShaderProgram* LookupOrCreateShaderProgram(uint64_t id0, uint64_t id1);
      ColorCombiner* LookupOrCreateColorCombiner(const ColorCombinerKey& key);
      void ShaderCacheClear();
-@@ -441,6 +490,7 @@ class Interpreter {
+@@ -441,6 +487,7 @@ class Interpreter {
      std::shared_ptr<Ship::IResource> ResolveResourceCached(const char* path);
      bool TextureCacheLookup(int i, const TextureCacheKey& key);
      void TextureCacheDelete(const uint8_t* origAddr);
@@ -1598,7 +1588,7 @@ index 270a86cb..aed607f0 100644
      void ImportTextureRgba16(int tile, bool importReplacement);
      void ImportTextureRgba32(int tile, bool importReplacement);
      void ImportTextureIA4(int tile, bool importReplacement);
-@@ -452,18 +502,19 @@ class Interpreter {
+@@ -452,18 +499,19 @@ class Interpreter {
      void ImportTextureCi8(int tile, bool importReplacement);
      void ImportTextureRaw(int tile, bool importReplacement);
      void ImportTextureImg(int tile, bool importReplacement);
@@ -1623,7 +1613,7 @@ index 270a86cb..aed607f0 100644
  
      void GfxSpMatrix(uint8_t params, const int32_t* addr);
      void GfxSpPopMatrix(uint32_t count);
-@@ -532,23 +583,64 @@ class Interpreter {
+@@ -532,23 +580,64 @@ class Interpreter {
      GfxTextureCache mTextureCache{};
      std::unordered_map<const void*, std::shared_ptr<Ship::IResource>> mResolvedResourceCache;
      bool mResolvedResourceCacheEnabled = false;
@@ -1702,7 +1692,7 @@ index 270a86cb..aed607f0 100644
  
      GfxDimensions mGfxCurrentWindowDimensions{}; // gfx_current_window_dimensions;
      int32_t mCurWindowPosX{};
-@@ -585,6 +677,7 @@ class Interpreter {
+@@ -585,6 +674,7 @@ class Interpreter {
      std::unordered_map<uintptr_t, int> mFbTextures; // CPU addr -> GPU FB id
  
      const std::unordered_map<Mtx*, MtxF>* mCurMtxReplacements;
@@ -1710,7 +1700,7 @@ index 270a86cb..aed607f0 100644
      bool mMarkerOn; // This was originally a debug feature. Now it seems to control s2dex?
      std::unordered_map<size_t, const char*> mShaders;
  
-@@ -600,6 +693,7 @@ class Interpreter {
+@@ -600,6 +690,7 @@ class Interpreter {
  };
  
  void gfx_set_target_ucode(UcodeHandlers ucode);
@@ -6557,7 +6547,7 @@ index 00000000..e63fc5f4
 +}
 +#endif
 diff --git a/src/fast/interpreter.cpp b/src/fast/interpreter.cpp
-index 34d8ce96..f489a6ab 100644
+index 34d8ce96..a26fda22 100644
 --- a/src/fast/interpreter.cpp
 +++ b/src/fast/interpreter.cpp
 @@ -1,5 +1,9 @@
@@ -7812,14 +7802,14 @@ index 34d8ce96..f489a6ab 100644
 +                }
 +            }
 +        }
-+
+ 
+-    if (v1->clip_rej & v2->clip_rej & v3->clip_rej) {
+-        // The whole triangle lies outside the visible area
 +        if (++mBufVboNumTris == MAX_TRI_BUFFER) {
 +            Flush();
 +        }
 +    };
- 
--    if (v1->clip_rej & v2->clip_rej & v3->clip_rej) {
--        // The whole triangle lies outside the visible area
++
 +    if (is_rect) {
 +        // Rectangles set up their own vertices and identity matrix: always the full path
 +        sTriCache.gen = 0;
@@ -8718,7 +8708,31 @@ index 34d8ce96..f489a6ab 100644
      if (C0(16, 1) == 0) {
          // Push return address
          if (subGFX != nullptr) {
-@@ -4381,7 +4806,7 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
+@@ -4340,6 +4765,12 @@ bool gfx_othermode_h_handler_f3d(F3DGfx** cmd0) {
+ // A resolved address still in the N64 segmented range (<= 0x0FFFFFFF) usually means SegAddr
+ // failed to resolve it (segment not set up). Keep it only if it belongs to a loaded module,
+ // where it's a real low pointer (e.g. a static TLUT) rather than an unresolved segment addr.
++#ifdef __PROSPERO__
++// The title's own memory past its code: what it reads, and its data (ps5/tools/link-title.sh).
++extern "C" __attribute__((visibility("hidden"))) char ps5_title_data[];
++extern "C" __attribute__((visibility("hidden"))) char ps5_title_data_end[];
++#endif
++
+ static bool IsValidResolvedAddress(uintptr_t addr) {
+     if (addr > 0x0FFFFFFF) {
+         return true;
+@@ -4351,6 +4782,10 @@ static bool IsValidResolvedAddress(uintptr_t addr) {
+     HMODULE module = nullptr;
+     return GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               reinterpret_cast<LPCSTR>(addr), &module) != 0;
++#elif defined(__PROSPERO__)
++    // A title is loaded low, at 0x400000, where its own statics look like segmented addresses (and
++    // dladdr tells nothing): the dialog's fade mask, what stands for a framebuffer...
++    return addr >= reinterpret_cast<uintptr_t>(ps5_title_data) && addr < reinterpret_cast<uintptr_t>(ps5_title_data_end);
+ #else
+     // For non-Windows platforms, check whether the address belongs to a loaded object.
+     Dl_info info;
+@@ -4381,7 +4816,7 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
                  return false;
              }
  
@@ -8727,14 +8741,10 @@ index 34d8ce96..f489a6ab 100644
              texFlags = tex->Flags;
              rawTexMetdata.width = tex->Width;
              rawTexMetdata.height = tex->Height;
-@@ -4392,7 +4817,15 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
-         }
+@@ -4393,6 +4828,12 @@ bool gfx_set_timg_handler_rdp(F3DGfx** cmd0) {
      }
  
--    if (!IsValidResolvedAddress(i)) {
-+    // A title on the PlayStation 5 is loaded at 0x400000, where a static's address looks like a
-+    // segmented one: what stands for a framebuffer (the falling puzzle pieces') is known.
-+    if (!gfx->IsFbTexture(i) && !IsValidResolvedAddress(i)) {
+     if (!IsValidResolvedAddress(i)) {
 +#ifdef __PROSPERO__
 +        static std::unordered_set<uintptr_t> refused;
 +        if ((i & 1) == 0 && refused.size() < 32 && refused.insert(i).second) {
@@ -8744,7 +8754,7 @@ index 34d8ce96..f489a6ab 100644
          return false;
      }
  
-@@ -4496,6 +4929,80 @@ bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
+@@ -4496,6 +4937,80 @@ bool gfx_set_timg_otr_filepath_handler_custom(F3DGfx** cmd0) {
      return false;
  }
  
@@ -8825,7 +8835,7 @@ index 34d8ce96..f489a6ab 100644
  bool gfx_set_fb_handler_custom(F3DGfx** cmd0) {
      F3DGfx* cmd = *cmd0;
      Interpreter* gfx = mInstance.lock().get();
-@@ -4547,6 +5054,7 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
+@@ -4547,6 +5062,7 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
      uint16_t* rgba16Buffer = (uint16_t*)cmd->words.w1;
      int fbId = C0(0, 8);
      bool bswap = C0(8, 1);
@@ -8833,7 +8843,7 @@ index 34d8ce96..f489a6ab 100644
      ++(*cmd0);
      cmd = *cmd0;
      // Specifying the upper left origin value is unused and unsupported at the renderer level
-@@ -4567,6 +5075,16 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
+@@ -4567,6 +5083,16 @@ bool gfx_read_fb_handler_custom(F3DGfx** cmd0) {
      }
  #endif
  
@@ -8850,7 +8860,7 @@ index 34d8ce96..f489a6ab 100644
      return false;
  }
  
-@@ -4764,6 +5282,10 @@ bool gfx_set_key_r_handler_rdp(F3DGfx** cmd0) {
+@@ -4764,6 +5290,10 @@ bool gfx_set_key_r_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8861,7 +8871,7 @@ index 34d8ce96..f489a6ab 100644
      gfx->mRdp->key_center.r = C1(8, 8);
      gfx->mRdp->key_scale.r = C1(0, 8);
      return false;
-@@ -4774,6 +5296,11 @@ bool gfx_set_key_gb_handler_rdp(F3DGfx** cmd0) {
+@@ -4774,6 +5304,11 @@ bool gfx_set_key_gb_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8873,7 +8883,7 @@ index 34d8ce96..f489a6ab 100644
      gfx->mRdp->key_center.g = C1(24, 8);
      gfx->mRdp->key_scale.g = C1(16, 8);
      gfx->mRdp->key_center.b = C1(8, 8);
-@@ -4787,6 +5314,10 @@ bool gfx_set_convert_handler_rdp(F3DGfx** cmd0) {
+@@ -4787,6 +5322,10 @@ bool gfx_set_convert_handler_rdp(F3DGfx** cmd0) {
      Interpreter* gfx = mInstance.lock().get();
      F3DGfx* cmd = *cmd0;
  
@@ -8884,7 +8894,7 @@ index 34d8ce96..f489a6ab 100644
      gfx->mRdp->convert_k[0] = sign_extend_9(C0(13, 9));
      gfx->mRdp->convert_k[1] = sign_extend_9(C0(4, 9));
      // k2 is split across w0 and w1
-@@ -5096,12 +5627,15 @@ static constexpr UcodeHandler otrHandlers = {
+@@ -5096,12 +5635,15 @@ static constexpr UcodeHandler otrHandlers = {
      { OTR_G_REGBLENDEDTEX,
        { "G_REGBLENDEDTEX", gfx_register_blended_texture_handler_custom } },         // G_REGBLENDEDTEX (0x3f)
      { OTR_G_SETINTENSITY, { "G_SETINTENSITY", gfx_set_intensity_handler_custom } }, // G_SETINTENSITY (0x40)
@@ -8900,7 +8910,7 @@ index 34d8ce96..f489a6ab 100644
  };
  
  static constexpr UcodeHandler f3dex2Handlers = {
-@@ -5263,6 +5797,24 @@ static void gfx_step() {
+@@ -5263,6 +5805,24 @@ static void gfx_step() {
          // Instead of having a handler for each ucode for switching ucode, just check for it early and return.
      }
  
@@ -8925,7 +8935,7 @@ index 34d8ce96..f489a6ab 100644
      if (otrHandlers.contains(opcode)) {
          // OTR filepath handlers expect w1 to be a valid string pointer.
          // Guard against null or N64-segment addresses that would crash in strlen/strncmp.
-@@ -5303,12 +5855,14 @@ static void gfx_step() {
+@@ -5303,12 +5863,14 @@ static void gfx_step() {
  }
  
  void Interpreter::SpReset() {
@@ -8940,7 +8950,7 @@ index 34d8ce96..f489a6ab 100644
      // Transposed from the SDK basis on purpose: lookat[0] is LOOKATX and drives S.
      // Only games that never send a lookat see these, and MK64 matches output with them.
      // TODO: Use ucode DMEM defaults from hardware.
-@@ -5508,13 +6062,15 @@ void Interpreter::RunGuiOnly() {
+@@ -5508,13 +6070,15 @@ void Interpreter::RunGuiOnly() {
      }
  }
  
@@ -8957,7 +8967,7 @@ index 34d8ce96..f489a6ab 100644
  
      mRapi->UpdateFramebufferParameters(0, mGfxCurrentWindowDimensions.width, mGfxCurrentWindowDimensions.height, 1,
                                         false, true, true, !mRendersToFb);
-@@ -5525,6 +6081,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
+@@ -5525,6 +6089,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
      mRenderingState.viewport = {};
      mRenderingState.scissor = {};
  
@@ -8967,7 +8977,7 @@ index 34d8ce96..f489a6ab 100644
      auto dbg = mGfxDebugger;
      g_exec_stack.start((F3DGfx*)commands);
      while (!g_exec_stack.cmd_stack.empty()) {
-@@ -5548,6 +6107,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
+@@ -5548,6 +6115,9 @@ void Interpreter::Run(Gfx* commands, const std::unordered_map<Mtx*, MtxF>& mtx_r
      }
  
      Flush();
@@ -8977,7 +8987,7 @@ index 34d8ce96..f489a6ab 100644
      mGfxFrameBuffer = 0;
      currentDir = std::stack<std::string>();
  
-@@ -5693,7 +6255,8 @@ uint16_t Interpreter::GetPixelDepth(float x, float y) {
+@@ -5693,7 +6263,8 @@ uint16_t Interpreter::GetPixelDepth(float x, float y) {
      mGetPixelDepthCached.merge(res);
      mGetPixelDepthPending.clear();
  
@@ -8987,7 +8997,7 @@ index 34d8ce96..f489a6ab 100644
  }
  
  void gfx_push_current_dir(char* path) {
-@@ -5792,7 +6355,12 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5792,7 +6363,12 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
      cc_features->opt_invisible = (shader_id1 & SHADER_OPT(INVISIBLE)) != 0;
      cc_features->opt_grayscale = (shader_id1 & SHADER_OPT(GRAYSCALE)) != 0;
      cc_features->opt_prim_depth = (shader_id1 & SHADER_OPT(PRIM_DEPTH)) != 0;
@@ -9000,7 +9010,7 @@ index 34d8ce96..f489a6ab 100644
  
      cc_features->clamp[0][0] = shader_id1 & SHADER_OPT(TEXEL0_CLAMP_S);
      cc_features->clamp[0][1] = shader_id1 & SHADER_OPT(TEXEL0_CLAMP_T);
-@@ -5806,15 +6374,21 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5806,15 +6382,21 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
      cc_features->used_blend[0] = false;
      cc_features->used_blend[1] = false;
      cc_features->numInputs = 0;
@@ -9023,7 +9033,7 @@ index 34d8ce96..f489a6ab 100644
                  if (cc_features->c[c][i][j] == SHADER_TEXEL0 || cc_features->c[c][i][j] == SHADER_TEXEL0A) {
                      cc_features->usedTextures[0] = true;
                      if (cc_features->opt_2cyc) {
-@@ -5827,11 +6401,16 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5827,11 +6409,16 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
                          cc_features->usedTextures[0] = true;
                      }
                  }
@@ -9041,7 +9051,7 @@ index 34d8ce96..f489a6ab 100644
          cc_features->usedTextures[0] = true;
          cc_features->usedTextures[1] = false;
      }
-@@ -5860,6 +6439,9 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
+@@ -5860,6 +6447,9 @@ void gfx_cc_get_features(uint64_t shader_id0, uint64_t shader_id1, struct CCFeat
          cc_features->used_blend[1] = true;
      }
  
@@ -9051,7 +9061,7 @@ index 34d8ce96..f489a6ab 100644
      cc_features->shader_id = Fast::ShaderIdUnmask(shader_id1);
  }
  
-@@ -5883,4 +6465,4 @@ extern "C" void gfx_register_fb_texture(const void* cpuAddr, int fbId) {
+@@ -5883,4 +6473,4 @@ extern "C" void gfx_register_fb_texture(const void* cpuAddr, int fbId) {
  
  extern "C" void gfx_unregister_fb_texture(const void* cpuAddr) {
      Fast::mInstance.lock().get()->UnregisterFbTexture(cpuAddr);

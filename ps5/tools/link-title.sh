@@ -99,6 +99,10 @@ for name in "${shims[@]}"; do
     radv_link_flags+=("--defsym=$name=ps5dl_$name")
 done
 radv_link_flags+=(--version-script "$work/link/shims-local.map")
+# Where the title's data is, past its code (libultraship's interpreter asks)
+printf '{\n    local:\n        ps5_title_data;\n        ps5_title_data_end;\n};\n' > "$work/link/data-local.map"
+radv_link_flags+=("--defsym=ps5_title_data=ADDR(.eh_frame_hdr)"
+    "--defsym=ps5_title_data_end=ADDR(.bss)+SIZEOF(.bss)" --version-script "$work/link/data-local.map")
 "$sdk/bin/prospero-lld" "${radv_linker_script[@]}" --eh-frame-hdr "${radv_link_flags[@]}" \
     --version-script "$native/app-symbols.map" --exclude-libs=ALL \
     -e _start -o "$work/link/llvm-pie.elf" \
