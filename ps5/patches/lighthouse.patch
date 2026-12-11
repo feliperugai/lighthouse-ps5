@@ -1885,6 +1885,22 @@ index eeb1ee2e..e5336f8a 100644
  
      for (auto& initFunc : MenuInit::GetInitFuncs()) {
          initFunc();
+diff --git a/src/port/UI/LighthouseMenuDevTools.cpp b/src/port/UI/LighthouseMenuDevTools.cpp
+index 6b8126ac..de1a033c 100644
+--- a/src/port/UI/LighthouseMenuDevTools.cpp
++++ b/src/port/UI/LighthouseMenuDevTools.cpp
+@@ -44,9 +44,11 @@ void LighthouseMenu::AddMenuDevTools() {
+     AddSidebarEntry("Dev Tools", "General", 3);
+     WidgetPath path = { "Dev Tools", "General", SECTION_COLUMN_1 };
+ 
++#ifndef LIGHTHOUSE_PS5 // (no windows)
+     AddWidget(path, "Popout Menu", WIDGET_CVAR_CHECKBOX)
+         .CVar(CVAR_SETTING("Menu.Popout"))
+         .Options(CheckboxOptions().Tooltip("Changes the menu display from overlay to windowed."));
++#endif
+     AddWidget(path, "Log Level", WIDGET_CVAR_COMBOBOX)
+         .CVar(CVAR_DEVELOPER_TOOLS("LogLevel"))
+         .Options(ComboboxOptions()
 diff --git a/src/port/UI/LighthouseMenuEnhancements.cpp b/src/port/UI/LighthouseMenuEnhancements.cpp
 index 552dbdfb..5079abb2 100644
 --- a/src/port/UI/LighthouseMenuEnhancements.cpp
@@ -1915,7 +1931,7 @@ index 552dbdfb..5079abb2 100644
      path = { "Enhancements", "Camera", SECTION_COLUMN_1 };
      AddSidebarEntry("Enhancements", path.sidebarName, 2);
 diff --git a/src/port/UI/LighthouseMenuSettings.cpp b/src/port/UI/LighthouseMenuSettings.cpp
-index 4de32152..f0f3016d 100644
+index 4de32152..44950c38 100644
 --- a/src/port/UI/LighthouseMenuSettings.cpp
 +++ b/src/port/UI/LighthouseMenuSettings.cpp
 @@ -1,3 +1,5 @@
@@ -1943,7 +1959,7 @@ index 4de32152..f0f3016d 100644
      if (gGitCommitTag[0] == 0) {
          ImGui::Text("%s | %s | %s", (char*)gBuildVersion, (char*)gGitBranch, (char*)gGitCommitHash);
      } else {
-@@ -176,7 +181,11 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -176,8 +181,13 @@ void LighthouseMenu::AddMenuSettings() {
          .Options(ComboboxOptions()
                       .Tooltip("Changes the Theme of the Menu Widgets.")
                       .ComboMap(menuThemeOptions)
@@ -1953,25 +1969,44 @@ index 4de32152..f0f3016d 100644
                       .DefaultIndex(Colors::LightBlue));
 +#endif
  #if not defined(__SWITCH__) and not defined(__WIIU__)
++#ifndef LIGHTHOUSE_PS5 // (the controller is all there is)
      AddWidget(path, "Menu Controller Navigation", WIDGET_CVAR_CHECKBOX)
          .CVar(CVAR_IMGUI_CONTROLLER_NAV)
-@@ -202,6 +211,7 @@ void LighthouseMenu::AddMenuSettings() {
+         .RaceDisable(false)
+@@ -185,6 +195,7 @@ void LighthouseMenu::AddMenuSettings() {
+             "Allows controller navigation of the port menu (Settings, Enhancements,...)\nCAUTION: "
+             "This will disable game inputs while the menu is visible.\n\nD-pad to move between "
+             "items, A to select, B to move up in scope."));
++#endif
+     AddWidget(path, "Menu Background Opacity", WIDGET_CVAR_SLIDER_FLOAT)
+         .CVar(CVAR_SETTING("Menu.BackgroundOpacity"))
+         .RaceDisable(false)
+@@ -193,6 +204,7 @@ void LighthouseMenu::AddMenuSettings() {
+ 
+     AddWidget(path, "General Settings", WIDGET_SEPARATOR_TEXT);
+     AddWidget(path, "Reset All Options", WIDGET_CUSTOM).CustomFunction(DrawResetAll);
++#ifndef LIGHTHOUSE_PS5 // (no mouse)
+     AddWidget(path, "Cursor Always Visible", WIDGET_CVAR_CHECKBOX)
+         .CVar(CVAR_SETTING("CursorVisibility"))
+         .RaceDisable(false)
+@@ -202,6 +214,8 @@ void LighthouseMenu::AddMenuSettings() {
          })
          .Options(CheckboxOptions().Tooltip("Makes the cursor always visible, even in full screen."));
  #endif
-+#ifndef LIGHTHOUSE_PS5 // (the port's menu has no search)
++#endif
++#ifndef LIGHTHOUSE_PS5 // (no search in the port's menu, and no folder to open)
      AddWidget(path, "Search In Sidebar", WIDGET_CVAR_CHECKBOX)
          .CVar(CVAR_SETTING("Menu.SidebarSearch"))
          .RaceDisable(false)
-@@ -219,6 +229,7 @@ void LighthouseMenu::AddMenuSettings() {
-         .RaceDisable(false)
-         .Options(CheckboxOptions().Tooltip(
-             "Search input box gets autofocus when visible. Does not affect using other widgets."));
+@@ -226,6 +240,7 @@ void LighthouseMenu::AddMenuSettings() {
+             SDL_OpenURL(std::string("file:///" + std::filesystem::absolute(filesPath).string()).c_str());
+         })
+         .Options(ButtonOptions().Tooltip("Opens the folder that contains the save and mods folders, etc."));
 +#endif
-     AddWidget(path, "Open App Files Folder", WIDGET_BUTTON)
-         .RaceDisable(false)
-         .Callback([](WidgetInfo& info) {
-@@ -322,6 +333,11 @@ void LighthouseMenu::AddMenuSettings() {
+ 
+     AddWidget(path, "Boot", WIDGET_SEPARATOR_TEXT);
+     AddWidget(path, "Boot Sequence", WIDGET_CVAR_COMBOBOX)
+@@ -322,6 +337,11 @@ void LighthouseMenu::AddMenuSettings() {
              for (const auto& name : Lighthouse::GetAvailableLanguageNames()) {
                  if (Lighthouse::LanguageKey(name) == key) {
                      Lighthouse::SetActiveLanguage(name);
@@ -1983,7 +2018,7 @@ index 4de32152..f0f3016d 100644
                      break;
                  }
              }
-@@ -331,6 +347,21 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -331,6 +351,21 @@ void LighthouseMenu::AddMenuSettings() {
                                "\"Add Language Pack from ROM\" button.")
                       .LabelPosition(LabelPositions::Far)
                       .ComponentAlignment(ComponentAlignments::Right));
@@ -2005,7 +2040,7 @@ index 4de32152..f0f3016d 100644
      AddWidget(path, "Add Language Pack from ROM", WIDGET_BUTTON)
          .RaceDisable(false)
          .Callback([](WidgetInfo& info) {
-@@ -370,6 +401,33 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -370,6 +405,33 @@ void LighthouseMenu::AddMenuSettings() {
      // Audio Settings
      path.sidebarName = "Audio";
      path.column = SECTION_COLUMN_1;
@@ -2039,7 +2074,7 @@ index 4de32152..f0f3016d 100644
      AddSidebarEntry("Settings", "Audio", 3);
  
      AddWidget(path, "Master Volume", WIDGET_CVAR_SLIDER_INT)
-@@ -491,7 +549,9 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -491,7 +553,9 @@ void LighthouseMenu::AddMenuSettings() {
          .Callback([](WidgetInfo& info) {
              auto fastWnd = dynamic_pointer_cast<Fast::Fast3dWindow>(Ship::Context::GetRawInstance()->GetWindow());
              if (auto interpreter = fastWnd ? fastWnd->GetInterpreterWeak().lock() : nullptr) {
@@ -2049,7 +2084,7 @@ index 4de32152..f0f3016d 100644
              }
          })
          .Options(CheckboxOptions()
-@@ -542,6 +602,15 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -542,6 +606,15 @@ void LighthouseMenu::AddMenuSettings() {
  
      path.column = SECTION_COLUMN_2;
      AddWidget(path, "Additional Control Settings", WIDGET_SEPARATOR_TEXT);
@@ -2065,7 +2100,7 @@ index 4de32152..f0f3016d 100644
      AddWidget(path, "Control Scheme", WIDGET_CVAR_COMBOBOX)
          .CVar(CVAR_SETTING("Controls.Scheme"))
          .RaceDisable(false)
-@@ -587,6 +656,59 @@ void LighthouseMenu::AddMenuSettings() {
+@@ -587,6 +660,59 @@ void LighthouseMenu::AddMenuSettings() {
                                             "Off: tap R2 to toggle tip-toe on/off.\nOn: tip-toe only "
                                             "while R2 is held."));
  
@@ -2505,7 +2540,7 @@ index 83bade58..0def50fc 100644
              }
              // for (auto& entryName : sidebar->at(sectionIndex).sidebarOrder) {
 diff --git a/src/port/UI/Menu.h b/src/port/UI/Menu.h
-index b1b8378e..5be3ec3e 100644
+index b1b8378e..5515e0e5 100644
 --- a/src/port/UI/Menu.h
 +++ b/src/port/UI/Menu.h
 @@ -1,5 +1,7 @@
@@ -2528,6 +2563,18 @@ index b1b8378e..5be3ec3e 100644
  
      void InitElement() override;
      void DrawElement() override;
+@@ -56,7 +62,11 @@ protected:
+     };
+ 
+ private:
++#ifdef LIGHTHOUSE_PS5
++    bool allowPopout = false;
++#else
+     bool allowPopout = true; // PortNote: should be set to false on small screen ports
++#endif
+     bool popped;
+     ImVec2 poppedSize;
+     ImVec2 poppedPos;
 diff --git a/src/port/UI/MenuLanguage.cpp b/src/port/UI/MenuLanguage.cpp
 new file mode 100644
 index 00000000..eb1694b5

@@ -441,7 +441,7 @@ index 7e5c4b6a..60c7841c 100644
      if(APPLE)
          set_target_properties(libtcc libtcc1 PROPERTIES
 diff --git a/cmake/dependencies/patches/imgui-fixes-and-config.patch b/cmake/dependencies/patches/imgui-fixes-and-config.patch
-index 6d890e90..991ac5c3 100644
+index 6d890e90..f94d20c4 100644
 --- a/cmake/dependencies/patches/imgui-fixes-and-config.patch
 +++ b/cmake/dependencies/patches/imgui-fixes-and-config.patch
 @@ -1,17 +1,5 @@
@@ -527,25 +527,38 @@ index 6d890e90..991ac5c3 100644
  --- a/imconfig.h
  +++ b/imconfig.h
  @@ -110,7 +110,7 @@
-@@ -110,3 +78,77 @@ index a1e29e849bc8..ee64116ff0cf 100644
+@@ -110,3 +78,90 @@ index a1e29e849bc8..ee64116ff0cf 100644
  +
  +// handle https://github.com/ocornut/imgui/issues/1641 the old way
  +#define ImTextureID void*
 +diff --git a/imgui.cpp b/imgui.cpp
-+index 573efe244..41531fd86 100644
++index 573efe244..e702e8455 100644
 +--- a/imgui.cpp
 ++++ b/imgui.cpp
-+@@ -13255,7 +13255,8 @@ static bool ImGui::NavScoreItem(ImGuiNavItemData* result)
-+     // 2017/09/29: FIXME: This now currently only enabled inside menu bars, ideally we'd disable it everywhere. Menus in particular need to catch failure. For general navigation it feels awkward.
-+     // Disabling it may lead to disconnected graphs when nodes are very spaced out on different axis. Perhaps consider offering this as an option?
-+     if (result->DistBox == FLT_MAX && dist_axial < result->DistAxial)  // Check axial match
-+-        if (g.NavLayer == ImGuiNavLayer_Menu && !(g.NavWindow->Flags & ImGuiWindowFlags_ChildMenu))
-++        if ((g.NavLayer == ImGuiNavLayer_Menu && !(g.NavWindow->Flags & ImGuiWindowFlags_ChildMenu)) ||
-++            (window != g.NavWindow && window->ParentWindow == g.NavWindow->ParentWindow && (move_dir == ImGuiDir_Left || move_dir == ImGuiDir_Right) && window->Pos.y < g.NavWindow->Pos.y + g.NavWindow->Size.y && window->Pos.y + window->Size.y > g.NavWindow->Pos.y)) // libultraship: to the nearest row of the panel at that side
-+             if ((move_dir == ImGuiDir_Left && dax < 0.0f) || (move_dir == ImGuiDir_Right && dax > 0.0f) || (move_dir == ImGuiDir_Up && day < 0.0f) || (move_dir == ImGuiDir_Down && day > 0.0f))
-+             {
-+                 result->DistAxial = dist_axial;
-+@@ -13821,7 +13822,7 @@ static void ImGui::NavUpdate()
++@@ -13149,6 +13149,7 @@ static bool ImGui::NavScoreItem(ImGuiNavItemData* result)
++     // FIXME-NAV: Introducing biases for vertical navigation, needs to be removed.
++     float dbx = NavScoreItemDistInterval(cand.Min.x, cand.Max.x, curr.Min.x, curr.Max.x);
++     float dby = NavScoreItemDistInterval(ImLerp(cand.Min.y, cand.Max.y, 0.2f), ImLerp(cand.Min.y, cand.Max.y, 0.8f), ImLerp(curr.Min.y, curr.Max.y, 0.2f), ImLerp(curr.Min.y, curr.Max.y, 0.8f)); // Scale down on Y to keep using box-distance for vertically touching items
+++    const float dbx_true = dbx;
++     if (dby != 0.0f && dbx != 0.0f)
++         dbx = (dbx / 1000.0f) + ((dbx > 0.0f) ? +1.0f : -1.0f);
++     float dist_box = ImFabs(dbx) + ImFabs(dby);
++@@ -13186,6 +13187,14 @@ static bool ImGui::NavScoreItem(ImGuiNavItemData* result)
++         quadrant = (g.LastItemData.ID < g.NavId) ? ImGuiDir_Left : ImGuiDir_Right;
++     }
++ 
+++    // libultraship: sideways, to the nearest row of the nearest panel at that side, even if none is level with this one
+++    if (window != g.NavWindow && window->ParentWindow == g.NavWindow->ParentWindow && window->Pos.y < g.NavWindow->Pos.y + g.NavWindow->Size.y && window->Pos.y + window->Size.y > g.NavWindow->Pos.y)
+++        if ((g.NavMoveDir == ImGuiDir_Left && dbx_true < 0.0f) || (g.NavMoveDir == ImGuiDir_Right && dbx_true > 0.0f))
+++        {
+++            quadrant = g.NavMoveDir;
+++            dist_box = ImFabs(dbx_true) + ImFabs(dby);
+++        }
+++
++     const ImGuiDir move_dir = g.NavMoveDir;
++ #if IMGUI_DEBUG_NAV_SCORING
++     char buf[200];
++@@ -13821,7 +13830,7 @@ static void ImGui::NavUpdate()
 +         // Next movement request will clamp the NavId reference rectangle to the visible area, so navigation will resume within those bounds.
 +         if (nav_gamepad_active)
 +         {
@@ -554,7 +567,7 @@ index 6d890e90..991ac5c3 100644
 +             const float tweak_factor = IsKeyDown(ImGuiKey_NavGamepadTweakSlow) ? 1.0f / 10.0f : IsKeyDown(ImGuiKey_NavGamepadTweakFast) ? 10.0f : 1.0f;
 +             if (scroll_dir.x != 0.0f && window->ScrollbarX)
 +                 SetScrollX(window, ImTrunc(window->Scroll.x + scroll_dir.x * scroll_speed * tweak_factor));
-+@@ -13933,10 +13934,10 @@ void ImGui::NavUpdateCreateMoveRequest()
++@@ -13933,10 +13942,10 @@ void ImGui::NavUpdateCreateMoveRequest()
 +         if (window && !g.NavWindowingTarget && !(window->Flags & ImGuiWindowFlags_NoNavInputs))
 +         {
 +             const ImGuiInputFlags repeat_mode = ImGuiInputFlags_Repeat | (ImGuiInputFlags)ImGuiInputFlags_RepeatRateNavMove;
