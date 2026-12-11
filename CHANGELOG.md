@@ -17,6 +17,5 @@ The first version, on Lighthouse 1.2.2 (Montauk Charlie).
 
 - It may stutter in new places, while shaders are prepared.
 - The gyroscope, the haptics, and some of the triggers' effects have not been tried on a controller yet.
-- Dialog lines that scroll up used to draw wrong; that is fixed, but not yet confirmed on the console.
 - The randomizer's place names and the Dev Tools tab are in English only.
 - No online play (Anchor).
