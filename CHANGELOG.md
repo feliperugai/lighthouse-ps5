@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The button symbols in the game's text are solid: the scene no longer shows through the letters of L2 and R2.
+
 ## 0.1.0 (11 December 2026)
 
 The first version, on Lighthouse 1.2.2 (Montauk Charlie).

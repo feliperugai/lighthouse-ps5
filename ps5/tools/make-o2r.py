@@ -16,12 +16,13 @@ import struct
 import sys
 import zipfile
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ART = Path(__file__).resolve().parent.parent / "art" / "prompts"
 W, H, SCALE = 16, 13, 8     # the letter's cell; ButtonPrompts.cpp has the same
 ADVANCE = 14                # how much of the cell's width the symbol has
 BITS = 8                    # an IA8 letter's
+INK = (34, 26, 22, 255)     # what fills the symbols' holes
 DIRECTIONS = ("up", "down", "left", "right")
 PROMPTS = {
     "cross": "playstation_button_cross", "circle": "playstation_button_circle",
@@ -37,8 +38,22 @@ PROMPTS = {
 }
 
 
+def solid(image):
+    """Kenney's symbols are cut out: the letters of L2 and R2 are holes, and the scene behind
+    showed through them as noise. Ink fills every hole, what no path from the edge reaches."""
+    mask = Image.new("L", (image.width + 2, image.height + 2), 0)
+    mask.paste(image.getchannel("A").point(lambda a: 255 if a == 255 else 0), (1, 1))
+    ImageDraw.floodfill(mask, (0, 0), 128)
+    holes = mask.crop((1, 1, image.width + 1, image.height + 1)).point(lambda v: 255 if v == 0 else 0)
+    ink = Image.new("RGBA", image.size, INK)
+    out = Image.new("RGBA", image.size)
+    out.paste(ink, (0, 0), holes)
+    out.alpha_composite(image)
+    return out
+
+
 def glyph(name):
-    image = Image.open(ART / f"{name}.png").convert("RGBA")
+    image = solid(Image.open(ART / f"{name}.png").convert("RGBA"))
     image = image.crop(image.getbbox())
     room = (ADVANCE * SCALE - 4, H * SCALE - 8)
     ratio = min(room[0] / image.width, room[1] / image.height)
