@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (24 December 2026)
 
 - The button symbols in the game's text are solid: the scene no longer shows through the letters of L2 and R2.
 
