@@ -4,6 +4,8 @@
 
 **Banjo-Kazooie, running natively on a jailbroken PS5.** 🐻🐦
 
+<a href="https://recompstore.com/game/PPSA99464"><img src="https://recompstore.com/assets/press/badge-dark.svg" alt="Get it on RecompStore" height="56"></a>
+
 **English** · [Português (Brasil)](README.ptbr.md)
 
 [Install](docs/install.md) · [Features](docs/features.md) · [DualSense](docs/dualsense.md) · [Themes and languages](docs/mods.md) · [Build](docs/building.md)

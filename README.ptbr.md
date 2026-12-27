@@ -4,6 +4,8 @@
 
 **Banjo-Kazooie rodando de forma nativa em um PS5 desbloqueado.** 🐻🐦
 
+<a href="https://recompstore.com/game/PPSA99464"><img src="https://recompstore.com/assets/press/badge-dark.svg" alt="Baixe na RecompStore" height="56"></a>
+
 [English](README.md) · **Português (Brasil)**
 
 [Instalar](docs/pt-br/instalar.md) · [Recursos](docs/pt-br/recursos.md) · [DualSense](docs/pt-br/dualsense.md) · [Temas e idiomas](docs/pt-br/mods.md) · [Compilar](docs/pt-br/compilar.md)
